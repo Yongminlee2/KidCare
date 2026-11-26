@@ -246,6 +246,12 @@ object CommandType {
     const val PAYLOAD_DURATION_SECONDS = "durationSeconds"
     const val PAYLOAD_SESSION_ID = "sessionId"
 
+    /** 아이 폰의 오늘 앱 사용 시간과 앱 목록을 [UsageDoc] 으로 올려라. */
+    const val QUERY_USAGE = "query_usage"
+
+    /** 아이 폰이 모르는 명령을 받았을 때 error 필드에 적는 코드(옛 버전 앱). */
+    const val ERROR_UNKNOWN_TYPE = "unknown type"
+
     /** [LOCATE_NOW] 가 위치를 못 잡았을 때 자녀 폰이 error 필드에 적는 코드. */
     const val ERROR_NO_FIX = "locate_no_fix"
 
@@ -485,4 +491,42 @@ data class RingerSettingsDoc(
      * 이 필드가 없는 옛 문서를 읽어도 예약이 갑자기 안 도는 일이 없어야 한다.
      */
     val holidayOff: Boolean = false,
+)
+
+/**
+ * families/{familyId}/children/{childUid}/settings/limits — 사용 시간 제한. 보호자만 쓴다.
+ * 판정 모델은 [com.kidcare.family.logic.UsageLimits] 이고 이쪽은 그 문서 표현이다.
+ */
+data class LimitsDoc(
+    val totalMinutes: Int = 0,
+    val apps: List<AppLimitDoc> = emptyList(),
+    val nightEnabled: Boolean = false,
+    val nightStartMinute: Int = 22 * 60,
+    val nightEndMinute: Int = 7 * 60,
+    val unlockUntil: Long = 0L,
+)
+
+/** 앱 하나의 하루 시간. [label] 은 아이 폰에서 보이는 앱 이름(목록에 없는 앱도 이름으로 보이게). */
+data class AppLimitDoc(
+    val packageName: String = "",
+    val label: String = "",
+    val minutes: Int = 0,
+)
+
+/** families/{familyId}/children/{childUid}/trails/app-usage — 아이 폰이 올리는 오늘 사용 기록. */
+data class UsageDoc(
+    val dayKey: String = "",
+    val updatedAt: Long = 0L,
+    val totalMinutes: Int = 0,
+    val apps: List<AppUsageDoc> = emptyList(),
+    /** '사용 기록 접근'이 켜져 있는가. 꺼져 있으면 시간이 전부 0 이고 시간 제한이 안 걸린다. */
+    val usageAccess: Boolean = false,
+    /** 접근성(앱 가리기)이 켜져 있는가. 꺼져 있으면 아무것도 안 가려진다. */
+    val blocker: Boolean = false,
+)
+
+data class AppUsageDoc(
+    val packageName: String = "",
+    val label: String = "",
+    val minutes: Int = 0,
 )

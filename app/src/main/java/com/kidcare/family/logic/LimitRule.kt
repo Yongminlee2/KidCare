@@ -1,0 +1,62 @@
+package com.kidcare.family.logic
+
+/**
+ * 부모가 정한 사용 시간 제한.
+ *
+ * @param totalMinutes 폰 전체 하루 시간. 0 이면 제한 없음.
+ * @param appMinutes 앱 패키지 → 그 앱의 하루 시간.
+ * @param nightStartMinute 밤에 못 쓰는 시간의 시작(자정부터 분). [nightEndMinute] 보다 크면 자정을 넘긴다.
+ * @param unlockUntil "30분 풀어주기"가 끝나는 시각(UTC 밀리초). 그전에는 아무것도 막지 않는다.
+ */
+data class UsageLimits(
+    val totalMinutes: Int = 0,
+    val appMinutes: Map<String, Int> = emptyMap(),
+    val nightEnabled: Boolean = false,
+    val nightStartMinute: Int = 22 * 60,
+    val nightEndMinute: Int = 7 * 60,
+    val unlockUntil: Long = 0L,
+) {
+    /** 하나라도 걸려 있는가. 아니면 아이 폰은 아무것도 감시하지 않는다. */
+    val configured: Boolean get() = totalMinutes > 0 || appMinutes.isNotEmpty() || nightEnabled
+}
+
+enum class BlockReason { NIGHT, TOTAL, APP }
+
+/** 지금 이 앱을 가려야 하는가. 안드로이드 API 에 의존하지 않는다. JVM 단위 테스트 대상. */
+object LimitRule {
+
+    fun isNight(minuteOfDay: Int, start: Int, end: Int): Boolean = when {
+        start == end -> false
+        start < end -> minuteOfDay in start until end
+        else -> minuteOfDay >= start || minuteOfDay < end
+    }
+
+    /**
+     * 가려야 하면 이유, 아니면 null.
+     *
+     * [alwaysAllowed](전화·시계·홈 화면·이 앱 등)는 어떤 제한에도 안 걸린다. 순서는 "더 크게
+     * 막는 것 먼저"다 — 밤이면서 시간도 다 썼을 때 아이에게 "밤이라서"라고 말해야 내일 아침에
+     * 풀릴 줄 안다.
+     */
+    fun decide(
+        limits: UsageLimits,
+        packageName: String,
+        alwaysAllowed: Boolean,
+        nowMillis: Long,
+        minuteOfDay: Int,
+        appUsedMillis: Long,
+        totalUsedMillis: Long,
+    ): BlockReason? {
+        if (alwaysAllowed || nowMillis < limits.unlockUntil) return null
+        if (limits.nightEnabled && isNight(minuteOfDay, limits.nightStartMinute, limits.nightEndMinute)) {
+            return BlockReason.NIGHT
+        }
+        if (limits.totalMinutes > 0 && totalUsedMillis >= limits.totalMinutes * MINUTE_MILLIS) {
+            return BlockReason.TOTAL
+        }
+        val appLimit = limits.appMinutes[packageName] ?: return null
+        return if (appUsedMillis >= appLimit * MINUTE_MILLIS) BlockReason.APP else null
+    }
+
+    private const val MINUTE_MILLIS = 60_000L
+}

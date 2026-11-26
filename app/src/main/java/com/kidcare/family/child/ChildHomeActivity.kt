@@ -2,6 +2,8 @@ package com.kidcare.family.child
 
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
+import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -16,6 +18,7 @@ import com.kidcare.family.core.RoleStore
 import com.kidcare.family.databinding.ActivityChildHomeBinding
 import com.kidcare.family.onboarding.PermissionActivity
 import com.kidcare.family.onboarding.PermissionStep
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -65,6 +68,7 @@ class ChildHomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityChildHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.languageButton.setOnClickListener { LanguagePicker.show(this) }
     }
 
     override fun onResume() {
@@ -78,6 +82,42 @@ class ChildHomeActivity : AppCompatActivity() {
             playServices != ConnectionResult.SUCCESS -> showPlayServicesBroken(playServices)
             missing != null -> showPermissionMissing(missing)
             else -> showSharing()
+        }
+        renderLimitCard()
+        refreshLimits()
+    }
+
+    /** 부모가 사용 시간 제한을 걸었는데 권한이 빠졌으면, 켤 버튼을 보여준다. */
+    private fun renderLimitCard() {
+        val familyId = RoleStore(this).familyId
+        val configured = familyId != null && LimitStore(this).load(familyId).configured
+        val reader = UsageReader(this)
+        val needUsage = configured && !reader.hasUsageAccess()
+        val needBlocker = configured && !reader.isBlockerEnabled()
+        binding.limitCard.visibility = if (needUsage || needBlocker) View.VISIBLE else View.GONE
+        binding.limitUsageButton.visibility = if (needUsage) View.VISIBLE else View.GONE
+        binding.limitAccessibilityButton.visibility = if (needBlocker) View.VISIBLE else View.GONE
+        binding.limitUsageButton.setOnClickListener {
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        }
+        binding.limitAccessibilityButton.setOnClickListener {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+    }
+
+    /** 이 화면을 연 김에 제한을 다시 받아 카드를 맞춘다. 실패하면 저장해 둔 값 그대로 둔다. */
+    private fun refreshLimits() {
+        val familyId = RoleStore(this).familyId ?: return
+        val uid = AuthGateway.currentUid() ?: return
+        lifecycleScope.launch {
+            try {
+                LimitSync(applicationContext).refresh(familyId, uid)
+                renderLimitCard()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("ChildHomeActivity", "사용 시간 설정을 못 읽었다", e)
+            }
         }
     }
 
@@ -106,7 +146,6 @@ class ChildHomeActivity : AppCompatActivity() {
         // 튕겨나가는 대신) 이 화면으로 그대로 돌아와야 하기 때문이다. 남은 권한을
         // 끝까지 다 받으면 PermissionActivity 가 CLEAR_TOP 으로 이 낡은 인스턴스를
         // 정리하고 새 화면을 띄우므로 둘이 겹쳐 쌓이지 않는다(PermissionActivity 쪽 확인).
-        binding.languageButton.setOnClickListener { LanguagePicker.show(this) }
         binding.actionButton.setOnClickListener {
             startActivity(Intent(this, PermissionActivity::class.java))
         }

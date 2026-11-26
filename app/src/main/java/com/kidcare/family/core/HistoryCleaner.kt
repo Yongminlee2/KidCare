@@ -82,6 +82,7 @@ object HistoryCleaner {
         if (!shouldDelete(familyId)) return
         val zone = ZoneId.systemDefault()
         val cutoff = DayPicker.shift(DayPicker.todayKey(zone, System.currentTimeMillis()), -KEEP_DAYS)
+        // 같은 컬렉션의 `app-usage`(LimitRepository)는 문서 ID 가 날짜보다 커서 안 걸린다.
         val trails = db.collection("families").document(familyId)
             .collection("children").document(childUid).collection("trails")
             .whereLessThan(FieldPath.documentId(), cutoff)

@@ -21,6 +21,11 @@
     <string name="alert_unknown" formatted="false">C\'è una novità</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
+    <string name="block_app" formatted="false">Hai finito il tempo di oggi per quest\'app</string>
+    <string name="block_home" formatted="false">Vai alla home</string>
+    <string name="block_night" formatted="false">È l\'ora della notte</string>
+    <string name="block_title" formatted="false">Non disponibile adesso</string>
+    <string name="block_total" formatted="false">Hai usato tutto il tempo di oggi</string>
     <string name="channel_alert" formatted="false">Novità</string>
     <string name="channel_alert_service" formatted="false">In ascolto delle novità</string>
     <string name="channel_find_phone" formatted="false">Trova il telefono</string>
@@ -32,6 +37,9 @@
     <string name="child_go_to_permission" formatted="false">Attiva i permessi</string>
     <string name="child_home_title" formatted="false">Sei collegato ai tuoi genitori</string>
     <string name="child_home_title_gone" formatted="false">Non sei più collegato ai tuoi genitori</string>
+    <string name="child_limit_accessibility_button" formatted="false">Attiva accessibilità</string>
+    <string name="child_limit_setup" formatted="false">Attiva queste voci per i limiti di tempo</string>
+    <string name="child_limit_usage_button" formatted="false">Attiva accesso ai dati di utilizzo</string>
     <string name="child_permission_missing">%1$s è spento.\nAttivalo perché la tua posizione possa essere inviata.</string>
     <string name="child_play_services_fix" formatted="false">Ripara i servizi Google Play</string>
     <string name="child_play_services_fixable" formatted="false">I servizi Google Play mancano o sono troppo vecchi, quindi la posizione non può essere inviata.\nTocca il pulsante qui sotto per ripararli. (Messaggi e cambi di suono funzionano lo stesso.)</string>
@@ -155,6 +163,38 @@
     <string name="leave_family_no_account" formatted="false">Accesso di questo telefono non trovato, quindi non è stato possibile rimuoverlo dal server. Non è stato eliminato nulla. Riapri l\'app e riprova.</string>
     <string name="leave_family_title" formatted="false">Rimuovere questo telefono dalla famiglia?</string>
     <string name="leave_family_unconfirmed_message" formatted="false">Il server non ha confermato, quindi non è stato ancora eliminato nulla. Sul server potrebbe essere già rimosso: tocca di nuovo quando sei connesso.</string>
+    <string name="limit_accessibility_description" formatted="false">Copre le app quando scade il tempo deciso dai genitori. Non legge lo schermo, solo quale app è aperta.</string>
+    <string name="limit_perm_accessibility_title" formatted="false">Accessibilità (limiti)</string>
+    <string name="limit_perm_usage_title" formatted="false">Accesso ai dati di utilizzo</string>
+    <string name="limits_app_row_format">Oggi %1$s · Limite %2$s</string>
+    <string name="limits_apps_hint" formatted="false">Tocca un\'app per impostare il tempo</string>
+    <string name="limits_apps_title" formatted="false">Limite giornaliero per app</string>
+    <string name="limits_asking" formatted="false">Controllo del telefono di tuo figlio…</string>
+    <string name="limits_checked_format">Controllato alle %1$s</string>
+    <string name="limits_child_outdated" formatted="false">Aggiorna KidCare sul telefono di tuo figlio perché abbia effetto</string>
+    <string name="limits_discard_confirm" formatted="false">Esci</string>
+    <string name="limits_discard_title" formatted="false">Uscire senza salvare?</string>
+    <string name="limits_ios" formatted="false">I limiti non sono disponibili per un figlio con iPhone</string>
+    <string name="limits_night_end" formatted="false">Alle</string>
+    <string name="limits_night_start" formatted="false">Dalle</string>
+    <string name="limits_night_title" formatted="false">Niente telefono di notte</string>
+    <string name="limits_no_answer" formatted="false">Il telefono di tuo figlio non risponde ancora</string>
+    <string name="limits_none" formatted="false">Nessun limite</string>
+    <string name="limits_open_button" formatted="false">Limiti di tempo</string>
+    <string name="limits_permission_missing" formatted="false">Apri KidCare sul telefono di tuo figlio e attiva l\'accesso ai dati di utilizzo e l\'accessibilità, altrimenti i limiti non funzionano</string>
+    <string name="limits_refresh" formatted="false">Aggiorna</string>
+    <string name="limits_relock" formatted="false">Blocca di nuovo</string>
+    <string name="limits_save" formatted="false">Salva</string>
+    <string name="limits_saved_applied" formatted="false">Applicato sul telefono di tuo figlio</string>
+    <string name="limits_saved_waiting" formatted="false">Salvato. Si applicherà quando il telefono sarà online</string>
+    <string name="limits_saving" formatted="false">Salvataggio…</string>
+    <string name="limits_title" formatted="false">Tempo di utilizzo</string>
+    <string name="limits_today_format">%1$s usati oggi</string>
+    <string name="limits_today_unknown" formatted="false">Il tempo di utilizzo di oggi non è ancora arrivato</string>
+    <string name="limits_total_hint" formatted="false">Poi funzionano solo telefono, orologio e KidCare</string>
+    <string name="limits_total_title" formatted="false">Limite giornaliero del telefono</string>
+    <string name="limits_unlock" formatted="false">Sblocca 30 min</string>
+    <string name="limits_unlocked_until">Sbloccato fino alle %1$s</string>
     <string name="list_loading" formatted="false">Caricamento…</string>
     <string name="location_shared_channel" formatted="false">Avvisi di consultazione posizione</string>
     <string name="location_shared_live_title">La mia posizione è seguita in diretta · %1$s</string>

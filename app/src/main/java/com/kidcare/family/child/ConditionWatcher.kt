@@ -122,23 +122,37 @@ class ConditionWatcher(private val context: Context) {
      */
     private suspend fun checkPermissions(familyId: String, childUid: String) {
         val offNow = WATCHED.filterNot { it.isGranted(context) }
+            .map { it.name to it.titleRes } + limitPermissionsOff(familyId)
         // getStringSet 이 돌려준 집합은 손대면 안 되고 내용도 언제 바뀔지 모른다(SDK 문서).
         // 그래서 바로 복사본을 만든다.
         val reported = prefs.getStringSet(KEY_PERMISSIONS_OFF, null)?.toSet().orEmpty()
-        val names = offNow.map { it.name }.toSet()
+        val names = offNow.map { it.first }.toSet()
         if (names == reported) return
 
         prefs.edit().putStringSet(KEY_PERMISSIONS_OFF, names).commit()
 
-        val fresh = offNow.filter { it.name !in reported }
+        val fresh = offNow.filter { it.first !in reported }
         if (fresh.isEmpty()) return
         add(
             familyId, childUid, EventType.PERMISSION_OFF,
             context.getString(
                 R.string.event_detail_permission,
-                fresh.joinToString(", ") { context.getString(it.titleRes) },
+                fresh.joinToString(", ") { context.getString(it.second) },
             ),
         )
+    }
+
+    /**
+     * 사용 시간 제한을 건 가족만 두 권한을 지켜본다 — 안 쓰는 가족에게 "접근성이 꺼졌어요"는
+     * 소음이다. 이 둘이 꺼지면 제한이 아무 흔적 없이 안 걸린다.
+     */
+    private fun limitPermissionsOff(familyId: String): List<Pair<String, Int>> {
+        if (!LimitStore(context).load(familyId).configured) return emptyList()
+        val usage = UsageReader(context)
+        return buildList {
+            if (!usage.hasUsageAccess()) add("USAGE_ACCESS" to R.string.limit_perm_usage_title)
+            if (!usage.isBlockerEnabled()) add("LIMIT_BLOCKER" to R.string.limit_perm_accessibility_title)
+        }
     }
 
     /**

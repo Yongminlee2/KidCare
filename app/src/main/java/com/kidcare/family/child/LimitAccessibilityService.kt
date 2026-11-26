@@ -1,0 +1,138 @@
+package com.kidcare.family.child
+
+import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.Log
+import android.view.accessibility.AccessibilityEvent
+import com.kidcare.family.core.Role
+import com.kidcare.family.core.RoleStore
+import com.kidcare.family.logic.LimitRule
+import java.time.LocalTime
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * 시간이 다 된 앱을 가린다.
+ *
+ * ## 왜 접근성인가
+ *
+ * 안드로이드에는 "다른 앱을 막는" 정식 통로가 없다(기기 관리자 방식은 폰 초기화가 필요해
+ * 쓰지 않기로 했다). 접근성 서비스는 지금 어떤 앱의 화면이 앞에 왔는지 곧바로 알려 주고,
+ * 시스템이 붙들고 있어 잘 죽지 않으며, 그 앱 위에 이 앱 화면을 띄울 수 있다. **화면 내용은
+ * 읽지 않는다**(res/xml/limit_accessibility.xml 의 canRetrieveWindowContent=false).
+ *
+ * 사람이 설정에서 직접 켜야 하고, 아이가 끌 수도 있다. 끄면 [ConditionWatcher] 가 부모에게
+ * 알린다.
+ *
+ * ## 언제 판단하나
+ *
+ * 앱 화면이 바뀔 때, 그리고 쓰는 도중에 시간이 다 될 수 있으므로 [TICK_MILLIS] 마다 한 번.
+ * 키보드·알림창·대화상자 같은 창은 액티비티가 아니므로 "지금 쓰는 앱"을 바꾸지 않는다.
+ */
+class LimitAccessibilityService : AccessibilityService() {
+
+    private val scope = MainScope()
+    private var evaluation: Job? = null
+    private var foreground: String? = null
+    private var lastBlockAt = 0L
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        scope.launch {
+            while (true) {
+                delay(TICK_MILLIS)
+                evaluate()
+            }
+        }
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val pkg = event.packageName?.toString() ?: return
+        val cls = event.className?.toString() ?: return
+        if (!isActivity(pkg, cls)) return
+        foreground = pkg
+        evaluate()
+    }
+
+    private fun isActivity(pkg: String, cls: String): Boolean = try {
+        packageManager.getActivityInfo(ComponentName(pkg, cls), 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
+
+    private fun evaluate() {
+        val pkg = foreground ?: return
+        val store = RoleStore(this)
+        if (store.role != Role.CHILD) return
+        val familyId = store.familyId ?: return
+        val limits = LimitStore(this).load(familyId)
+        if (!limits.configured) return
+        if (!getSystemService(PowerManager::class.java).isInteractive) return
+
+        evaluation?.cancel()
+        evaluation = scope.launch {
+            try {
+                val reason = withContext(Dispatchers.Default) {
+                    val reader = UsageReader(this@LimitAccessibilityService)
+                    val allowed = !reader.isBlockable(pkg)
+                    // 시간 제한이 걸린 경우에만 사용 기록을 읽는다(밤 시간만이면 필요 없다).
+                    val needsUsage = !allowed &&
+                        (limits.totalMinutes > 0 || pkg in limits.appMinutes)
+                    val usage = if (needsUsage) reader.todayMillis(System.currentTimeMillis()) else emptyMap()
+                    val now = LocalTime.now()
+                    LimitRule.decide(
+                        limits = limits,
+                        packageName = pkg,
+                        alwaysAllowed = allowed,
+                        nowMillis = System.currentTimeMillis(),
+                        minuteOfDay = now.hour * 60 + now.minute,
+                        appUsedMillis = usage[pkg] ?: 0L,
+                        totalUsedMillis = if (needsUsage) reader.totalMillis(usage) else 0L,
+                    )
+                }
+                // 계산하는 사이 다른 앱으로 넘어갔으면 그 앱 차례의 판단에 맡긴다.
+                if (reason != null && foreground == pkg) block(reason.name)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "사용 시간 판정 실패", e)
+            }
+        }
+    }
+
+    private fun block(reason: String) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastBlockAt < BLOCK_DEBOUNCE_MILLIS) return
+        lastBlockAt = now
+        startActivity(
+            Intent(this, BlockActivity::class.java)
+                .putExtra(BlockActivity.EXTRA_REASON, reason)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        )
+    }
+
+    override fun onInterrupt() = Unit
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private companion object {
+        const val TAG = "LimitBlocker"
+        const val TICK_MILLIS = 15_000L
+        const val BLOCK_DEBOUNCE_MILLIS = 1_000L
+    }
+}

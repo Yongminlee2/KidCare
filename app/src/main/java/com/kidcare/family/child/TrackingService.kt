@@ -321,6 +321,7 @@ class TrackingService : LifecycleService() {
         subscribeToCommands(familyId)
         refreshSchedule(familyId)
         refreshPlaces(familyId)
+        refreshLimits(familyId)
 
         // 매니페스트에 등록된 PlaceGeofenceReceiver 가 지금 도는 이 서비스에 닿을
         // 방법이 없어 정적 참조로 다리를 놓는다(활동 전환 다리와 같은 방식).
@@ -354,6 +355,20 @@ class TrackingService : LifecycleService() {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "장소를 못 읽어 지오펜스를 다시 걸지 못했다", e)
+            }
+        }
+    }
+
+    /** 부모가 정한 사용 시간 제한을 다시 읽어 폰에 저장한다(앱 가리기는 LimitAccessibilityService). */
+    private fun refreshLimits(familyId: String) {
+        lifecycleScope.launch {
+            try {
+                val childUid = AuthGateway.currentUid() ?: AuthGateway.signIn()
+                LimitSync(this@TrackingService).refresh(familyId, childUid)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "사용 시간 설정을 못 읽었다 — 저장해 둔 설정을 그대로 쓴다", e)
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.kidcare.family.guardian
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
@@ -193,6 +194,9 @@ class ControlFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.findViewById<View>(R.id.limits_button).setOnClickListener {
+            startActivity(Intent(requireContext(), LimitsActivity::class.java))
+        }
         val b = _binding ?: return
 
         // 화면이 회전해도 "지금 울리는 중"이라는 판단은 남아야 한다. 안 그러면

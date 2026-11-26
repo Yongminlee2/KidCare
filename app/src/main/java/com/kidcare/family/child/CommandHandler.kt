@@ -68,6 +68,8 @@ class CommandHandler(
     // 협력자들과 통일해 필드로 둔다.
     private val scheduleApplier = ScheduleApplier(context)
 
+    private val limitSync = LimitSync(context)
+
     /**
      * 보호자가 위치를 받아 갈 때마다 아이에게 알린다(위치정보법 제19조 제3항).
      *
@@ -184,7 +186,9 @@ class CommandHandler(
                 CommandType.SYNC_RULES -> {
                     scheduleApplier.refresh(familyId, childUid)
                     placeWatcher.refresh(familyId, childUid)
+                    limitSync.refresh(familyId, childUid)
                 }
+                CommandType.QUERY_USAGE -> limitSync.reportUsage(familyId, childUid)
                 // "지금 위치와 오늘 경로를 올려라". 무료 한도 때문에 자녀 폰은 더 이상
                 // 주기적으로 아무것도 올리지 않으므로(docs/known-issues.md 12번), 부모의
                 // 이 물음이 상태·경로 문서가 쓰이는 주된 순간이다. 아직 위치를 못 잡았으면
@@ -280,7 +284,9 @@ class CommandHandler(
                     // 영원히 멈춰 보인다. delivered 는 이미 성공했으니
                     // delivered->failed 로 명확히 끝낸다.
                     Log.w(TAG, "모르는 명령 종류: ${command.type}")
-                    CommandRepository.markFailed(familyId, childUid, command.id, "unknown type")
+                    CommandRepository.markFailed(
+                        familyId, childUid, command.id, CommandType.ERROR_UNKNOWN_TYPE,
+                    )
                     return
                 }
             }

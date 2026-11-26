@@ -21,6 +21,11 @@
     <string name="alert_unknown" formatted="false">Có tin mới</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
+    <string name="block_app" formatted="false">Đã hết thời gian của ứng dụng này hôm nay</string>
+    <string name="block_home" formatted="false">Về màn hình chính</string>
+    <string name="block_night" formatted="false">Đang là giờ nghỉ ban đêm</string>
+    <string name="block_title" formatted="false">Hiện chưa dùng được</string>
+    <string name="block_total" formatted="false">Đã hết thời gian dùng điện thoại hôm nay</string>
     <string name="channel_alert" formatted="false">Tin về con</string>
     <string name="channel_alert_service" formatted="false">Đang chờ tin</string>
     <string name="channel_find_phone" formatted="false">Tìm điện thoại</string>
@@ -32,6 +37,9 @@
     <string name="child_go_to_permission" formatted="false">Đi bật quyền</string>
     <string name="child_home_title" formatted="false">Con đang kết nối với bố mẹ</string>
     <string name="child_home_title_gone" formatted="false">Kết nối với bố mẹ đã đứt</string>
+    <string name="child_limit_accessibility_button" formatted="false">Bật trợ năng</string>
+    <string name="child_limit_setup" formatted="false">Bật các mục dưới đây để giới hạn thời gian hoạt động</string>
+    <string name="child_limit_usage_button" formatted="false">Bật quyền dữ liệu sử dụng</string>
     <string name="child_permission_missing">%1$s đang tắt.\nHãy bật lên để vị trí được gửi đi.</string>
     <string name="child_play_services_fix" formatted="false">Sửa dịch vụ Google Play</string>
     <string name="child_play_services_fixable" formatted="false">Dịch vụ Google Play không có hoặc quá cũ nên không gửi được vị trí.\nBấm nút bên dưới để sửa. (Nhận lời nhắn và đổi âm thanh vẫn dùng được.)</string>
@@ -155,6 +163,38 @@
     <string name="leave_family_no_account" formatted="false">Không tìm thấy thông tin đăng nhập của điện thoại này nên không thể xóa trên máy chủ. Chưa có gì bị xóa. Hãy mở lại ứng dụng rồi thử lại.</string>
     <string name="leave_family_title" formatted="false">Xóa điện thoại này khỏi gia đình?</string>
     <string name="leave_family_unconfirmed_message" formatted="false">Máy chủ chưa xác nhận nên chưa có gì bị xóa. Có thể máy chủ đã xóa rồi, hãy nhấn lại sau khi có kết nối mạng.</string>
+    <string name="limit_accessibility_description" formatted="false">Che ứng dụng khi hết thời gian bố mẹ đặt. Không đọc nội dung màn hình, chỉ xem ứng dụng nào đang mở.</string>
+    <string name="limit_perm_accessibility_title" formatted="false">Trợ năng (giới hạn thời gian)</string>
+    <string name="limit_perm_usage_title" formatted="false">Quyền dữ liệu sử dụng</string>
+    <string name="limits_app_row_format">Hôm nay %1$s · Giới hạn %2$s</string>
+    <string name="limits_apps_hint" formatted="false">Chạm vào ứng dụng để đặt thời gian</string>
+    <string name="limits_apps_title" formatted="false">Giới hạn mỗi ngày theo ứng dụng</string>
+    <string name="limits_asking" formatted="false">Đang hỏi điện thoại của con…</string>
+    <string name="limits_checked_format">Kiểm tra lúc %1$s</string>
+    <string name="limits_child_outdated" formatted="false">Hãy cập nhật KidCare trên điện thoại của con để áp dụng</string>
+    <string name="limits_discard_confirm" formatted="false">Thoát</string>
+    <string name="limits_discard_title" formatted="false">Thoát mà không lưu?</string>
+    <string name="limits_ios" formatted="false">Không thể giới hạn thời gian cho con dùng iPhone</string>
+    <string name="limits_night_end" formatted="false">Đến</string>
+    <string name="limits_night_start" formatted="false">Từ</string>
+    <string name="limits_night_title" formatted="false">Giờ cấm dùng ban đêm</string>
+    <string name="limits_no_answer" formatted="false">Điện thoại của con chưa phản hồi</string>
+    <string name="limits_none" formatted="false">Không giới hạn</string>
+    <string name="limits_open_button" formatted="false">Giới hạn thời gian</string>
+    <string name="limits_permission_missing" formatted="false">Hãy mở KidCare trên điện thoại của con và bật Quyền truy cập dữ liệu sử dụng và Trợ năng, nếu không giới hạn sẽ không hoạt động</string>
+    <string name="limits_refresh" formatted="false">Làm mới</string>
+    <string name="limits_relock" formatted="false">Khóa lại</string>
+    <string name="limits_save" formatted="false">Lưu</string>
+    <string name="limits_saved_applied" formatted="false">Đã áp dụng trên điện thoại của con</string>
+    <string name="limits_saved_waiting" formatted="false">Đã lưu. Sẽ áp dụng khi điện thoại của con có mạng</string>
+    <string name="limits_saving" formatted="false">Đang lưu…</string>
+    <string name="limits_title" formatted="false">Thời gian sử dụng</string>
+    <string name="limits_today_format">Hôm nay đã dùng %1$s</string>
+    <string name="limits_today_unknown" formatted="false">Chưa nhận được thời gian sử dụng hôm nay</string>
+    <string name="limits_total_hint" formatted="false">Hết giờ chỉ dùng được điện thoại, đồng hồ và KidCare</string>
+    <string name="limits_total_title" formatted="false">Giới hạn mỗi ngày cho cả điện thoại</string>
+    <string name="limits_unlock" formatted="false">Mở khóa 30 phút</string>
+    <string name="limits_unlocked_until">Mở khóa đến %1$s</string>
     <string name="list_loading" formatted="false">Đang tải…</string>
     <string name="location_shared_channel" formatted="false">Thông báo xem vị trí</string>
     <string name="location_shared_live_title">Vị trí của tôi đang được xem trực tiếp · %1$s</string>
