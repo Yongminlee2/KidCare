@@ -497,10 +497,14 @@ object FamilyRepository {
      * 자녀가 대답하는 순간을 화면이 알아야 하는 곳은 명령 문서 하나뿐이고, 그건
      * [CommandRepository.observeOne] 로 **명령이 끝날 때까지만** 짧게 붙인다.
      */
-    suspend fun fetchChildStatus(familyId: String, childUid: String): ChildStatusDoc? =
+    suspend fun fetchChildStatus(
+        familyId: String,
+        childUid: String,
+        source: Source = Source.DEFAULT,
+    ): ChildStatusDoc? =
         db.collection("families").document(familyId)
             .collection("children").document(childUid)
-            .get().await().toObject(ChildStatusDoc::class.java)
+            .get(source).await().toObject(ChildStatusDoc::class.java)
 
     /** 선택한 아이의 상태 문서를 실시간으로 구독한다. 호출자는 화면 종료 시 리스너를 제거해야 한다. */
     fun observeChildStatus(

@@ -24,6 +24,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Source
 import com.kidcare.family.R
 import com.kidcare.family.core.AuthGateway
 import com.kidcare.family.core.CommandRepository
@@ -321,7 +322,12 @@ class MapTimelineFragment : Fragment(), OnMapReadyCallback {
 
     /**
      * 마지막으로 확인된 상태와 그 날의 경로를 **각각 한 번씩** 읽어 그린다.
-     * 읽기 2회가 전부다.
+     * 서버 읽기 2회가 전부다.
+     *
+     * **순서가 곧 첫 화면 속도다.** 위치 먼저, 하루 기록은 그다음이다. 하루 문서는 점이
+     * 2,000개까지 담겨 크고 느린데, 예전에는 그것을 다 받고 경로선까지 계산한 뒤에야
+     * 지도에 아이가 나타났다. 지금은 (1) 폰에 남아 있는 마지막 위치를 곧바로 찍고
+     * (2) 서버의 최신 위치로 바꾼 다음 (3) 하루 기록을 받는다.
      */
     private fun load(familyId: String, uid: String) {
         // Firestore 콜백에서도 불린다 — 화면이 사라진 뒤에 viewLifecycleOwner 를
@@ -331,19 +337,21 @@ class MapTimelineFragment : Fragment(), OnMapReadyCallback {
         timelineLoad = ListLoad.LOADING
         loadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
+                if (childMarker == null) showCachedChild(familyId, uid)
                 val status = FamilyRepository.fetchChildStatus(familyId, uid)
+                _binding ?: return@launch
+                showChildOnMap(status)
+                // renderStatus 는 서버 시각 보정을 기다릴 수 있어(FamilyRepository.serverNow)
+                // 따로 띄운다 — 그 몇 초 때문에 하루 기록 받기가 늦어지지 않게. 이 읽기가
+                // 취소되면 자식이라 함께 취소된다.
+                launch { renderStatus(status) }
                 val trail = TrailRepository.fetch(familyId, uid, dayKey)
                 _binding ?: return@launch
-                // 타임라인을 먼저 그린다. renderStatus 는 서버 시각 보정을 기다리는
-                // suspend 함수라(FamilyRepository.serverNow) 통신이 느리면 그 자리에서
-                // 몇 초를 쉰다 — 뒤에 두면 이미 손에 든 하루 기록이 그 시간만큼 화면에
-                // 안 나오고, 그동안 화면은 옛 날짜의 목록을 그대로 보여준다.
                 timelineLoad = ListLoad.LOADED
                 renderTimeline(
                     trail?.segments ?: emptyList(),
                     trail?.points ?: emptyList(),
                 )
-                renderStatus(status)
             } catch (e: CancellationException) {
                 // 화면을 떠났거나 다음 읽기가 이 읽기를 밀어낸 것이다. 실패가 아니다.
                 throw e
@@ -358,6 +366,32 @@ class MapTimelineFragment : Fragment(), OnMapReadyCallback {
                 showError(getString(R.string.timeline_error, errorMessage(ctx, e)))
             }
         }
+    }
+
+    /**
+     * 폰에 남아 있는 마지막 위치를 서버를 기다리지 않고 찍는다. 언제 것인지는 아직 모르니
+     * 상태 줄에는 "불러오는 중"만 적고, 시각은 서버 값이 오면 [renderStatus] 가 붙인다.
+     * 캐시에 없으면(첫 실행) 조용히 넘어간다.
+     */
+    private suspend fun showCachedChild(familyId: String, uid: String) {
+        val cached = try {
+            FamilyRepository.fetchChildStatus(familyId, uid, Source.CACHE)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        } ?: return
+        val b = _binding ?: return
+        b.statusBar.text = getString(R.string.list_loading)
+        showChildOnMap(cached)
+        // 캐시 위치로 옮긴 카메라는 서버의 최신 위치가 오면 다시 옮긴다.
+        focusChildOnNextLoad = true
+    }
+
+    private fun showChildOnMap(status: ChildStatusDoc?) {
+        if (status?.lastSignal() == null) return
+        lastMapStatus = status
+        renderMapStatus()
     }
 
     private fun reload() {
