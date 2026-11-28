@@ -40,7 +40,8 @@ import kotlinx.coroutines.withContext
  *
  * ## 언제 판단하나
  *
- * 앱 화면이 바뀔 때, 그리고 쓰는 도중에 시간이 다 될 수 있으므로 [TICK_MILLIS] 마다 한 번.
+ * 앱 화면이 바뀔 때(접근성 신호 + [POLL_MILLIS] 마다 사용 기록 확인), 그리고 쓰는 도중에 시간이
+ * 다 될 수 있으므로 가끔 다시.
  * 키보드·알림창·대화상자 같은 창은 액티비티가 아니므로 "지금 쓰는 앱"을 바꾸지 않는다.
  */
 class LimitAccessibilityService : AccessibilityService() {
@@ -67,11 +68,38 @@ class LimitAccessibilityService : AccessibilityService() {
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         scope.launch {
+            var since = System.currentTimeMillis() - FIRST_LOOK_MILLIS
+            var polls = 0
             while (true) {
-                delay(TICK_MILLIS)
-                evaluate()
+                val now = System.currentTimeMillis()
+                var changed = false
+                if (watching()) {
+                    val front = withContext(Dispatchers.Default) {
+                        UsageReader(this@LimitAccessibilityService).resumedSince(since, now)
+                    }
+                    // 기록은 조금 늦게 쌓일 수 있어 다음에는 겹쳐 읽는다.
+                    since = now - OVERLAP_MILLIS
+                    if (front != null && front != foreground) {
+                        foreground = front
+                        changed = true
+                    }
+                }
+                // 앱이 바뀌면 바로, 아니면 쓰는 도중에 시간이 다 되는 것을 보려고 가끔.
+                if (changed || ++polls >= POLLS_PER_CHECK) {
+                    polls = 0
+                    evaluate()
+                }
+                delay(POLL_MILLIS)
             }
         }
+    }
+
+    /** 지켜볼 제한이 걸려 있고 화면이 켜져 있는가. 아니면 사용 기록을 읽지 않는다. */
+    private fun watching(): Boolean {
+        val store = RoleStore(this)
+        val familyId = store.familyId ?: return false
+        return store.role == Role.CHILD && LimitStore(this).load(familyId).configured &&
+            getSystemService(PowerManager::class.java).isInteractive
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -164,7 +192,12 @@ class LimitAccessibilityService : AccessibilityService() {
 
     private companion object {
         const val TAG = "LimitBlocker"
-        const val TICK_MILLIS = 15_000L
+        /** 앞에 있는 앱을 확인하는 간격과, 바뀐 것이 없을 때 다시 판단하는 간격(2초 x 7). */
+        const val POLL_MILLIS = 2_000L
+        const val POLLS_PER_CHECK = 7
+        const val OVERLAP_MILLIS = 3_000L
+        /** 서비스가 새로 켜졌을 때 이미 앞에 있던 앱을 찾으려고 돌아보는 길이. */
+        const val FIRST_LOOK_MILLIS = 60 * 60 * 1000L
         const val BLOCK_DEBOUNCE_MILLIS = 1_000L
     }
 }

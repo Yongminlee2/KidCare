@@ -54,6 +54,24 @@ class UsageReader(private val context: Context) {
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == own }
     }
 
+    /**
+     * [sinceMillis] 뒤에 마지막으로 앞에 나온 앱. 접근성 신호를 안 보내거나 늦게 보내는 앱이
+     * 있어(실기기: 플레이 스토어를 다시 열면 한참 신호가 없었다) 사용 기록으로도 확인한다.
+     * 그 사이 바뀐 것이 없거나 권한이 없으면 null.
+     */
+    fun resumedSince(sinceMillis: Long, nowMillis: Long): String? {
+        if (!hasUsageAccess()) return null
+        val manager = context.getSystemService(UsageStatsManager::class.java)
+        val raw = manager.queryEvents(sinceMillis, nowMillis) ?: return null
+        val item = UsageEvents.Event()
+        var last: String? = null
+        while (raw.hasNextEvent()) {
+            raw.getNextEvent(item)
+            if (item.eventType == ACTIVITY_RESUMED) last = item.packageName
+        }
+        return last
+    }
+
     /** 오늘 자정부터 [nowMillis] 까지 앱별 사용 시간(밀리초). 권한이 없으면 빈 표. */
     fun todayMillis(nowMillis: Long): Map<String, Long> {
         if (!hasUsageAccess()) return emptyMap()
