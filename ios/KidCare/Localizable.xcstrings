@@ -1965,85 +1965,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefon, SMS, Kamera, Uhr, Wecker und Notizen gehen weiter"
+            "value": "Anrufe und erlaubte Apps gehen weiter"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can still use phone, messages, camera, clock, alarms and notes"
+            "value": "You can still make calls and use allowed apps"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puedes usar teléfono, mensajes, cámara, reloj, alarmas y notas"
+            "value": "Puedes llamar y usar las apps permitidas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Téléphone, messages, appareil photo, horloge, alarmes et notes restent disponibles"
+            "value": "Tu peux toujours appeler et utiliser les applis autorisées"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telepon, pesan, kamera, jam, alarm, dan catatan tetap bisa dipakai"
+            "value": "Kamu masih bisa menelepon dan memakai aplikasi yang diizinkan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puoi usare telefono, messaggi, fotocamera, orologio, sveglie e note"
+            "value": "Puoi chiamare e usare le app consentite"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "電話・メッセージ・カメラ・時計・アラーム・メモは使えます"
+            "value": "電話と保護者が許可したアプリは使えます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "전화·문자·카메라·시계·알람·메모는 쓸 수 있어요"
+            "value": "전화와 부모님이 허용한 앱은 쓸 수 있어요"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Você ainda pode usar telefone, mensagens, câmera, relógio, alarmes e notas"
+            "value": "Você ainda pode ligar e usar os apps permitidos"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Звонки, сообщения, камера, часы, будильник и заметки доступны"
+            "value": "Можно звонить и пользоваться разрешёнными приложениями"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ยังใช้โทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึกได้"
+            "value": "ยังโทรและใช้แอปที่อนุญาตได้"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vẫn dùng được điện thoại, tin nhắn, máy ảnh, đồng hồ, báo thức và ghi chú"
+            "value": "Vẫn gọi điện và dùng ứng dụng được phép"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "电话、短信、相机、时钟、闹钟和备忘录仍可使用"
+            "value": "仍可打电话和使用家长允许的应用"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "電話、簡訊、相機、時鐘、鬧鐘和備忘錄仍可使用"
+            "value": "仍可打電話和使用家長允許的應用程式"
           }
         }
       }
@@ -17890,6 +17890,184 @@
         }
       }
     },
+    "limits_always": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch gesperrt nutzbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works even when locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible con bloqueo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible même verrouillé"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisa dipakai saat terkunci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usabile anche se bloccato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック中も使える"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠가도 쓸 수 있음"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona mesmo bloqueado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступно при блокировке"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ได้แม้ล็อก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng được khi khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定时可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖定時可用"
+          }
+        }
+      }
+    },
+    "limits_always_choice": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch gesperrt erlauben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow even when locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir con bloqueo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser même verrouillé"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan saat terkunci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti anche se bloccato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック中も使えるようにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠가도 쓸 수 있게"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir mesmo bloqueado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешать при блокировке"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุญาตแม้ล็อก"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép khi khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定时也允许"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖定時也允許"
+          }
+        }
+      }
+    },
     "limits_app_row_format": {
       "extractionState": "manual",
       "localizations": {
@@ -17985,85 +18163,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schalter an sperrt die App. Auf den Namen tippen für ein Tageslimit"
+            "value": "Schalter an sperrt. Name antippen: auch gesperrt erlauben oder Tageslimit"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch on to block an app. Tap a name to set a daily time"
+            "value": "Switch on to block. Tap a name to allow it when locked or to set a daily time"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activa el interruptor para bloquear. Toca el nombre para fijar un tiempo diario"
+            "value": "Activa para bloquear. Toca el nombre para permitirla con bloqueo o fijar un tiempo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez l'interrupteur pour bloquer. Touchez le nom pour fixer une durée par jour"
+            "value": "Activez pour bloquer. Touchez le nom pour l'autoriser verrouillé ou fixer une durée"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyalakan sakelar untuk memblokir. Ketuk nama untuk mengatur waktu harian"
+            "value": "Nyalakan untuk memblokir. Ketuk nama untuk izinkan saat terkunci atau atur waktu"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva l'interruttore per bloccare. Tocca il nome per impostare un tempo giornaliero"
+            "value": "Attiva per bloccare. Tocca il nome per consentirla da bloccato o impostare un tempo"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スイッチをオンにすると使えなくなります。名前を押すと1日の時間を設定できます"
+            "value": "スイッチをオンにするとブロック。名前を押すとロック中の許可や1日の時間を設定"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스위치를 켜면 그 앱은 못 써요. 이름을 누르면 하루 시간을 정해요"
+            "value": "스위치를 켜면 못 써요. 이름을 누르면 ‘잠가도 쓰기’나 하루 시간을 정해요"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ligue a chave para bloquear. Toque no nome para definir um tempo diário"
+            "value": "Ligue para bloquear. Toque no nome para liberar no bloqueio ou definir um tempo"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включите переключатель, чтобы запретить. Нажмите на название, чтобы задать время на день"
+            "value": "Переключатель запрещает. Нажмите на название: разрешить при блокировке или задать время"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิดสวิตช์เพื่อบล็อก แตะชื่อเพื่อตั้งเวลาต่อวัน"
+            "value": "เปิดสวิตช์เพื่อบล็อก แตะชื่อเพื่ออนุญาตแม้ล็อกหรือตั้งเวลา"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bật công tắc để chặn. Chạm vào tên để đặt thời gian mỗi ngày"
+            "value": "Bật để chặn. Chạm tên để cho phép khi khóa hoặc đặt thời gian"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开开关即禁用该应用。点名称可设置每日时间"
+            "value": "打开开关即禁用。点名称可设置锁定时允许或每日时间"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟開關即封鎖該應用程式。點名稱可設定每日時間"
+            "value": "開啟開關即封鎖。點名稱可設定鎖定時允許或每日時間"
           }
         }
       }
@@ -18242,6 +18420,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在向孩子的手機查詢…"
+          }
+        }
+      }
+    },
+    "limits_block_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle sperren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block all"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear todo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout bloquer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokir semua"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocca tutte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてブロック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 막기"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear tudo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запретить все"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บล็อกทั้งหมด"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chặn tất cả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部禁用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部封鎖"
           }
         }
       }
@@ -18869,6 +19136,718 @@
         }
       }
     },
+    "limits_favorite_default": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Grund-Apps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basics only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo básicas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applis de base"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya dasar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo app di base"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本アプリのみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본만 허용"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só o básico"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только основные"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เฉพาะแอปพื้นฐาน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ ứng dụng cơ bản"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅基本应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅基本應用程式"
+          }
+        }
+      }
+    },
+    "limits_favorite_delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete list"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la liste"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus daftar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina elenco"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록 지우기"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar lista"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить список"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบรายการ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa danh sách"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除列表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除清單"
+          }
+        }
+      }
+    },
+    "limits_favorite_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Nur Grund-Apps“ sperrt alles außer Telefon, SMS, KakaoTalk, Play Store, Kamera, Galerie, Kalender, Rechner und ähnlichem. Eigene Listen lange drücken zum Ändern oder Löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘Basics only’ blocks everything except calls, messages, KakaoTalk, Play Store, camera, gallery, calendar, calculator and other basics. Press and hold your own lists to change or delete them"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Solo básicas» bloquea todo salvo llamadas, mensajes, KakaoTalk, Play Store, cámara, galería, calendario, calculadora y otras básicas. Mantén pulsadas tus listas para cambiarlas o borrarlas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Applis de base » bloque tout sauf appels, messages, KakaoTalk, Play Store, appareil photo, galerie, agenda, calculatrice et autres applis de base. Appui long sur vos listes pour les modifier ou supprimer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Hanya dasar” memblokir semua kecuali telepon, pesan, KakaoTalk, Play Store, kamera, galeri, kalender, kalkulator, dan aplikasi dasar lain. Tahan daftar buatan Anda untuk mengubah atau menghapus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Solo app di base» blocca tutto tranne chiamate, messaggi, KakaoTalk, Play Store, fotocamera, galleria, calendario, calcolatrice e altre app di base. Tieni premute le tue liste per modificarle o eliminarle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「基本アプリのみ」は電話・メッセージ・KakaoTalk・Playストア・カメラ・アルバム・カレンダー・電卓などの基本アプリ以外をブロックします。自分のリストは長押しで変更・削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘기본만 허용’은 전화·문자·카카오톡·플레이 스토어·카메라·앨범·달력·계산기 같은 기본 앱만 남기고 막아요. 직접 만든 목록은 길게 눌러 바꾸거나 지워요"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Só o básico” bloqueia tudo menos ligações, mensagens, KakaoTalk, Play Store, câmera, galeria, agenda, calculadora e outros básicos. Segure suas listas para mudar ou apagar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Только основные» запрещает всё, кроме звонков, сообщений, KakaoTalk, Play Маркета, камеры, галереи, календаря, калькулятора и других основных. Свои списки удерживайте, чтобы изменить или удалить"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“เฉพาะแอปพื้นฐาน” จะบล็อกทุกอย่าง ยกเว้นโทรศัพท์ ข้อความ KakaoTalk Play Store กล้อง แกลเลอรี ปฏิทิน เครื่องคิดเลข และแอปพื้นฐานอื่น กดค้างรายการของคุณเพื่อแก้ไขหรือลบ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Chỉ ứng dụng cơ bản” chặn mọi thứ trừ điện thoại, tin nhắn, KakaoTalk, Play Store, máy ảnh, thư viện ảnh, lịch, máy tính và ứng dụng cơ bản khác. Nhấn giữ danh sách của bạn để sửa hoặc xóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“仅基本应用”只保留电话、短信、KakaoTalk、Play 商店、相机、相册、日历、计算器等基本应用，其余全部禁用。长按自建列表可修改或删除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「僅基本應用程式」只保留電話、簡訊、KakaoTalk、Play 商店、相機、相簿、日曆、計算機等基本應用程式，其餘全部封鎖。長按自訂清單可修改或刪除"
+          }
+        }
+      }
+    },
+    "limits_favorite_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name der Liste (z. B. Lernzeit)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List name (e.g. Study time)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre (p. ej., Estudio)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom (ex. Devoirs)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama daftar (mis. Belajar)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome (es. Studio)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リスト名（例：勉強の時間）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록 이름 (예: 공부 시간)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome (ex.: Estudo)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название (напр. Уроки)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชื่อรายการ (เช่น เวลาเรียน)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên danh sách (vd: Giờ học)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表名称（如：学习时间）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清單名稱（例如：讀書時間）"
+          }
+        }
+      }
+    },
+    "limits_favorite_need_blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte zuerst die zu sperrenden Apps ein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First switch on the apps you want to block"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero activa las apps que quieres bloquear"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez d'abord les applis à bloquer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan dulu aplikasi yang ingin diblokir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima attiva le app da bloccare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にブロックするアプリのスイッチをオンにしてください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 막을 앱의 스위치를 켜 주세요"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiro ligue os apps que quer bloquear"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала включите переключатели приложений"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดสวิตช์แอปที่ต้องการบล็อกก่อน"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy bật công tắc ứng dụng cần chặn trước"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先打开要禁用应用的开关"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先開啟要封鎖應用程式的開關"
+          }
+        }
+      }
+    },
+    "limits_favorite_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Aktuelle Liste speichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Save current list"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Guardar lista actual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Enregistrer la liste"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Simpan daftar ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Salva elenco attuale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ 今のリストを保存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ 지금 목록 저장"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Salvar lista atual"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Сохранить список"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ บันทึกรายการนี้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Lưu danh sách này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ 保存当前列表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ 儲存目前清單"
+          }
+        }
+      }
+    },
+    "limits_favorite_update": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durch aktuelle Sperren ersetzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace with current blocks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar por los bloqueos actuales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer par les blocages actuels"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganti dengan blokir saat ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisci con i blocchi attuali"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今のブロックに置き換える"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 막은 앱으로 바꾸기"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trocar pelos bloqueios atuais"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить текущими запретами"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แทนด้วยแอปที่บล็อกอยู่"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thay bằng các ứng dụng đang chặn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替换为当前禁用的应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改成目前封鎖的應用程式"
+          }
+        }
+      }
+    },
+    "limits_favorites": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherte Listen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved lists"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listas guardadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listes enregistrées"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daftar tersimpan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elenchi salvati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入りリスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "즐겨찾기 목록"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listas salvas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранённые списки"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการที่บันทึกไว้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danh sách đã lưu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏列表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏清單"
+          }
+        }
+      }
+    },
     "limits_guard_missing": {
       "extractionState": "manual",
       "localizations": {
@@ -19488,6 +20467,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "不限"
+          }
+        }
+      }
+    },
+    "limits_normal_choice": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal (bei Sperre gesperrt)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal (covered by phone lock)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal (se bloquea con el teléfono)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal (bloquée avec le téléphone)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biasa (ikut terkunci)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale (bloccata con il telefono)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通常（ロック中は使えない）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보통 (전체 잠금 때 막힘)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal (bloqueia junto com o telefone)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычно (запрещено при блокировке)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปกติ (ถูกล็อกด้วย)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bình thường (bị chặn khi khóa)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "普通（锁定时不可用）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般（鎖定時不可用）"
           }
         }
       }
@@ -20566,85 +21634,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danach gehen nur Telefon, SMS, Kamera, Uhr, Wecker und Notizen"
+            "value": "Danach gehen nur Anrufe und erlaubte Apps"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When it runs out, only phone, messages, camera, clock, alarms and notes work"
+            "value": "When it runs out, only calls and allowed apps work"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al agotarse solo funcionan teléfono, mensajes, cámara, reloj, alarmas y notas"
+            "value": "Al agotarse solo funcionan llamadas y apps permitidas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une fois écoulé, seuls téléphone, messages, appareil photo, horloge, alarmes et notes fonctionnent"
+            "value": "Ensuite, seuls les appels et les applis autorisées fonctionnent"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setelah habis, hanya telepon, pesan, kamera, jam, alarm, dan catatan yang bisa dipakai"
+            "value": "Setelah habis, hanya telepon dan aplikasi yang diizinkan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finito il tempo funzionano solo telefono, messaggi, fotocamera, orologio, sveglie e note"
+            "value": "Finito il tempo funzionano solo chiamate e app consentite"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "使い切ると電話・メッセージ・カメラ・時計・アラーム・メモだけ使えます"
+            "value": "使い切ると電話と許可したアプリだけ使えます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다 쓰면 전화·문자·카메라·시계·알람·메모만 쓸 수 있어요"
+            "value": "다 쓰면 전화와 허용해 둔 앱만 쓸 수 있어요"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando acabar, só funcionam telefone, mensagens, câmera, relógio, alarmes e notas"
+            "value": "Quando acabar, só ligações e apps permitidos"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Когда время выйдет, останутся звонки, сообщения, камера, часы, будильник и заметки"
+            "value": "Потом доступны только звонки и разрешённые приложения"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เมื่อหมดเวลา ใช้ได้เฉพาะโทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึก"
+            "value": "เมื่อหมดเวลา ใช้ได้เฉพาะการโทรและแอปที่อนุญาต"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hết giờ chỉ còn dùng được điện thoại, tin nhắn, máy ảnh, đồng hồ, báo thức và ghi chú"
+            "value": "Hết giờ chỉ còn gọi điện và ứng dụng được phép"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用完后只能使用电话、短信、相机、时钟、闹钟和备忘录"
+            "value": "用完后只能打电话和使用已允许的应用"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用完後只能使用電話、簡訊、相機、時鐘、鬧鐘和備忘錄"
+            "value": "用完後只能打電話和使用已允許的應用程式"
           }
         }
       }
@@ -20734,6 +21802,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "整部手機每日時長"
+          }
+        }
+      }
+    },
+    "limits_unblock_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle freigeben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unblock all"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear todo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout débloquer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka semua"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocca tutte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 풀기"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear tudo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить все"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปลดทั้งหมด"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ chặn tất cả"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部解除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部解除"
           }
         }
       }
@@ -21634,85 +22791,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sperrt sofort. Telefon, SMS, Kamera, Uhr, Wecker und Notizen gehen weiter"
+            "value": "Sperrt sofort. Anrufe und erlaubte Apps gehen weiter"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Locks right away. Phone, messages, camera, clock, alarms and notes still work"
+            "value": "Locks right away. Calls and allowed apps still work"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se bloquea al instante. Teléfono, mensajes, cámara, reloj, alarmas y notas siguen disponibles"
+            "value": "Se bloquea al instante. Llamadas y apps permitidas siguen disponibles"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verrouille aussitôt. Téléphone, messages, appareil photo, horloge, alarmes et notes restent disponibles"
+            "value": "Verrouille aussitôt. Les appels et les applis autorisées restent disponibles"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Langsung terkunci. Telepon, pesan, kamera, jam, alarm, dan catatan tetap bisa dipakai"
+            "value": "Langsung terkunci. Telepon dan aplikasi yang diizinkan tetap bisa"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si blocca subito. Telefono, messaggi, fotocamera, orologio, sveglie e note restano disponibili"
+            "value": "Si blocca subito. Chiamate e app consentite restano disponibili"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すぐにロックします。電話・メッセージ・カメラ・時計・アラーム・メモは使えます"
+            "value": "すぐにロックします。電話と許可したアプリは使えます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "누르면 바로 잠겨요. 전화·문자·카메라·시계·알람·메모는 쓸 수 있어요"
+            "value": "누르면 바로 잠겨요. 전화와 허용해 둔 앱은 쓸 수 있어요"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloqueia na hora. Telefone, mensagens, câmera, relógio, alarmes e notas continuam funcionando"
+            "value": "Bloqueia na hora. Ligações e apps permitidos continuam"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Блокирует сразу. Звонки, сообщения, камера, часы, будильник и заметки доступны"
+            "value": "Блокирует сразу. Звонки и разрешённые приложения доступны"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ล็อกทันที ยังใช้โทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึกได้"
+            "value": "ล็อกทันที ยังโทรและใช้แอปที่อนุญาตได้"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa ngay. Vẫn dùng được điện thoại, tin nhắn, máy ảnh, đồng hồ, báo thức và ghi chú"
+            "value": "Khóa ngay. Vẫn gọi điện và dùng ứng dụng được phép"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点击后立即锁定。电话、短信、相机、时钟、闹钟和备忘录仍可使用"
+            "value": "点击后立即锁定。电话和已允许的应用仍可使用"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "點一下立即鎖定。電話、簡訊、相機、時鐘、鬧鐘和備忘錄仍可使用"
+            "value": "點一下立即鎖定。電話和已允許的應用程式仍可使用"
           }
         }
       }
@@ -21723,85 +22880,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur Telefon, SMS, Kamera, Uhr, Wecker und Notizen funktionieren"
+            "value": "Nur Anrufe und erlaubte Apps funktionieren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only phone, messages, camera, clock, alarms and notes work"
+            "value": "Only calls and allowed apps work"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo funcionan teléfono, mensajes, cámara, reloj, alarmas y notas"
+            "value": "Solo funcionan llamadas y apps permitidas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seuls le téléphone, les messages, l'appareil photo, l'horloge, les alarmes et les notes fonctionnent"
+            "value": "Seuls les appels et les applis autorisées fonctionnent"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hanya telepon, pesan, kamera, jam, alarm, dan catatan yang bisa dipakai"
+            "value": "Hanya telepon dan aplikasi yang diizinkan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funzionano solo telefono, messaggi, fotocamera, orologio, sveglie e note"
+            "value": "Funzionano solo chiamate e app consentite"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "電話・メッセージ・カメラ・時計・アラーム・メモだけ使えます"
+            "value": "電話と許可したアプリだけ使えます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "전화·문자·카메라·시계·알람·메모만 쓸 수 있어요"
+            "value": "전화와 허용해 둔 앱만 쓸 수 있어요"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Só funcionam telefone, mensagens, câmera, relógio, alarmes e notas"
+            "value": "Só ligações e apps permitidos"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Доступны только звонки, сообщения, камера, часы, будильник и заметки"
+            "value": "Доступны только звонки и разрешённые приложения"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ใช้ได้เฉพาะโทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึก"
+            "value": "ใช้ได้เฉพาะการโทรและแอปที่อนุญาต"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chỉ dùng được điện thoại, tin nhắn, máy ảnh, đồng hồ, báo thức và ghi chú"
+            "value": "Chỉ gọi điện và dùng ứng dụng được phép"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只能使用电话、短信、相机、时钟、闹钟和备忘录"
+            "value": "只能打电话和使用已允许的应用"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "只能使用電話、簡訊、相機、時鐘、鬧鐘和備忘錄"
+            "value": "只能打電話和使用已允許的應用程式"
           }
         }
       }

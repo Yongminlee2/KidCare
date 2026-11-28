@@ -15,6 +15,8 @@ struct LimitsView: View {
     @State private var 전체_고르기 = false
     @State private var 고르는_앱: LimitsViewModel.AppRow?
     @State private var 고르는_시각: 밤_칸?
+    @State private var 새_목록_묻기 = false
+    @State private var 새_목록_이름 = ""
 
     private enum 밤_칸: String, Identifiable {
         case 시작, 끝
@@ -35,6 +37,8 @@ struct LimitsView: View {
                             .foregroundStyle(KidCarePalette.inkSoft)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 2)
+                        즐겨찾기_구역.padding(.top, 16)
+                        한_번에_버튼.padding(.top, 8)
                         앱_목록.padding(.top, 10)
                     }
                     .padding(.horizontal, 20)
@@ -73,13 +77,21 @@ struct LimitsView: View {
         .sheet(item: $고르는_앱) { row in
             분_목록(
                 제목: row.label,
-                선택지: LimitsViewModel.appChoices,
-                지금: row.limitMinutes ?? LimitsViewModel.noLimit
+                선택지: viewModel.선택지(row),
+                지금: viewModel.지금_선택(row)
             ) {
-                viewModel.앱_시간을_정한다(row, 분: $0 == LimitsViewModel.noLimit ? nil : $0)
+                viewModel.앱을_고른다(row, 선택: $0)
             }
         }
         .sheet(item: $고르는_시각) { 칸 in 시각_시트(칸) }
+        .alert(LimitsViewModel.새_목록_제목, isPresented: $새_목록_묻기) {
+            TextField(String(localized: "limits_favorite_name"), text: $새_목록_이름)
+            Button(String(localized: "limits_save")) {
+                let 이름 = 새_목록_이름
+                Task { await viewModel.즐겨찾기를_저장한다(이름: 이름) }
+            }
+            Button(String(localized: "dialog_cancel"), role: .cancel) {}
+        }
     }
 
     // MARK: - 지금
@@ -223,6 +235,82 @@ struct LimitsView: View {
             .disabled(!viewModel.편집할_수_있나)
     }
 
+    // MARK: - 즐겨찾기·한 번에 막기
+
+    private var 즐겨찾기_구역: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("limits_favorites")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(KidCarePalette.ink)
+            Text("limits_favorite_hint")
+                .font(.caption)
+                .foregroundStyle(KidCarePalette.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            if viewModel.편집할_수_있나 {
+                줄바꿈_배치(간격: 8) {
+                    ForEach(viewModel.즐겨찾기) { 목록 in
+                        // 누르면 그 목록대로. 직접 만든 목록은 길게 눌러 바꾸거나 지운다.
+                        Button { Task { await viewModel.즐겨찾기를_건다(목록.doc) } } label: {
+                            칩(목록.title, 바탕: 목록.active ? KidCarePalette.berrySoft : KidCarePalette.paperCard)
+                        }
+                        .buttonStyle(KidCarePressStyle())
+                        .contextMenu {
+                            if !목록.builtin {
+                                Button(String(localized: "limits_favorite_update"), systemImage: "arrow.triangle.2.circlepath") {
+                                    Task { await viewModel.즐겨찾기를_바꾼다(목록.doc) }
+                                }
+                                Button(String(localized: "limits_favorite_delete"), systemImage: "trash", role: .destructive) {
+                                    Task { await viewModel.즐겨찾기를_지운다(목록.doc) }
+                                }
+                            }
+                        }
+                        .accessibilityAddTraits(목록.active ? .isSelected : [])
+                    }
+                    Button {
+                        if viewModel.목록을_만들_수_있나() {
+                            새_목록_이름 = ""
+                            새_목록_묻기 = true
+                        }
+                    } label: {
+                        칩(String(localized: "limits_favorite_save"), 바탕: KidCarePalette.skySoft)
+                    }
+                    .buttonStyle(KidCarePressStyle())
+                }
+                .padding(.top, 4)
+            }
+        }
+    }
+
+    private func 칩(_ 글: String, 바탕: Color) -> some View {
+        Text(verbatim: 글)
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(KidCarePalette.ink)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 36)
+            .background(바탕, in: Capsule())
+            .overlay(Capsule().strokeBorder(KidCarePalette.lineSoft, lineWidth: 1))
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
+    }
+
+    private var 한_번에_버튼: some View {
+        HStack(spacing: 12) {
+            Button { Task { await viewModel.모두_막는다() } } label: {
+                Text("limits_block_all")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(KidCarePalette.onHero)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(KidCarePalette.rose, in: Capsule())
+            }
+            .buttonStyle(KidCarePressStyle())
+            .disabled(!viewModel.편집할_수_있나 || viewModel.저장_중)
+            .opacity(viewModel.편집할_수_있나 && !viewModel.저장_중 ? 1 : 0.45)
+            Button { Task { await viewModel.모두_푼다() } } label: { Text("limits_unblock_all") }
+                .buttonStyle(KidCareTonalButtonStyle(minHeight: 54, fullWidth: true))
+                .disabled(!viewModel.풀_것이_있나 || viewModel.저장_중)
+        }
+    }
+
     // MARK: - 앱
 
     @ViewBuilder
@@ -247,12 +335,7 @@ struct LimitsView: View {
         return HStack(spacing: 14) {
             Button { 고르는_앱 = row } label: {
                 HStack(spacing: 14) {
-                    Text(verbatim: String(row.label.prefix(1)).uppercased())
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(KidCarePalette.onHero)
-                        .frame(width: 44, height: 44)
-                        .background(색, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .accessibilityHidden(true)
+                    앱_그림(row, 색: 색)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: row.label)
                             .font(.system(size: 15, weight: .medium))
@@ -289,6 +372,25 @@ struct LimitsView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(row.blocked ? KidCarePalette.berrySoft : KidCarePalette.paperCard)
+    }
+
+    /// 아이 폰의 실제 아이콘. 아직 못 받은 앱은 첫 글자를 보인다.
+    @ViewBuilder
+    private func 앱_그림(_ row: LimitsViewModel.AppRow, 색: Color) -> some View {
+        if let data = viewModel.아이콘[row.packageName], let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 44, height: 44)
+                .accessibilityHidden(true)
+        } else {
+            Text(verbatim: String(row.label.prefix(1)).uppercased())
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(KidCarePalette.onHero)
+                .frame(width: 44, height: 44)
+                .background(색, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
+        }
     }
 
     private func 막대(_ 비율: Double, 색: Color) -> some View {
@@ -423,7 +525,8 @@ private struct 분_목록: View {
 
     private func 이름(_ 분: Int) -> String {
         switch 분 {
-        case LimitsViewModel.noLimit: return String(localized: "limits_none")
+        case LimitsViewModel.noLimit: return String(localized: "limits_normal_choice")
+        case LimitsViewModel.always: return String(localized: "limits_always_choice")
         case 0: return String(localized: "limits_block_choice")
         default: return LimitsViewModel.시간(분)
         }

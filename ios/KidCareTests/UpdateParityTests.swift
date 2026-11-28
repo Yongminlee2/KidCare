@@ -1,6 +1,7 @@
 import FirebaseFirestore
 import Foundation
 import Testing
+import UIKit
 import os
 @testable import KidCare
 
@@ -196,6 +197,9 @@ struct UpdateParityEmulatorTests {
         doc.totalMinutes = 120
         doc.nightEnabled = true
         doc.apps = [AppLimitDoc(packageName: "com.a", label: "게임", minutes: 30)]
+        doc.alwaysOn = ["com.b"]
+        doc.lockable = ["com.android.camera"]
+        doc.favorites = [FavoriteDoc(name: "공부 시간", packages: ["com.a", "com.c"])]
         try await LimitRepository.saveLimits(familyId: familyId, childUid: 아이, doc: doc)
         try await LimitRepository.setUnlockUntil(familyId: familyId, childUid: 아이, until: 12345)
 
@@ -222,6 +226,15 @@ struct UpdateParityEmulatorTests {
         #expect(캐시 == 잠근_뒤)
         let 사용 = try await LimitRepository.fetchUsage(familyId: familyId, childUid: 아이)
         #expect(사용 == nil)
+
+        // 아이콘은 아이 폰만 올리고 보호자는 읽는다(trails 규칙). 안드로이드의 Blob 은 아이폰에서 Data 다.
+        let 처음 = try await LimitRepository.fetchIcons(familyId: familyId, childUid: 아이, version: "1-x")
+        #expect(처음 == nil)
+        try await child.db.collection("families").document(familyId)
+            .collection("children").document(아이).collection("trails").document("app-icons")
+            .setData(["version": "1-x", "icons": [["packageName": "com.a", "image": Data([1, 2, 3])]]])
+        let 아이콘 = try await LimitRepository.fetchIcons(familyId: familyId, childUid: 아이, version: "1-x")
+        #expect(아이콘 == AppIconsDoc(version: "1-x", icons: ["com.a": Data([1, 2, 3])]))
     }
 }
 
@@ -240,6 +253,8 @@ private final class 가짜_제한_서버: Sendable {
         /// 폰에 남아 있는 설정. `nil` 이면 남은 것이 없다.
         var 남은_한도: LimitsDoc?
         var 잠금: [Bool] = []
+        var 아이콘: AppIconsDoc?
+        var 아이콘_읽기: [String] = []
     }
     let 잠금: OSAllocatedUnfairLock<상태>
 
@@ -257,8 +272,8 @@ struct LimitsViewModelTests {
         usage.updatedAt = 지금
         usage.totalMinutes = 50
         usage.apps = [
-            AppLimitDoc(packageName: "b", label: "나", minutes: 40),
-            AppLimitDoc(packageName: "a", label: "가", minutes: 10),
+            AppUsageDoc(packageName: "b", label: "나", minutes: 40),
+            AppUsageDoc(packageName: "a", label: "가", minutes: 10),
         ]
         usage.usageAccess = 권한
         usage.blocker = 권한
@@ -289,6 +304,9 @@ struct LimitsViewModelTests {
             },
             usageFetch: { _, _ in server.지금_상태.사용 },
             usageCached: { _, _ in nil },
+            iconsFetch: { _, _, version in
+                server.잠금.withLockUnchecked { $0.아이콘_읽기.append(version); return $0.아이콘 }
+            },
             limitsSave: { _, _, doc in server.잠금.withLockUnchecked { $0.저장.append(doc) } },
             unlockSave: { _, _, until in server.잠금.withLockUnchecked { $0.풀기.append(until) } },
             commandSend: { _, _, type, _ in
@@ -449,7 +467,7 @@ struct LimitsViewModelTests {
         var 초기 = 가짜_제한_서버.상태()
         초기.사용 = Self.오늘_사용()
         초기.사용.apps = [("a", 5), ("b", 60), ("c", 30), ("d", 20), ("e", 10), ("f", 3), ("g", 0)]
-            .map { AppLimitDoc(packageName: $0.0, label: $0.0, minutes: $0.1) }
+            .map { AppUsageDoc(packageName: $0.0, label: $0.0, minutes: $0.1) }
         let vm = 만든다(가짜_제한_서버(초기))
         await vm.읽는다()
         #expect(vm.띠_조각.map(\.minutes) == [60, 30, 20, 10, 8])
@@ -523,7 +541,184 @@ struct LimitsViewModelTests {
         vm.앱_시간을_정한다(vm.앱_줄[2], 분: nil)
         #expect(vm.draft.apps.map(\.packageName) == ["gone"])
         #expect(!vm.바뀐_것이_있다)
-        #expect(LimitsViewModel.appChoices.prefix(2) == [LimitsViewModel.noLimit, 0])
+        #expect(LimitsViewModel.appChoices.prefix(3) == [LimitsViewModel.noLimit, LimitsViewModel.always, 0])
+    }
+
+    /// 보통 앱, 기본 앱(문자), "보통"으로 바꾼 기본 앱(시계), 부모가 허용한 앱, 설정.
+    private static func 앱이_여럿() -> 가짜_제한_서버.상태 {
+        var 초기 = 가짜_제한_서버.상태()
+        초기.사용 = 오늘_사용()
+        초기.사용.apps = [
+            AppUsageDoc(packageName: "game", label: "게임", minutes: 50),
+            AppUsageDoc(packageName: "sms", label: "문자", minutes: 4, basic: true),
+            AppUsageDoc(packageName: "clock", label: "시계", minutes: 3, basic: true),
+            AppUsageDoc(packageName: "dict", label: "사전", minutes: 2),
+            AppUsageDoc(packageName: LimitsViewModel.settingsPackage, label: "설정", minutes: 1, basic: true),
+        ]
+        초기.한도.lockable = ["clock"]
+        초기.한도.alwaysOn = ["dict"]
+        return 초기
+    }
+
+    private func 줄(_ vm: LimitsViewModel, _ package: String) -> LimitsViewModel.AppRow {
+        vm.앱_줄.first { $0.packageName == package }!
+    }
+
+    @Test("기본 앱과 허용한 앱은 잠가도 쓰고, 설정은 어떻게 골라도 빠지지 않는다")
+    func 빠지는_앱() async {
+        let vm = 만든다(가짜_제한_서버(Self.앱이_여럿()))
+        await vm.읽는다()
+        #expect(vm.앱_줄.filter(\.exempt).map(\.packageName).sorted() == ["dict", "sms"])
+        #expect(vm.지금_선택(줄(vm, "sms")) == LimitsViewModel.always)
+        #expect(vm.지금_선택(줄(vm, "clock")) == LimitsViewModel.noLimit)
+        #expect(!vm.선택지(줄(vm, LimitsViewModel.settingsPackage)).contains(LimitsViewModel.always))
+        #expect(vm.선택지(줄(vm, "game")).contains(LimitsViewModel.always))
+        #expect(줄(vm, "sms").detail
+                == String(format: String(localized: "limits_today_format"), LimitsViewModel.시간(4))
+                + " · " + String(localized: "limits_always"))
+    }
+
+    @Test("앱을 고른 값은 안드로이드와 같은 칸에 적힌다")
+    func 앱_고르기() async {
+        let vm = 만든다(가짜_제한_서버(Self.앱이_여럿()))
+        await vm.읽는다()
+        vm.앱을_고른다(줄(vm, "sms"), 선택: LimitsViewModel.noLimit)
+        #expect(vm.draft.lockable == ["clock", "sms"])
+        vm.앱을_고른다(줄(vm, "sms"), 선택: LimitsViewModel.always)
+        #expect(vm.draft.lockable == ["clock"])
+        #expect(vm.draft.alwaysOn == ["dict"], "기본 앱은 '보통' 표시만 지우면 허용이다")
+        vm.앱을_고른다(줄(vm, "game"), 선택: LimitsViewModel.always)
+        #expect(vm.draft.alwaysOn == ["dict", "game"])
+        vm.앱을_고른다(줄(vm, "game"), 선택: 30)
+        #expect(vm.draft.apps == [AppLimitDoc(packageName: "game", label: "게임", minutes: 30)])
+        #expect(vm.draft.alwaysOn == ["dict", "game"], "시간을 정해도 허용 표시는 남는다")
+        vm.앱을_고른다(줄(vm, "game"), 선택: LimitsViewModel.noLimit)
+        #expect(vm.draft.apps.isEmpty && vm.draft.alwaysOn == ["dict"])
+        #expect(vm.draft.lockable == ["clock"], "보통 앱은 lockable 에 적지 않는다")
+    }
+
+    @Test("모두 막기는 허용한 앱을 빼고 막아 바로 저장하고, 모두 풀기는 막은 것만 푼다")
+    func 모두_막기() async {
+        var 초기 = Self.앱이_여럿()
+        초기.한도.apps = [AppLimitDoc(packageName: "sms", label: "문자", minutes: 15)]
+        let server = 가짜_제한_서버(초기)
+        let vm = 만든다(server)
+        await vm.읽는다()
+        #expect(!vm.풀_것이_있나)
+        await vm.모두_막는다()
+        let 막음 = server.지금_상태.저장.last!
+        #expect(막음.apps.filter { $0.minutes == 0 }.map(\.packageName).sorted()
+                == ["clock", LimitsViewModel.settingsPackage, "game"].sorted())
+        #expect(막음.apps.contains { $0.packageName == "sms" && $0.minutes == 15 })
+        #expect(vm.상태_문구 == String(localized: "limits_saved_applied"))
+        #expect(vm.풀_것이_있나)
+        await vm.모두_푼다()
+        #expect(server.지금_상태.저장.last!.apps.map(\.packageName) == ["sms"])
+        #expect(!vm.바뀐_것이_있다)
+    }
+
+    @Test("즐겨찾기: 막은 앱이 있어야 만들고, 같은 이름은 갈아 끼우고, 누르면 막은 앱이 목록과 같아진다")
+    func 즐겨찾기() async {
+        var 초기 = Self.앱이_여럿()
+        초기.한도.apps = [AppLimitDoc(packageName: "sms", label: "문자", minutes: 15)]
+        let server = 가짜_제한_서버(초기)
+        let vm = 만든다(server)
+        await vm.읽는다()
+        #expect(!vm.목록을_만들_수_있나())
+        #expect(vm.상태_문구 == String(localized: "limits_favorite_need_blocked"))
+
+        vm.앱_시간을_정한다(줄(vm, "game"), 분: 0)
+        #expect(vm.목록을_만들_수_있나())
+        await vm.즐겨찾기를_저장한다(이름: "  공부  ")
+        #expect(server.지금_상태.저장.last!.favorites == [FavoriteDoc(name: "공부", packages: ["game"])])
+        #expect(vm.즐겨찾기.filter { !$0.builtin }.map(\.title) == ["공부 (1)"])
+        #expect(vm.즐겨찾기.last?.active == true)
+
+        vm.앱_시간을_정한다(줄(vm, "game"), 분: nil)
+        vm.앱_시간을_정한다(줄(vm, "clock"), 분: 0)
+        #expect(vm.즐겨찾기.last?.active == false)
+        await vm.즐겨찾기를_건다(vm.draft.favorites[0])
+        let 건_뒤 = server.지금_상태.저장.last!
+        #expect(건_뒤.apps.filter { $0.minutes == 0 } == [AppLimitDoc(packageName: "game", label: "게임", minutes: 0)])
+        #expect(건_뒤.apps.contains { $0.packageName == "sms" && $0.minutes == 15 })
+
+        vm.앱_시간을_정한다(줄(vm, "clock"), 분: 0)
+        await vm.즐겨찾기를_바꾼다(vm.draft.favorites[0])
+        #expect(vm.draft.favorites.count == 1)
+        #expect(Set(vm.draft.favorites[0].packages) == ["game", "clock"])
+        await vm.즐겨찾기를_지운다(vm.draft.favorites[0])
+        #expect(server.지금_상태.저장.last!.favorites.isEmpty)
+    }
+
+    @Test("'기본만 허용'은 늘 맨 앞에 있고, 기본 앱과 카카오톡·플레이 스토어 등만 남기고 막아 저장한다")
+    func 기본만_허용() async {
+        var 초기 = 가짜_제한_서버.상태()
+        초기.사용 = Self.오늘_사용()
+        초기.사용.apps = [
+            AppUsageDoc(packageName: "game", label: "게임", minutes: 5),
+            AppUsageDoc(packageName: "com.kakao.talk", label: "카카오톡", minutes: 4),
+            AppUsageDoc(packageName: "com.android.vending", label: "Play 스토어", minutes: 3),
+            AppUsageDoc(packageName: "sms", label: "문자", minutes: 2, basic: true),
+            AppUsageDoc(packageName: "com.android.settings", label: "설정", minutes: 1),
+        ]
+        초기.한도.apps = [AppLimitDoc(packageName: "com.kakao.talk", label: "카카오톡", minutes: 0)]
+        let 이름 = String(localized: "limits_favorite_default")
+        초기.한도.favorites = [FavoriteDoc(name: 이름, packages: ["sms"])]
+        let server = 가짜_제한_서버(초기)
+        let vm = 만든다(server)
+        await vm.읽는다()
+        #expect(vm.즐겨찾기.map(\.builtin) == [true, false])
+        #expect(Set(vm.즐겨찾기.map(\.id)).count == 2, "부모가 같은 이름으로 만든 목록과 섞이지 않는다")
+        let 기본 = vm.즐겨찾기[0]
+        #expect(기본.title == 이름)
+        #expect(!기본.active)
+        await vm.즐겨찾기를_건다(기본.doc)
+        let 막음 = server.지금_상태.저장.last!.apps.filter { $0.minutes == 0 }.map(\.packageName)
+        #expect(막음.sorted() == ["com.android.settings", "game"])
+        #expect(vm.즐겨찾기[0].active)
+        #expect(!LimitsViewModel.새_목록_제목.hasPrefix("+"))
+    }
+
+    @Test("남길 것밖에 없으면 '기본만 허용'을 보이지 않는다")
+    func 기본만_허용_없음() async {
+        var 초기 = 가짜_제한_서버.상태()
+        초기.사용 = Self.오늘_사용()
+        초기.사용.apps = [AppUsageDoc(packageName: "sms", label: "문자", minutes: 2, basic: true)]
+        let vm = 만든다(가짜_제한_서버(초기))
+        await vm.읽는다()
+        #expect(vm.즐겨찾기.isEmpty)
+    }
+
+    @Test("읽기 전용 확인에서는 모두 막기도 즐겨찾기도 아무것도 쓰지 않는다")
+    func 한_번에_읽기_전용() async {
+        let server = 가짜_제한_서버(Self.앱이_여럿())
+        let vm = 만든다(server, 읽기_전용: true)
+        await vm.읽는다()
+        await vm.모두_막는다()
+        #expect(vm.draft.apps.isEmpty)
+        #expect(server.지금_상태.저장.isEmpty && server.지금_상태.명령.isEmpty)
+    }
+
+    @Test("아이콘은 버전이 있을 때 받고, 같은 버전은 다시 받지 않는다")
+    func 아이콘() async {
+        var 초기 = 가짜_제한_서버.상태()
+        초기.사용 = Self.오늘_사용()
+        초기.사용.iconsVersion = "1-a"
+        초기.아이콘 = AppIconsDoc(version: "1-a", icons: ["b": Data([7])])
+        let server = 가짜_제한_서버(초기)
+        let vm = 만든다(server)
+        await vm.읽는다()
+        await vm.아이콘_작업?.value
+        #expect(vm.아이콘 == ["b": Data([7])])
+        await vm.사용_시간을_묻는다()
+        await vm.아이콘_작업?.value
+        #expect(server.지금_상태.아이콘_읽기 == ["1-a"])
+    }
+
+    @Test("아이 폰이 올리는 WEBP 아이콘을 아이폰이 그릴 수 있다")
+    func 웹피() {
+        let data = Data(base64Encoded: "UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA")!
+        #expect(UIImage(data: data) != nil)
     }
 }
 

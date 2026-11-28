@@ -409,8 +409,8 @@ struct ControlView: View {
     }
 }
 
-/// 칩 넷을 폭에 맞춰 줄바꿈한다 — 안드로이드 `ChipGroup` 기본 간격 8dp.
-private struct 줄바꿈_배치: Layout {
+/// 칩을 폭에 맞춰 줄바꿈한다 — 안드로이드 `ChipGroup` 기본 간격 8dp. 사용 시간 화면의 즐겨찾기도 쓴다.
+struct 줄바꿈_배치: Layout {
     var 간격: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

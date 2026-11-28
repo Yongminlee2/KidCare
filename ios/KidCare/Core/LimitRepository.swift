@@ -11,9 +11,12 @@ import Foundation
 /// (`HistoryCleaner`)의 "ID < 날짜" 조건에도 안 걸린다.
 enum LimitRepository {
 
-    /// 정해 둔 시간·앱 — [저장]이 쓰는 필드. 잠금(`locked`)과 풀어주기(`unlockUntil`)는 화면을 연 뒤에
+    /// 정해 둔 시간·앱·허용 앱·즐겨찾기 — [저장]이 쓰는 필드. 잠금(`locked`)과 풀어주기(`unlockUntil`)는 화면을 연 뒤에
     /// 바뀌었을 수 있어 여기 없다.
-    static let savedFields = ["totalMinutes", "apps", "nightEnabled", "nightStartMinute", "nightEndMinute"]
+    static let savedFields = [
+        "totalMinutes", "apps", "nightEnabled", "nightStartMinute", "nightEndMinute",
+        "alwaysOn", "lockable", "favorites",
+    ]
 
     private static var db: Firestore { Firestore.firestore() }
 
@@ -80,6 +83,17 @@ enum LimitRepository {
     /// "30분 풀어주기" — 다른 설정은 건드리지 않게 그 필드만 병합한다.
     static func setUnlockUntil(familyId: String, childUid: String, until: Int64) async throws {
         try await limitsRef(familyId: familyId, childUid: childUid).setData(["unlockUntil": until], merge: true)
+    }
+
+    /// 앱 아이콘. 폰에 받아 둔 것이 [version] 이면 서버를 다시 읽지 않는다(수백 KB 다).
+    static func fetchIcons(familyId: String, childUid: String, version: String) async throws -> AppIconsDoc? {
+        let ref = child(familyId: familyId, childUid: childUid).collection("trails").document("app-icons")
+        if let data = (try? await ref.getDocument(source: .cache))?.data() {
+            let cached = AppIconsDoc(data)
+            if cached.version == version { return cached }
+        }
+        guard let data = try await ref.getDocument().data() else { return nil }
+        return AppIconsDoc(data)
     }
 
     static func fetchUsage(familyId: String, childUid: String) async throws -> UsageDoc? {

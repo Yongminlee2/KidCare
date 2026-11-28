@@ -17,9 +17,24 @@ final class LimitsViewModel: Identifiable {
     static let unlockMillis: Int64 = 30 * 60_000
     static let defaultTotalMinutes = 180
     static let totalChoices = [30, 60, 90, 120, 150, 180, 240, 300, 360, 480]
-    /// 고르는 목록의 "제한 없음". 0 은 "못 쓰게 막기"라 따로 있어야 한다.
+    /// 고르는 목록의 "보통(전체 잠금 때 막힘)". 0 은 "못 쓰게 막기"라 따로 있어야 한다.
     static let noLimit = -1
-    static let appChoices = [noLimit, 0, 15, 30, 45, 60, 90, 120, 180, 240]
+    /// 고르는 목록의 "잠가도 쓸 수 있게".
+    static let always = -2
+    static let appChoices = [noLimit, always, 0, 15, 30, 45, 60, 90, 120, 180, 240]
+    /// 설정 앱은 "잠가도 쓰기"가 없다 — 열려 있으면 아이가 이 기능을 끈다.
+    static let settingsPackage = "com.android.settings"
+    static let favoriteNameLength = 20
+    /// "기본만 허용"에서 기본 앱 말고도 남기는 것: 카카오톡, 플레이 스토어, 앨범, 달력, 계산기. 정본은 안드로이드
+    /// `LimitsActivity.BASICS_ONLY_ALSO`.
+    static let basicsOnlyAlso: Set<String> = [
+        "com.kakao.talk",
+        "com.android.vending",
+        "com.sec.android.gallery3d", "com.google.android.apps.photos", "com.android.gallery3d",
+        "com.samsung.android.calendar", "com.google.android.calendar", "com.android.calendar",
+        "com.sec.android.app.popupcalculator", "com.google.android.calculator",
+        "com.android.calculator2",
+    ]
     /// 사용 시간 띠에 색을 따로 주는 앱 수와, 아래에 이름을 적는 앱 수.
     static let ribbonApps = 4
     static let legendApps = 3
@@ -32,6 +47,10 @@ final class LimitsViewModel: Identifiable {
         let usedMinutes: Int
         /// `nil` = 제한 없음, 0 = 못 쓰게 막음.
         let limitMinutes: Int?
+        /// 아이 폰이 기본 앱(문자·카메라 등)으로 본 것.
+        let basic: Bool
+        /// 전체 잠금·밤·폰 전체 시간에서 빠지는 앱.
+        let exempt: Bool
         let detail: String
         /// 가장 많이 쓴 앱을 1 로 한 막대 길이. 안 쟀거나 0분이면 `nil`(막대 없음).
         let barFraction: Double?
@@ -46,6 +65,19 @@ final class LimitsViewModel: Identifiable {
         let colorIndex: Int?
     }
 
+    /// 즐겨찾기 목록 칩 하나.
+    struct Favorite: Equatable, Identifiable {
+        let doc: FavoriteDoc
+        /// "공부 시간 (3)"
+        let title: String
+        /// 지금 막은 앱이 이 목록과 똑같다.
+        let active: Bool
+        /// 늘 있는 "기본만 허용". 바꾸거나 지울 수 없다.
+        let builtin: Bool
+        /// 부모가 같은 이름으로 목록을 만들어도 두 칩이 섞이지 않는다.
+        var id: String { (builtin ? "basics:" : "list:") + doc.name }
+    }
+
     struct Legend: Equatable, Identifiable {
         let id: String
         let text: String
@@ -56,6 +88,8 @@ final class LimitsViewModel: Identifiable {
     private(set) var saved: LimitsDoc?
     var draft = LimitsDoc()
     private(set) var usage: UsageDoc?
+    /// 아이 폰의 앱 아이콘(패키지 → 그림). 아직 못 받은 앱은 첫 글자로 보인다.
+    private(set) var 아이콘: [String: Data] = [:]
     private(set) var 아이폰_아이 = false
     private(set) var 아이_폰이_옛_버전 = false
     private(set) var 확인_중 = false
@@ -69,6 +103,7 @@ final class LimitsViewModel: Identifiable {
     nonisolated var id: ObjectIdentifier { ObjectIdentifier(self) }
 
     typealias LimitsFetch = @Sendable (String, String) async throws -> LimitsDoc
+    typealias IconsFetch = @Sendable (String, String, String) async throws -> AppIconsDoc?
 
     private let platforms: ChildPlatformStore
     private let 읽기_전용: Bool
@@ -79,6 +114,7 @@ final class LimitsViewModel: Identifiable {
     private let usageCached: ChildApply.UsageFetch
     private let limitsSave: @Sendable (String, String, LimitsDoc) async throws -> Void
     private let unlockSave: @Sendable (String, String, Int64) async throws -> Void
+    private let iconsFetch: IconsFetch
     private let commandSend: ChildApply.CommandSend
     private let commandObserve: ChildApply.CommandObserve
     private let serverNow: @Sendable (String) async throws -> Int64
@@ -88,6 +124,9 @@ final class LimitsViewModel: Identifiable {
 
     @ObservationIgnored private var 닫혔다 = false
     @ObservationIgnored private var listeners: [ListenerRegistration] = []
+    @ObservationIgnored private var 받은_아이콘_버전 = ""
+    /// 아이콘은 크므로 화면을 기다리게 하지 않고 따로 받는다.
+    @ObservationIgnored private(set) var 아이콘_작업: Task<Void, Never>?
 
     init(
         familyId: String,
@@ -99,6 +138,7 @@ final class LimitsViewModel: Identifiable {
         limitsCached: @escaping LimitsFetch = LimitRepository.cachedLimits,
         usageFetch: @escaping ChildApply.UsageFetch = LimitRepository.fetchUsage,
         usageCached: @escaping ChildApply.UsageFetch = LimitRepository.cachedUsage,
+        iconsFetch: @escaping IconsFetch = LimitRepository.fetchIcons,
         limitsSave: @escaping @Sendable (String, String, LimitsDoc) async throws -> Void = LimitRepository.saveLimits,
         unlockSave: @escaping @Sendable (String, String, Int64) async throws -> Void = LimitRepository.setUnlockUntil,
         commandSend: @escaping ChildApply.CommandSend = CommandRepository.send,
@@ -121,6 +161,7 @@ final class LimitsViewModel: Identifiable {
         self.limitsCached = limitsCached
         self.usageFetch = usageFetch
         self.usageCached = usageCached
+        self.iconsFetch = iconsFetch
         self.limitsSave = limitsSave
         self.unlockSave = unlockSave
         self.commandSend = commandSend
@@ -194,7 +235,7 @@ final class LimitsViewModel: Identifiable {
     }
 
     /// 오늘 시간을 많이 쓴 순서의 앱.
-    private var 쓴_앱: [AppLimitDoc] {
+    private var 쓴_앱: [AppUsageDoc] {
         (잰_기록?.apps ?? []).enumerated()
             .filter { $0.element.minutes > 0 }
             .sorted { a, b in
@@ -226,7 +267,7 @@ final class LimitsViewModel: Identifiable {
         guard 편집할_수_있나 else { return [] }
         var limits: [String: AppLimitDoc] = [:]
         for app in draft.apps { limits[app.packageName] = app }
-        var used: [String: AppLimitDoc] = [:]
+        var used: [String: AppUsageDoc] = [:]
         for app in usage?.apps ?? [] { used[app.packageName] = app }
         let today = 오늘_기록 != nil
         let measured = 잰_기록 != nil
@@ -248,28 +289,81 @@ final class LimitsViewModel: Identifiable {
         let longest = raws.map(\.minutes).max() ?? 0
         return raws.map { raw in
             let limit = limits[raw.package]?.minutes
+            let basic = used[raw.package]?.basic == true
+            let exempt = 빠지는_앱인가(raw.package, basic: basic)
             return AppRow(
                 packageName: raw.package,
                 label: raw.label,
                 usedMinutes: raw.minutes,
                 limitMinutes: limit,
-                detail: Self.앱_설명(limit: limit, used: raw.minutes, measured: measured),
+                basic: basic,
+                exempt: exempt,
+                detail: Self.앱_설명(limit: limit, exempt: exempt, used: raw.minutes, measured: measured),
                 barFraction: measured && raw.minutes > 0 && longest > 0
                     ? Double(max(raw.minutes * 100 / longest, 3)) / 100 : nil
             )
         }
     }
 
-    static func 앱_설명(limit: Int?, used: Int, measured: Bool) -> String {
+    static func 앱_설명(limit: Int?, exempt: Bool, used: Int, measured: Bool) -> String {
         if limit == 0 { return String(localized: "limits_blocked") }
         let usedText = measured ? 시간(used) : "—"
+        // 시간 제한 형식에는 오늘 사용 시간이 이미 들어 있다.
         if let limit {
             return String(format: String(localized: "limits_app_row_format"), usedText, 시간(limit))
         }
-        // 위 형식에 "제한 없음"을 끼우면 "제한 제한 없음"이 된다.
-        guard measured else { return String(localized: "limits_none") }
-        return String(format: String(localized: "limits_today_format"), usedText)
-            + " · " + String(localized: "limits_none")
+        let rule = exempt ? String(localized: "limits_always") : String(localized: "limits_none")
+        guard measured else { return rule }
+        return String(format: String(localized: "limits_today_format"), usedText) + " · " + rule
+    }
+
+    /// 고치는 중인 값으로 본다. 정본 `LimitsActivity.isExempt`.
+    private func 빠지는_앱인가(_ packageName: String, basic: Bool) -> Bool {
+        packageName != Self.settingsPackage
+            && (draft.alwaysOn.contains(packageName) || (basic && !draft.lockable.contains(packageName)))
+    }
+
+    /// 이 앱의 고르기 목록. 설정 앱에는 "잠가도 쓸 수 있게"가 없다.
+    func 선택지(_ row: AppRow) -> [Int] {
+        row.packageName == Self.settingsPackage ? Self.appChoices.filter { $0 != Self.always } : Self.appChoices
+    }
+
+    /// 고르기 목록에서 지금 값.
+    func 지금_선택(_ row: AppRow) -> Int {
+        row.limitMinutes ?? (row.exempt ? Self.always : Self.noLimit)
+    }
+
+    private var 막은_앱: [String] { draft.apps.filter { $0.minutes == 0 }.map(\.packageName) }
+
+    var 풀_것이_있나: Bool { 편집할_수_있나 && !막은_앱.isEmpty }
+
+    var 즐겨찾기: [Favorite] {
+        guard 편집할_수_있나 else { return [] }
+        let blocked = Set(막은_앱)
+        let basics = 기본만_허용.map {
+            Favorite(doc: $0, title: $0.name, active: Set($0.packages) == blocked, builtin: true)
+        }
+        return [basics].compactMap { $0 } + draft.favorites.map {
+            Favorite(doc: $0, title: "\($0.name) (\($0.packages.count))", active: Set($0.packages) == blocked,
+                     builtin: false)
+        }
+    }
+
+    /// 늘 있는 목록: 기본 앱([basicsOnlyAlso] 와 아이 폰이 기본이라 한 문자·카메라·시계·연락처·메모)만 남기고
+    /// 모두 막는다. 전화는 애초에 막을 수 없어 목록에 없다. 저장해 두지 않고 지금의 앱 목록에서 만든다 — 새로
+    /// 깔린 앱도 다시 누르면 막힌다.
+    private var 기본만_허용: FavoriteDoc? {
+        let blocked = (usage?.apps ?? [])
+            .filter { !$0.basic && !Self.basicsOnlyAlso.contains($0.packageName) }
+            .map(\.packageName)
+        guard !blocked.isEmpty else { return nil }
+        return FavoriteDoc(name: String(localized: "limits_favorite_default"), packages: blocked)
+    }
+
+    /// 새 목록 이름을 묻는 창의 제목 — 칩의 "+ " 를 뗀다.
+    static var 새_목록_제목: String {
+        let text = String(localized: "limits_favorite_save")
+        return text.hasPrefix("+ ") ? String(text.dropFirst(2)) : text
     }
 
     /// 앱마다 늘 같은 색. 정본 `LimitsActivity.appColor` — 코틀린 `String.hashCode` 그대로라 두 폰의 색이 같다.
@@ -284,13 +378,115 @@ final class LimitsViewModel: Identifiable {
         draft.totalMinutes = on ? Self.defaultTotalMinutes : 0
     }
 
-    /// `분` 이 `nil` 이면 제한 없음, 0 이면 못 쓰게 막기.
+    /// 앱 줄의 "막기" 스위치. `분` 이 `nil` 이면 제한 없음, 0 이면 못 쓰게 막기.
     func 앱_시간을_정한다(_ row: AppRow, 분: Int?) {
         guard 편집할_수_있나 else { return }
         draft.apps.removeAll { $0.packageName == row.packageName }
         if let 분, 분 >= 0 {
             draft.apps.append(AppLimitDoc(packageName: row.packageName, label: row.label, minutes: 분))
         }
+    }
+
+    /// 앱 하나를 어떻게 할지 고른 값: 보통 / 잠가도 쓰기 / 막기 / 하루 시간. 정본 `LimitsActivity.pickPolicy`.
+    func 앱을_고른다(_ row: AppRow, 선택: Int) {
+        guard 편집할_수_있나 else { return }
+        let package = row.packageName
+        switch 선택 {
+        case Self.noLimit:
+            앱_시간을_정한다(row, 분: nil)
+            draft.alwaysOn.removeAll { $0 == package }
+            // 기본 앱은 "보통"을 따로 적어야 잠글 때 막힌다.
+            if row.basic {
+                draft.lockable.removeAll { $0 == package }
+                draft.lockable.append(package)
+            }
+        case Self.always:
+            앱_시간을_정한다(row, 분: nil)
+            if !row.basic {
+                draft.alwaysOn.removeAll { $0 == package }
+                draft.alwaysOn.append(package)
+            }
+            draft.lockable.removeAll { $0 == package }
+        default:
+            앱_시간을_정한다(row, 분: 선택)
+        }
+    }
+
+    // MARK: - 한 번에 막기·즐겨찾기 (바꾸고 바로 저장해 아이 폰에 건다)
+
+    /// "잠가도 쓰기"를 뺀 모든 앱을 막는다.
+    func 모두_막는다() async {
+        let targets = (usage?.apps ?? []).filter { !빠지는_앱인가($0.packageName, basic: $0.basic) }
+        let names = Set(targets.map(\.packageName))
+        var changed = draft
+        changed.apps = draft.apps.filter { !names.contains($0.packageName) }
+            + targets.map { AppLimitDoc(packageName: $0.packageName, label: $0.label, minutes: 0) }
+        await 바꾸고_저장한다(changed)
+    }
+
+    /// 막은 것만 풀고 하루 시간은 둔다.
+    func 모두_푼다() async {
+        var changed = draft
+        changed.apps.removeAll { $0.minutes == 0 }
+        await 바꾸고_저장한다(changed)
+    }
+
+    /// 막은 앱을 이 묶음과 똑같게 만든다. 앱별 하루 시간은 묶음에 든 앱만 바뀐다.
+    func 즐겨찾기를_건다(_ favorite: FavoriteDoc) async {
+        var changed = draft
+        changed.apps = draft.apps.filter { $0.minutes != 0 && !favorite.packages.contains($0.packageName) }
+            + favorite.packages.map { AppLimitDoc(packageName: $0, label: 앱_이름($0), minutes: 0) }
+        await 바꾸고_저장한다(changed)
+    }
+
+    /// 새 목록의 이름을 물어도 되는가. 막은 앱이 없으면 그 말을 하고 false.
+    func 목록을_만들_수_있나() -> Bool {
+        guard 편집할_수_있나 else { return false }
+        if 막은_앱.isEmpty {
+            상태_문구 = String(localized: "limits_favorite_need_blocked")
+            return false
+        }
+        return true
+    }
+
+    /// 지금 막은 앱에 이름을 붙여 저장한다. 같은 이름이 있으면 그 자리를 바꾼다.
+    func 즐겨찾기를_저장한다(이름: String) async {
+        let name = String(이름.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.favoriteNameLength))
+        let blocked = 막은_앱
+        guard !name.isEmpty, !blocked.isEmpty else { return }
+        var changed = draft
+        let favorite = FavoriteDoc(name: name, packages: blocked)
+        if let index = changed.favorites.firstIndex(where: { $0.name == name }) {
+            changed.favorites[index] = favorite
+        } else {
+            changed.favorites.append(favorite)
+        }
+        await 바꾸고_저장한다(changed)
+    }
+
+    /// 목록의 앱을 지금 막은 앱으로 바꾼다.
+    func 즐겨찾기를_바꾼다(_ favorite: FavoriteDoc) async {
+        guard 목록을_만들_수_있나() else { return }
+        await 즐겨찾기를_저장한다(이름: favorite.name)
+    }
+
+    func 즐겨찾기를_지운다(_ favorite: FavoriteDoc) async {
+        var changed = draft
+        if let index = changed.favorites.firstIndex(of: favorite) { changed.favorites.remove(at: index) }
+        await 바꾸고_저장한다(changed)
+    }
+
+    private func 앱_이름(_ packageName: String) -> String {
+        usage?.apps.first { $0.packageName == packageName }?.label
+            ?? draft.apps.first { $0.packageName == packageName }?.label
+            ?? packageName
+    }
+
+    /// 저장 중이면 아무것도 바꾸지 않는다.
+    private func 바꾸고_저장한다(_ changed: LimitsDoc) async {
+        guard !닫혔다, !읽기_전용, 편집할_수_있나, !저장_중 else { return }
+        draft = changed
+        await 저장한다()
     }
 
     // MARK: - 서버
@@ -343,6 +539,29 @@ final class LimitsViewModel: Identifiable {
         let report = try await fetchUsage(familyId, childUid)
         guard !닫혔다 else { return }
         if let report { usage = report }
+        아이콘을_받는다()
+    }
+
+    /// 아이콘이 바뀌었을 때만 받는다. 못 받아도 화면은 글자 아이콘으로 돈다.
+    private func 아이콘을_받는다() {
+        let version = usage?.iconsVersion ?? ""
+        guard !닫혔다, !version.isEmpty, version != 받은_아이콘_버전, 아이콘_작업 == nil else { return }
+        let fetch = iconsFetch
+        let family = familyId
+        let child = childUid
+        아이콘_작업 = Task { [weak self] in
+            do {
+                let doc = try await fetch(family, child, version)
+                guard let self, !self.닫혔다 else { return }
+                if let doc {
+                    self.아이콘 = doc.icons
+                    self.받은_아이콘_버전 = doc.version
+                }
+            } catch {
+                Self.logger.warning("앱 아이콘을 못 받았다: \(error.localizedDescription)")
+            }
+            self?.아이콘_작업 = nil
+        }
     }
 
     /// 아이 폰에 오늘 사용 시간을 올려 달라고 하고, 대답이 오면 다시 읽는다.
@@ -411,6 +630,7 @@ final class LimitsViewModel: Identifiable {
 
     func 정리한다() {
         닫혔다 = true
+        아이콘_작업?.cancel()
         listeners.forEach { $0.remove() }
         listeners = []
     }
@@ -450,6 +670,7 @@ final class LimitsViewModel: Identifiable {
         guard !닫혔다 else { return .none }
         아이_폰이_옛_버전 = outcome.answer == .outdated
         if let report = outcome.usage { usage = report }
+        아이콘을_받는다()
         return outcome.answer
     }
 

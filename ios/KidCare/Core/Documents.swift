@@ -617,6 +617,72 @@ struct AppLimitDoc: Equatable, Sendable {
     }
 }
 
+/// 부모가 이름 붙여 저장한 "막을 앱 묶음". 정본은 안드로이드 `FavoriteDoc`.
+struct FavoriteDoc: Equatable, Sendable {
+    var name: String = ""
+    var packages: [String] = []
+
+    init(name: String = "", packages: [String] = []) {
+        self.name = name
+        self.packages = packages
+    }
+
+    init(_ data: [String: Any]) {
+        name = data["name"] as? String ?? ""
+        packages = data["packages"] as? [String] ?? []
+    }
+
+    var firestoreData: [String: Any] {
+        ["name": name, "packages": packages]
+    }
+}
+
+/// 아이 폰의 앱 한 줄(`UsageDoc.apps`). 정본은 안드로이드 `AppUsageDoc`.
+struct AppUsageDoc: Equatable, Sendable {
+    var packageName: String = ""
+    var label: String = ""
+    var minutes: Int = 0
+    /// 따로 정하지 않으면 잠가도 쓸 수 있는 기본 앱(문자·카메라·시계·메모 등). 옛 아이 폰은 안 올린다.
+    var basic: Bool = false
+
+    init(packageName: String = "", label: String = "", minutes: Int = 0, basic: Bool = false) {
+        self.packageName = packageName
+        self.label = label
+        self.minutes = minutes
+        self.basic = basic
+    }
+
+    init(_ data: [String: Any]) {
+        packageName = data["packageName"] as? String ?? ""
+        label = data["label"] as? String ?? ""
+        minutes = (data["minutes"] as? NSNumber)?.intValue ?? 0
+        basic = data["basic"] as? Bool ?? false
+    }
+}
+
+/// `families/{familyId}/children/{childUid}/trails/app-icons` — 아이 폰이 올리는 앱 아이콘(작은 WEBP).
+/// 보호자는 읽기만 한다. 정본은 안드로이드 `AppIconsDoc`.
+struct AppIconsDoc: Equatable, Sendable {
+    var version: String = ""
+    /// 패키지 → 그림.
+    var icons: [String: Data] = [:]
+
+    init(version: String = "", icons: [String: Data] = [:]) {
+        self.version = version
+        self.icons = icons
+    }
+
+    init(_ data: [String: Any]) {
+        version = data["version"] as? String ?? ""
+        var icons: [String: Data] = [:]
+        for entry in data["icons"] as? [[String: Any]] ?? [] {
+            guard let package = entry["packageName"] as? String, let image = entry["image"] as? Data else { continue }
+            icons[package] = image
+        }
+        self.icons = icons
+    }
+}
+
 /// `families/{familyId}/children/{childUid}/settings/limits` — 사용 시간 제한. 보호자만 쓴다.
 /// 정본은 안드로이드 `LimitsDoc`. **필드 이름이 하나라도 다르면 아이 폰이 못 읽는다.**
 struct LimitsDoc: Equatable, Sendable {
@@ -626,8 +692,14 @@ struct LimitsDoc: Equatable, Sendable {
     var nightStartMinute: Int = 22 * 60
     var nightEndMinute: Int = 7 * 60
     var unlockUntil: Int64 = 0
-    /// 전체 잠금. 부모가 풀 때까지 전화·문자·시계·메모만 쓸 수 있다.
+    /// 전체 잠금. 부모가 풀 때까지 전화와 허용해 둔 앱만 쓸 수 있다.
     var locked: Bool = false
+    /// 부모가 "잠가도 쓰기"로 고른 앱.
+    var alwaysOn: [String] = []
+    /// 잠가도 되는 기본 앱(문자·카메라 등) 중 부모가 "보통(잠그면 막힘)"으로 바꾼 것.
+    var lockable: [String] = []
+    /// 부모가 이름 붙여 저장한 "막을 앱 묶음". 아이 폰은 읽지 않는다.
+    var favorites: [FavoriteDoc] = []
 
     init() {}
 
@@ -639,6 +711,9 @@ struct LimitsDoc: Equatable, Sendable {
         nightEndMinute = (data["nightEndMinute"] as? NSNumber)?.intValue ?? 7 * 60
         unlockUntil = (data["unlockUntil"] as? NSNumber)?.int64Value ?? 0
         locked = data["locked"] as? Bool ?? false
+        alwaysOn = data["alwaysOn"] as? [String] ?? []
+        lockable = data["lockable"] as? [String] ?? []
+        favorites = (data["favorites"] as? [[String: Any]] ?? []).map(FavoriteDoc.init)
     }
 
     var firestoreData: [String: Any] {
@@ -650,6 +725,9 @@ struct LimitsDoc: Equatable, Sendable {
             "nightEndMinute": nightEndMinute,
             "unlockUntil": unlockUntil,
             "locked": locked,
+            "alwaysOn": alwaysOn,
+            "lockable": lockable,
+            "favorites": favorites.map(\.firestoreData),
         ]
     }
 
@@ -663,7 +741,7 @@ struct UsageDoc: Equatable, Sendable {
     var dayKey: String = ""
     var updatedAt: Int64 = 0
     var totalMinutes: Int = 0
-    var apps: [AppLimitDoc] = []
+    var apps: [AppUsageDoc] = []
     /// '사용 기록 접근'이 켜져 있는가. 꺼져 있으면 시간이 전부 0 이고 시간 제한이 안 걸린다.
     var usageAccess: Bool = false
     /// 접근성(앱 가리기)이 켜져 있는가. 꺼져 있으면 아무것도 안 가려진다.
@@ -672,6 +750,8 @@ struct UsageDoc: Equatable, Sendable {
     var uninstallGuard: Bool = false
     /// 전체 잠금과 막은 앱을 알아듣는 아이 폰 버전인가. 옛 버전은 이 필드를 안 올린다.
     var canLock: Bool = false
+    /// [AppIconsDoc.version]. 바뀌었을 때만 아이콘을 다시 받는다. 옛 아이 폰은 안 올린다.
+    var iconsVersion: String = ""
 
     init() {}
 
@@ -679,12 +759,12 @@ struct UsageDoc: Equatable, Sendable {
         dayKey = data["dayKey"] as? String ?? ""
         updatedAt = (data["updatedAt"] as? NSNumber)?.int64Value ?? 0
         totalMinutes = (data["totalMinutes"] as? NSNumber)?.intValue ?? 0
-        // 사용 기록의 앱 한 줄은 제한 한 줄과 필드(packageName·label·minutes)가 같다(`AppUsageDoc`).
-        apps = (data["apps"] as? [[String: Any]] ?? []).map(AppLimitDoc.init)
+        apps = (data["apps"] as? [[String: Any]] ?? []).map(AppUsageDoc.init)
         usageAccess = data["usageAccess"] as? Bool ?? false
         blocker = data["blocker"] as? Bool ?? false
         uninstallGuard = data["uninstallGuard"] as? Bool ?? false
         canLock = data["canLock"] as? Bool ?? false
+        iconsVersion = data["iconsVersion"] as? String ?? ""
     }
 }
 
