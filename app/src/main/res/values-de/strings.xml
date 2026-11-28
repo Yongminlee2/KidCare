@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">Aktualisiere KidCare auf dem Handy deines Kindes, damit es wirkt</string>
     <string name="limits_discard_confirm" formatted="false">Verlassen</string>
     <string name="limits_discard_title" formatted="false">Ohne Speichern verlassen?</string>
+    <string name="limits_favorite_default" formatted="false">Nur Grund-Apps</string>
     <string name="limits_favorite_delete" formatted="false">Liste löschen</string>
-    <string name="limits_favorite_hint" formatted="false">Tippen sperrt genau diese Apps. Lange drücken zum Ändern oder Löschen</string>
+    <string name="limits_favorite_hint" formatted="false">„Nur Grund-Apps“ sperrt alles außer Telefon, SMS, KakaoTalk, Play Store, Kamera, Galerie, Kalender, Rechner und ähnlichem. Eigene Listen lange drücken zum Ändern oder Löschen</string>
     <string name="limits_favorite_name" formatted="false">Name der Liste (z. B. Lernzeit)</string>
     <string name="limits_favorite_need_blocked" formatted="false">Schalte zuerst die zu sperrenden Apps ein</string>
     <string name="limits_favorite_save" formatted="false">+ Aktuelle Liste speichern</string>

@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">需要更新孩子手機上的KidCare才會生效</string>
     <string name="limits_discard_confirm" formatted="false">離開</string>
     <string name="limits_discard_title" formatted="false">不儲存就離開嗎？</string>
+    <string name="limits_favorite_default" formatted="false">僅基本應用程式</string>
     <string name="limits_favorite_delete" formatted="false">刪除清單</string>
-    <string name="limits_favorite_hint" formatted="false">點一下只封鎖清單中的應用程式。長按可修改或刪除</string>
+    <string name="limits_favorite_hint" formatted="false">「僅基本應用程式」只保留電話、簡訊、KakaoTalk、Play 商店、相機、相簿、日曆、計算機等基本應用程式，其餘全部封鎖。長按自訂清單可修改或刪除</string>
     <string name="limits_favorite_name" formatted="false">清單名稱（例如：讀書時間）</string>
     <string name="limits_favorite_need_blocked" formatted="false">請先開啟要封鎖應用程式的開關</string>
     <string name="limits_favorite_save" formatted="false">+ 儲存目前清單</string>

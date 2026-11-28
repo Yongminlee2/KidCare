@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">Hãy cập nhật KidCare trên điện thoại của con để áp dụng</string>
     <string name="limits_discard_confirm" formatted="false">Thoát</string>
     <string name="limits_discard_title" formatted="false">Thoát mà không lưu?</string>
+    <string name="limits_favorite_default" formatted="false">Chỉ ứng dụng cơ bản</string>
     <string name="limits_favorite_delete" formatted="false">Xóa danh sách</string>
-    <string name="limits_favorite_hint" formatted="false">Chạm để chặn đúng các ứng dụng đó. Nhấn giữ để sửa hoặc xóa</string>
+    <string name="limits_favorite_hint" formatted="false">“Chỉ ứng dụng cơ bản” chặn mọi thứ trừ điện thoại, tin nhắn, KakaoTalk, Play Store, máy ảnh, thư viện ảnh, lịch, máy tính và ứng dụng cơ bản khác. Nhấn giữ danh sách của bạn để sửa hoặc xóa</string>
     <string name="limits_favorite_name" formatted="false">Tên danh sách (vd: Giờ học)</string>
     <string name="limits_favorite_need_blocked" formatted="false">Hãy bật công tắc ứng dụng cần chặn trước</string>
     <string name="limits_favorite_save" formatted="false">+ Lưu danh sách này</string>

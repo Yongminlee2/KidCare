@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">Update KidCare on your child\'s phone for this to take effect</string>
     <string name="limits_discard_confirm" formatted="false">Leave</string>
     <string name="limits_discard_title" formatted="false">Leave without saving?</string>
+    <string name="limits_favorite_default" formatted="false">Basics only</string>
     <string name="limits_favorite_delete" formatted="false">Delete list</string>
-    <string name="limits_favorite_hint" formatted="false">Tap to block exactly those apps. Press and hold to change or delete</string>
+    <string name="limits_favorite_hint" formatted="false">‘Basics only’ blocks everything except calls, messages, KakaoTalk, Play Store, camera, gallery, calendar, calculator and other basics. Press and hold your own lists to change or delete them</string>
     <string name="limits_favorite_name" formatted="false">List name (e.g. Study time)</string>
     <string name="limits_favorite_need_blocked" formatted="false">First switch on the apps you want to block</string>
     <string name="limits_favorite_save" formatted="false">+ Save current list</string>

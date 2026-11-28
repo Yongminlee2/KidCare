@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">อัปเดต KidCare ในโทรศัพท์ของลูกเพื่อให้มีผล</string>
     <string name="limits_discard_confirm" formatted="false">ออก</string>
     <string name="limits_discard_title" formatted="false">ออกโดยไม่บันทึกไหม</string>
+    <string name="limits_favorite_default" formatted="false">เฉพาะแอปพื้นฐาน</string>
     <string name="limits_favorite_delete" formatted="false">ลบรายการ</string>
-    <string name="limits_favorite_hint" formatted="false">แตะเพื่อบล็อกเฉพาะแอปเหล่านั้น กดค้างเพื่อแก้ไขหรือลบ</string>
+    <string name="limits_favorite_hint" formatted="false">“เฉพาะแอปพื้นฐาน” จะบล็อกทุกอย่าง ยกเว้นโทรศัพท์ ข้อความ KakaoTalk Play Store กล้อง แกลเลอรี ปฏิทิน เครื่องคิดเลข และแอปพื้นฐานอื่น กดค้างรายการของคุณเพื่อแก้ไขหรือลบ</string>
     <string name="limits_favorite_name" formatted="false">ชื่อรายการ (เช่น เวลาเรียน)</string>
     <string name="limits_favorite_need_blocked" formatted="false">เปิดสวิตช์แอปที่ต้องการบล็อกก่อน</string>
     <string name="limits_favorite_save" formatted="false">+ บันทึกรายการนี้</string>

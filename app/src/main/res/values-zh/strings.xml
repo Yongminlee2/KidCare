@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">需要更新孩子手机上的KidCare才能生效</string>
     <string name="limits_discard_confirm" formatted="false">退出</string>
     <string name="limits_discard_title" formatted="false">不保存就退出吗？</string>
+    <string name="limits_favorite_default" formatted="false">仅基本应用</string>
     <string name="limits_favorite_delete" formatted="false">删除列表</string>
-    <string name="limits_favorite_hint" formatted="false">点按即只禁用列表中的应用。长按可修改或删除</string>
+    <string name="limits_favorite_hint" formatted="false">“仅基本应用”只保留电话、短信、KakaoTalk、Play 商店、相机、相册、日历、计算器等基本应用，其余全部禁用。长按自建列表可修改或删除</string>
     <string name="limits_favorite_name" formatted="false">列表名称（如：学习时间）</string>
     <string name="limits_favorite_need_blocked" formatted="false">请先打开要禁用应用的开关</string>
     <string name="limits_favorite_save" formatted="false">+ 保存当前列表</string>

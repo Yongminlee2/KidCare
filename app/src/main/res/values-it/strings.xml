@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">Aggiorna KidCare sul telefono di tuo figlio perché abbia effetto</string>
     <string name="limits_discard_confirm" formatted="false">Esci</string>
     <string name="limits_discard_title" formatted="false">Uscire senza salvare?</string>
+    <string name="limits_favorite_default" formatted="false">Solo app di base</string>
     <string name="limits_favorite_delete" formatted="false">Elimina elenco</string>
-    <string name="limits_favorite_hint" formatted="false">Tocca per bloccare solo quelle app. Tieni premuto per modificare o eliminare</string>
+    <string name="limits_favorite_hint" formatted="false">«Solo app di base» blocca tutto tranne chiamate, messaggi, KakaoTalk, Play Store, fotocamera, galleria, calendario, calcolatrice e altre app di base. Tieni premute le tue liste per modificarle o eliminarle</string>
     <string name="limits_favorite_name" formatted="false">Nome (es. Studio)</string>
     <string name="limits_favorite_need_blocked" formatted="false">Prima attiva le app da bloccare</string>
     <string name="limits_favorite_save" formatted="false">+ Salva elenco attuale</string>

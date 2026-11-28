@@ -542,25 +542,42 @@ class LimitsActivity : AppCompatActivity() {
         binding.favoriteChips.removeAllViews()
         if (!loaded) return
         val blockedNow = blockedPackages().toSet()
-        for (favorite in draft.favorites) {
+        fun chip(favorite: FavoriteDoc, text: String): Chip {
             val active = favorite.packages.toSet() == blockedNow
             val chip = Chip(this)
-            chip.text = "${favorite.name} (${favorite.packages.size})"
+            chip.text = text
             chip.chipBackgroundColor = ColorStateList.valueOf(
                 color(if (active) R.color.berry_soft else R.color.paper_card),
             )
             chip.setOnClickListener { applyFavorite(favorite) }
-            chip.setOnLongClickListener {
+            binding.favoriteChips.addView(chip)
+            return chip
+        }
+        basicsOnly()?.let { chip(it, it.name) }
+        for (favorite in draft.favorites) {
+            chip(favorite, "${favorite.name} (${favorite.packages.size})").setOnLongClickListener {
                 manageFavorite(favorite)
                 true
             }
-            binding.favoriteChips.addView(chip)
         }
         val add = Chip(this)
         add.text = getString(R.string.limits_favorite_save)
         add.chipBackgroundColor = ColorStateList.valueOf(color(R.color.sky_soft))
         add.setOnClickListener { nameNewFavorite() }
         binding.favoriteChips.addView(add)
+    }
+
+    /**
+     * 늘 있는 목록 "기본만 허용": 기본 앱([BASICS_ONLY_ALSO] 와 아이 폰이 기본이라 한 문자·카메라·
+     * 시계·연락처·메모)만 남기고 모두 막는다. 전화는 애초에 막을 수 없어 목록에 없다.
+     * 저장해 두지 않고 지금의 앱 목록에서 만든다 — 새로 깔린 앱도 다시 누르면 막힌다.
+     */
+    private fun basicsOnly(): FavoriteDoc? {
+        val blocked = usage?.apps.orEmpty()
+            .filterNot { it.basic || it.packageName in BASICS_ONLY_ALSO }
+            .map { it.packageName }
+        return if (blocked.isEmpty()) null
+        else FavoriteDoc(getString(R.string.limits_favorite_default), blocked)
     }
 
     /** 막은 앱을 이 묶음과 똑같게 만든다. 앱별 하루 시간은 묶음에 든 앱만 바뀐다. */
@@ -588,7 +605,7 @@ class LimitsActivity : AppCompatActivity() {
         frame.setPadding(side, 0, side, 0)
         frame.addView(input)
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.limits_favorite_save)
+            .setTitle(getString(R.string.limits_favorite_save).removePrefix("+ "))
             .setView(frame)
             .setPositiveButton(R.string.limits_save) { _, _ ->
                 val name = input.text.toString().trim()
@@ -685,6 +702,16 @@ class LimitsActivity : AppCompatActivity() {
         const val ALWAYS = -2
         const val SETTINGS_PACKAGE = "com.android.settings"
         const val FAVORITE_NAME_LENGTH = 20
+
+        /** "기본만 허용"에서 기본 앱 말고도 남기는 것: 카카오톡, 플레이 스토어, 앨범, 달력, 계산기. */
+        val BASICS_ONLY_ALSO = setOf(
+            "com.kakao.talk",
+            "com.android.vending",
+            "com.sec.android.gallery3d", "com.google.android.apps.photos", "com.android.gallery3d",
+            "com.samsung.android.calendar", "com.google.android.calendar", "com.android.calendar",
+            "com.sec.android.app.popupcalculator", "com.google.android.calculator",
+            "com.android.calculator2",
+        )
         val APP_CHOICES = intArrayOf(NO_LIMIT, ALWAYS, 0, 15, 30, 45, 60, 90, 120, 180, 240)
         const val RIBBON_APPS = 4
         const val LEGEND_APPS = 3

@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">適用するには、お子さんのスマホのKidCareを更新してください</string>
     <string name="limits_discard_confirm" formatted="false">終了</string>
     <string name="limits_discard_title" formatted="false">保存せずに終了しますか？</string>
+    <string name="limits_favorite_default" formatted="false">基本アプリのみ</string>
     <string name="limits_favorite_delete" formatted="false">リストを削除</string>
-    <string name="limits_favorite_hint" formatted="false">押すとそのリストのアプリだけをブロックします。長押しで変更・削除</string>
+    <string name="limits_favorite_hint" formatted="false">「基本アプリのみ」は電話・メッセージ・KakaoTalk・Playストア・カメラ・アルバム・カレンダー・電卓などの基本アプリ以外をブロックします。自分のリストは長押しで変更・削除</string>
     <string name="limits_favorite_name" formatted="false">リスト名（例：勉強の時間）</string>
     <string name="limits_favorite_need_blocked" formatted="false">先にブロックするアプリのスイッチをオンにしてください</string>
     <string name="limits_favorite_save" formatted="false">+ 今のリストを保存</string>

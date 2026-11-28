@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">Perbarui KidCare di ponsel anak agar berlaku</string>
     <string name="limits_discard_confirm" formatted="false">Keluar</string>
     <string name="limits_discard_title" formatted="false">Keluar tanpa menyimpan?</string>
+    <string name="limits_favorite_default" formatted="false">Hanya dasar</string>
     <string name="limits_favorite_delete" formatted="false">Hapus daftar</string>
-    <string name="limits_favorite_hint" formatted="false">Ketuk untuk memblokir aplikasi itu saja. Tahan untuk mengubah atau menghapus</string>
+    <string name="limits_favorite_hint" formatted="false">“Hanya dasar” memblokir semua kecuali telepon, pesan, KakaoTalk, Play Store, kamera, galeri, kalender, kalkulator, dan aplikasi dasar lain. Tahan daftar buatan Anda untuk mengubah atau menghapus</string>
     <string name="limits_favorite_name" formatted="false">Nama daftar (mis. Belajar)</string>
     <string name="limits_favorite_need_blocked" formatted="false">Nyalakan dulu aplikasi yang ingin diblokir</string>
     <string name="limits_favorite_save" formatted="false">+ Simpan daftar ini</string>

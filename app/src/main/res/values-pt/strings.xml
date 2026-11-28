@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">Atualize o KidCare no telefone da criança para valer</string>
     <string name="limits_discard_confirm" formatted="false">Sair</string>
     <string name="limits_discard_title" formatted="false">Sair sem salvar?</string>
+    <string name="limits_favorite_default" formatted="false">Só o básico</string>
     <string name="limits_favorite_delete" formatted="false">Apagar lista</string>
-    <string name="limits_favorite_hint" formatted="false">Toque para bloquear só esses apps. Segure para mudar ou apagar</string>
+    <string name="limits_favorite_hint" formatted="false">“Só o básico” bloqueia tudo menos ligações, mensagens, KakaoTalk, Play Store, câmera, galeria, agenda, calculadora e outros básicos. Segure suas listas para mudar ou apagar</string>
     <string name="limits_favorite_name" formatted="false">Nome (ex.: Estudo)</string>
     <string name="limits_favorite_need_blocked" formatted="false">Primeiro ligue os apps que quer bloquear</string>
     <string name="limits_favorite_save" formatted="false">+ Salvar lista atual</string>

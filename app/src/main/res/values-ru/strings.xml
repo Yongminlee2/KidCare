@@ -186,8 +186,9 @@
     <string name="limits_child_outdated" formatted="false">Обновите KidCare на телефоне ребёнка, чтобы это заработало</string>
     <string name="limits_discard_confirm" formatted="false">Выйти</string>
     <string name="limits_discard_title" formatted="false">Выйти без сохранения?</string>
+    <string name="limits_favorite_default" formatted="false">Только основные</string>
     <string name="limits_favorite_delete" formatted="false">Удалить список</string>
-    <string name="limits_favorite_hint" formatted="false">Нажмите, чтобы запретить только эти приложения. Удерживайте, чтобы изменить или удалить</string>
+    <string name="limits_favorite_hint" formatted="false">«Только основные» запрещает всё, кроме звонков, сообщений, KakaoTalk, Play Маркета, камеры, галереи, календаря, калькулятора и других основных. Свои списки удерживайте, чтобы изменить или удалить</string>
     <string name="limits_favorite_name" formatted="false">Название (напр. Уроки)</string>
     <string name="limits_favorite_need_blocked" formatted="false">Сначала включите переключатели приложений</string>
     <string name="limits_favorite_save" formatted="false">+ Сохранить список</string>
