@@ -5,100 +5,106 @@
     무엇과도 헷갈리지 않게 했다. 카드 테두리는 팔레트의 옅은 선이라 도장처럼
     튀지 않는다.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="32dp"
     android:fitsSystemWindows="true">
 
-    <TextView
-        android:id="@+id/pairing_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="@string/pairing_guardian_title"
-        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
-    <com.google.android.material.card.MaterialCardView
+    <!-- 바깥 틀이 시스템 여백을 받는다. 한 뷰에서 둘 다 하면 안쪽 padding 이 사라진다. -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        app:cardBackgroundColor="?attr/colorPrimaryContainer"
-        app:shapeAppearance="@style/ShapeAppearance.KidCare.ExtraLarge"
-        app:strokeWidth="0dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="32dp">
 
-        <!-- 코드가 아직 없을 때(가족 생성 중, 또는 실패로 showCode() 가 한 번도 안 불린
-             상태)도 이 자리가 점 하나로 쪼그라들지 않도록 자리표시자를 기본값으로 둔다.
-             showCode() 가 불리면 실제 코드로 덮어써진다. -->
         <TextView
-            android:id="@+id/code_text"
-            android:layout_width="match_parent"
+            android:id="@+id/pairing_title"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:letterSpacing="0.25"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="28dp"
-            android:text="@string/pairing_code_placeholder"
-            android:textAppearance="?attr/textAppearanceDisplayMedium"
-            android:textColor="?attr/colorOnPrimaryContainer"
-            tools:text="A2C4K9" />
-    </com.google.android.material.card.MaterialCardView>
+            android:text="@string/pairing_guardian_title"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
 
-    <TextView
-        android:id="@+id/hint_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:gravity="center"
-        android:text="@string/pairing_guardian_hint"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="?attr/colorPrimaryContainer"
+            app:shapeAppearance="@style/ShapeAppearance.KidCare.ExtraLarge"
+            app:strokeWidth="0dp">
 
-    <!-- inviteExpiresAt 에서 계산한 스냅샷 한 줄이다(실시간 카운트다운 아님 —
-         타이머를 두면 onDestroy 이후에도 살아남을 위험이 있어 일부러 안 둔다). -->
-    <TextView
-        android:id="@+id/expiry_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        tools:text="이 번호는 10분 뒤에 만료돼요" />
+            <!-- 코드가 아직 없을 때(가족 생성 중, 또는 실패로 showCode() 가 한 번도 안 불린
+                 상태)도 이 자리가 점 하나로 쪼그라들지 않도록 자리표시자를 기본값으로 둔다.
+                 showCode() 가 불리면 실제 코드로 덮어써진다. -->
+            <TextView
+                android:id="@+id/code_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:letterSpacing="0.25"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="28dp"
+                android:text="@string/pairing_code_placeholder"
+                android:textAppearance="?attr/textAppearanceDisplayMedium"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                tools:text="A2C4K9" />
+        </com.google.android.material.card.MaterialCardView>
 
-    <!-- 기본값은 보이는 상태다 — onCreate 가 곧바로 startPairing() 을 부르므로
-         화면이 뜨는 첫 순간부터 실제로 로그인/가족 생성/초대코드 발급이 진행 중이다.
-         코드가 뜨면(showCode) 끄고, 실패하면(각 catch) 끈 뒤 "다시 시도" 버튼을
-         켠다. 번호가 있는 상태의 "새 번호 받기"도 다시 진행 표시를 켠다. -->
-    <ProgressBar
-        android:id="@+id/progress_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="28dp" />
+        <TextView
+            android:id="@+id/hint_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="@string/pairing_guardian_hint"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/new_code_button"
-        style="@style/Widget.KidCare.Button.Tonal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/pairing_new_code_button" />
+        <!-- inviteExpiresAt 에서 계산한 스냅샷 한 줄이다(실시간 카운트다운 아님 —
+             타이머를 두면 onDestroy 이후에도 살아남을 위험이 있어 일부러 안 둔다). -->
+        <TextView
+            android:id="@+id/expiry_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="이 번호는 10분 뒤에 만료돼요" />
 
-    <!-- 코드/진행 표시와 아래쪽 되돌리기 버튼 사이를 벌려서, 되돌리기가
-         주요 동작처럼 보이지 않고 화면 맨 아래의 보조 동작으로 보이게 한다. -->
-    <Space
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        <!-- 기본값은 보이는 상태다 — onCreate 가 곧바로 startPairing() 을 부르므로
+             화면이 뜨는 첫 순간부터 실제로 로그인/가족 생성/초대코드 발급이 진행 중이다.
+             코드가 뜨면(showCode) 끄고, 실패하면(각 catch) 끈 뒤 "다시 시도" 버튼을
+             켠다. 번호가 있는 상태의 "새 번호 받기"도 다시 진행 표시를 켠다. -->
+        <ProgressBar
+            android:id="@+id/progress_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/reset_role_button"
-        style="@style/Widget.KidCare.Button.Text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/pairing_reset_role_button" />
-</LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/new_code_button"
+            style="@style/Widget.KidCare.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/pairing_new_code_button" />
+
+        <!-- 코드/진행 표시와 아래쪽 되돌리기 버튼 사이를 벌려서, 되돌리기가
+             주요 동작처럼 보이지 않고 화면 맨 아래의 보조 동작으로 보이게 한다. -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/reset_role_button"
+            style="@style/Widget.KidCare.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/pairing_reset_role_button" />
+    </LinearLayout>
+</FrameLayout>

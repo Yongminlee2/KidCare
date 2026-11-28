@@ -7,35 +7,41 @@
     상황이라, 눈에는 띄되 겁주지 않는 색이 맞다. 대신 소리를 끄는 버튼은 화면에서
     가장 진한 색(하늘 채운 버튼)으로 두어 무엇을 누르면 되는지가 즉시 보이게 한다.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSecondaryContainer"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="32dp"
     android:fitsSystemWindows="true">
 
-    <ImageView
-        android:layout_width="160dp"
-        android:layout_height="160dp"
-        android:layout_marginBottom="24dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/mascot_3d" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="@string/find_phone_title"
-        android:textAppearance="?attr/textAppearanceHeadlineSmall"
-        android:textColor="?attr/colorOnSecondaryContainer" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/find_phone_stop_button"
+    <!-- 바깥 틀이 시스템 여백을 받는다. 한 뷰에서 둘 다 하면 안쪽 padding 이 사라진다. -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="88dp"
-        android:layout_marginTop="32dp"
-        android:text="@string/find_phone_stop"
-        android:textAppearance="?attr/textAppearanceTitleMedium" />
-</LinearLayout>
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="32dp">
+
+        <ImageView
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_marginBottom="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/mascot_3d" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/find_phone_title"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textColor="?attr/colorOnSecondaryContainer" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/find_phone_stop_button"
+            android:layout_width="match_parent"
+            android:layout_height="88dp"
+            android:layout_marginTop="32dp"
+            android:text="@string/find_phone_stop"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+    </LinearLayout>
+</FrameLayout>
