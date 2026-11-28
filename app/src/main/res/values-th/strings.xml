@@ -21,8 +21,11 @@
     <string name="alert_unknown" formatted="false">มีข่าวใหม่</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
+    <string name="block_allowed_hint" formatted="false">ยังใช้โทรศัพท์ ข้อความ นาฬิกา นาฬิกาปลุก และบันทึกได้</string>
     <string name="block_app" formatted="false">ใช้เวลาของแอปนี้ครบแล้ววันนี้</string>
+    <string name="block_blocked" formatted="false">ผู้ปกครองบล็อกแอปนี้ไว้</string>
     <string name="block_home" formatted="false">กลับหน้าหลัก</string>
+    <string name="block_locked" formatted="false">ผู้ปกครองล็อกโทรศัพท์ไว้</string>
     <string name="block_night" formatted="false">ตอนนี้เป็นช่วงกลางคืน</string>
     <string name="block_title" formatted="false">ตอนนี้ใช้ไม่ได้</string>
     <string name="block_total" formatted="false">ใช้เวลาโทรศัพท์ของวันนี้หมดแล้ว</string>
@@ -38,6 +41,7 @@
     <string name="child_home_title" formatted="false">หนูเชื่อมต่อกับพ่อแม่อยู่</string>
     <string name="child_home_title_gone" formatted="false">การเชื่อมต่อกับพ่อแม่ขาดไปแล้ว</string>
     <string name="child_limit_accessibility_button" formatted="false">เปิดการช่วยเหลือพิเศษ</string>
+    <string name="child_limit_guard_button" formatted="false">เปิดการป้องกันการถอนการติดตั้ง</string>
     <string name="child_limit_setup" formatted="false">เปิดรายการด้านล่างเพื่อใช้การจำกัดเวลา</string>
     <string name="child_limit_usage_button" formatted="false">เปิดการเข้าถึงข้อมูลการใช้งาน</string>
     <string name="child_permission_missing">%1$s ปิดอยู่\nเปิดแล้วตำแหน่งถึงจะส่งได้</string>
@@ -122,6 +126,7 @@
     <string name="day_header_yesterday" formatted="false">เมื่อวาน</string>
     <string name="day_next" formatted="false">วันถัดไป</string>
     <string name="day_prev" formatted="false">วันก่อนหน้า</string>
+    <string name="device_admin_description" formatted="false">ป้องกันการลบ KidCare โดยไม่มีผู้ปกครอง ไม่ใช้การควบคุมอุปกรณ์อื่น</string>
     <string name="dialog_cancel" formatted="false">ยกเลิก</string>
     <string name="error_generic_format">การเชื่อมต่อมีปัญหา\n%1$s</string>
     <string name="error_server_setup" formatted="false">การตั้งค่าเซิร์ฟเวอร์ยังไม่เสร็จ กรุณาบอกคนที่ติดตั้งแอปให้คุณ</string>
@@ -163,24 +168,29 @@
     <string name="leave_family_no_account" formatted="false">ไม่พบข้อมูลการเข้าสู่ระบบของโทรศัพท์เครื่องนี้ จึงนำออกที่เซิร์ฟเวอร์ไม่ได้ ยังไม่ได้ลบอะไร โปรดเปิดแอปใหม่แล้วลองอีกครั้ง</string>
     <string name="leave_family_title" formatted="false">นำโทรศัพท์เครื่องนี้ออกจากครอบครัวไหม</string>
     <string name="leave_family_unconfirmed_message" formatted="false">ไม่ได้รับการยืนยันจากเซิร์ฟเวอร์ จึงยังไม่ได้ลบอะไรเลย เซิร์ฟเวอร์อาจนำออกไปแล้ว โปรดแตะอีกครั้งเมื่อเชื่อมต่ออินเทอร์เน็ตแล้ว</string>
-    <string name="limit_accessibility_description" formatted="false">จะปิดบังแอปเมื่อครบเวลาที่ผู้ปกครองกำหนด ไม่อ่านเนื้อหาบนหน้าจอ ดูเฉพาะว่าแอปใดเปิดอยู่</string>
+    <string name="limit_accessibility_description" formatted="false">บังแอปที่ถูกบล็อกหรือหมดเวลา ไม่อ่านหน้าจอ ดูเพียงว่าเปิดแอปใดอยู่</string>
     <string name="limit_perm_accessibility_title" formatted="false">การช่วยเหลือพิเศษ (จำกัดเวลา)</string>
+    <string name="limit_perm_guard_title" formatted="false">ป้องกันการถอนการติดตั้ง</string>
     <string name="limit_perm_usage_title" formatted="false">การเข้าถึงข้อมูลการใช้งาน</string>
     <string name="limits_app_row_format">วันนี้ %1$s · จำกัด %2$s</string>
-    <string name="limits_apps_hint" formatted="false">แตะแอปเพื่อกำหนดเวลา</string>
-    <string name="limits_apps_title" formatted="false">เวลาต่อวันของแต่ละแอป</string>
+    <string name="limits_apps_hint" formatted="false">เปิดสวิตช์เพื่อบล็อก แตะชื่อเพื่อตั้งเวลาต่อวัน</string>
+    <string name="limits_apps_title" formatted="false">บล็อกแอป</string>
     <string name="limits_asking" formatted="false">กำลังสอบถามโทรศัพท์ของลูก…</string>
+    <string name="limits_block_app" formatted="false">บล็อก</string>
+    <string name="limits_block_choice" formatted="false">บล็อกทั้งหมด</string>
+    <string name="limits_blocked" formatted="false">บล็อกอยู่</string>
     <string name="limits_checked_format">ตรวจสอบเมื่อ %1$s</string>
     <string name="limits_child_outdated" formatted="false">อัปเดต KidCare ในโทรศัพท์ของลูกเพื่อให้มีผล</string>
     <string name="limits_discard_confirm" formatted="false">ออก</string>
     <string name="limits_discard_title" formatted="false">ออกโดยไม่บันทึกไหม</string>
+    <string name="limits_guard_missing" formatted="false">เปิดการป้องกันการถอนการติดตั้งในโทรศัพท์ของลูกด้วย</string>
     <string name="limits_ios" formatted="false">ใช้การจำกัดเวลากับลูกที่ใช้ iPhone ไม่ได้</string>
     <string name="limits_night_end" formatted="false">สิ้นสุด</string>
     <string name="limits_night_start" formatted="false">เริ่ม</string>
     <string name="limits_night_title" formatted="false">ช่วงกลางคืนห้ามใช้</string>
     <string name="limits_no_answer" formatted="false">โทรศัพท์ของลูกยังไม่ตอบกลับ</string>
     <string name="limits_none" formatted="false">ไม่จำกัด</string>
-    <string name="limits_open_button" formatted="false">จำกัดเวลาใช้งาน</string>
+    <string name="limits_open_button" formatted="false">บล็อกแอป · เวลาหน้าจอ</string>
     <string name="limits_permission_missing" formatted="false">เปิด KidCare ในโทรศัพท์ของลูก แล้วเปิด “การเข้าถึงข้อมูลการใช้งาน” และ “การช่วยเหลือพิเศษ” มิฉะนั้นการจำกัดจะไม่ทำงาน</string>
     <string name="limits_refresh" formatted="false">รีเฟรช</string>
     <string name="limits_relock" formatted="false">ล็อกอีกครั้ง</string>
@@ -188,10 +198,11 @@
     <string name="limits_saved_applied" formatted="false">ใช้กับโทรศัพท์ของลูกแล้ว</string>
     <string name="limits_saved_waiting" formatted="false">บันทึกแล้ว จะมีผลเมื่อโทรศัพท์ของลูกออนไลน์</string>
     <string name="limits_saving" formatted="false">กำลังบันทึก…</string>
-    <string name="limits_title" formatted="false">เวลาใช้หน้าจอ</string>
+    <string name="limits_time_section" formatted="false">จำกัดเวลา</string>
+    <string name="limits_title" formatted="false">แอป · เวลาหน้าจอ</string>
     <string name="limits_today_format">วันนี้ใช้ไป %1$s</string>
     <string name="limits_today_unknown" formatted="false">ยังไม่ได้รับเวลาใช้งานของวันนี้</string>
-    <string name="limits_total_hint" formatted="false">เมื่อครบเวลาจะใช้ได้เฉพาะโทรศัพท์ นาฬิกา และ KidCare</string>
+    <string name="limits_total_hint" formatted="false">เมื่อหมดเวลา ใช้ได้เฉพาะโทรศัพท์ ข้อความ นาฬิกา นาฬิกาปลุก และบันทึก</string>
     <string name="limits_total_title" formatted="false">เวลาต่อวันของทั้งเครื่อง</string>
     <string name="limits_unlock" formatted="false">ปลดล็อก 30 นาที</string>
     <string name="limits_unlocked_until">ปลดล็อกถึง %1$s</string>
@@ -200,6 +211,15 @@
     <string name="location_shared_live_title">กำลังดูตำแหน่งของฉันแบบเรียลไทม์ · %1$s</string>
     <string name="location_shared_text">%1$s · วันนี้ %2$d ครั้ง · ให้ผู้ปกครองเห็นเท่านั้น เพื่อความปลอดภัยของหนู</string>
     <string name="location_shared_title">มีการดูตำแหน่งของฉัน · %1$s</string>
+    <string name="lock_button" formatted="false">ล็อกตอนนี้</string>
+    <string name="lock_done" formatted="false">ล็อกแล้ว</string>
+    <string name="lock_needs_blocker" formatted="false">เปิด KidCare ในโทรศัพท์ของลูกแล้วเปิดการช่วยเหลือพิเศษจึงจะล็อกได้</string>
+    <string name="lock_off_desc" formatted="false">ล็อกทันที ยังใช้โทรศัพท์ ข้อความ นาฬิกา นาฬิกาปลุก และบันทึกได้</string>
+    <string name="lock_on_desc" formatted="false">ใช้ได้เฉพาะโทรศัพท์ ข้อความ นาฬิกา นาฬิกาปลุก และบันทึก</string>
+    <string name="lock_release_button" formatted="false">ปลดล็อก</string>
+    <string name="lock_released" formatted="false">ปลดล็อกแล้ว ข้อจำกัดอื่นยังใช้อยู่</string>
+    <string name="lock_title_off" formatted="false">ล็อกโทรศัพท์ของลูก</string>
+    <string name="lock_title_on" formatted="false">โทรศัพท์ของลูกถูกล็อกอยู่</string>
     <string name="map_battery_info_confirm" formatted="false">ตกลง</string>
     <string name="map_battery_info_message" formatted="false">ระดับแบตที่เห็นตรงนี้คือค่าที่มือถือของลูกส่งมา ส่วนที่ว่าแอปไหนใช้แบตไปเท่าไร ระบบแอนดรอยด์ไม่อนุญาตให้อ่านจากเครื่องอื่น ต้องดูที่ตั้งค่า &gt; แบตเตอรี่ บนเครื่องของลูกเอง</string>
     <string name="map_battery_info_title" formatted="false">แบตเตอรี่มือถือของลูก</string>

@@ -21,8 +21,11 @@
     <string name="alert_unknown" formatted="false">Ada kabar baru</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
+    <string name="block_allowed_hint" formatted="false">Telepon, pesan, jam, alarm, dan catatan tetap bisa dipakai</string>
     <string name="block_app" formatted="false">Waktu aplikasi ini hari ini sudah habis</string>
+    <string name="block_blocked" formatted="false">Orang tuamu memblokir aplikasi ini</string>
     <string name="block_home" formatted="false">Ke beranda</string>
+    <string name="block_locked" formatted="false">Orang tuamu mengunci ponsel ini</string>
     <string name="block_night" formatted="false">Sekarang jam malam</string>
     <string name="block_title" formatted="false">Belum bisa dipakai sekarang</string>
     <string name="block_total" formatted="false">Waktu ponsel hari ini sudah habis</string>
@@ -38,6 +41,7 @@
     <string name="child_home_title" formatted="false">Kamu tersambung dengan orang tuamu</string>
     <string name="child_home_title_gone" formatted="false">Sambungan dengan orang tuamu terputus</string>
     <string name="child_limit_accessibility_button" formatted="false">Aktifkan aksesibilitas</string>
+    <string name="child_limit_guard_button" formatted="false">Aktifkan perlindungan hapus aplikasi</string>
     <string name="child_limit_setup" formatted="false">Aktifkan ini agar batas waktu berfungsi</string>
     <string name="child_limit_usage_button" formatted="false">Aktifkan akses penggunaan</string>
     <string name="child_permission_missing">%1$s sedang mati.\nNyalakan supaya lokasimu bisa terkirim.</string>
@@ -122,6 +126,7 @@
     <string name="day_header_yesterday" formatted="false">Kemarin</string>
     <string name="day_next" formatted="false">Hari berikutnya</string>
     <string name="day_prev" formatted="false">Hari sebelumnya</string>
+    <string name="device_admin_description" formatted="false">Mencegah KidCare dihapus tanpa orang tua. Tidak memakai kontrol perangkat lain.</string>
     <string name="dialog_cancel" formatted="false">Batal</string>
     <string name="error_generic_format">Ada masalah dengan koneksinya\n%1$s</string>
     <string name="error_server_setup" formatted="false">Penyiapan server belum selesai. Beri tahu orang yang memasang aplikasi ini untuk Anda.</string>
@@ -163,24 +168,29 @@
     <string name="leave_family_no_account" formatted="false">Info masuk ponsel ini tidak ditemukan, jadi tidak bisa dikeluarkan di server. Tidak ada yang dihapus. Buka lagi aplikasinya lalu coba lagi.</string>
     <string name="leave_family_title" formatted="false">Keluarkan ponsel ini dari keluarga?</string>
     <string name="leave_family_unconfirmed_message" formatted="false">Server tidak memberi konfirmasi, jadi belum ada yang dihapus. Mungkin sudah dikeluarkan di server, jadi ketuk lagi setelah tersambung ke internet.</string>
-    <string name="limit_accessibility_description" formatted="false">Menutup aplikasi saat waktu dari orang tua habis. Tidak membaca isi layar, hanya aplikasi yang sedang terbuka.</string>
+    <string name="limit_accessibility_description" formatted="false">Menutup aplikasi yang diblokir atau waktunya habis. Tidak membaca layar, hanya aplikasi yang terbuka.</string>
     <string name="limit_perm_accessibility_title" formatted="false">Aksesibilitas (batas waktu)</string>
+    <string name="limit_perm_guard_title" formatted="false">Perlindungan hapus aplikasi</string>
     <string name="limit_perm_usage_title" formatted="false">Akses penggunaan</string>
     <string name="limits_app_row_format">Hari ini %1$s · Batas %2$s</string>
-    <string name="limits_apps_hint" formatted="false">Ketuk aplikasi untuk mengatur waktunya</string>
-    <string name="limits_apps_title" formatted="false">Batas harian per aplikasi</string>
+    <string name="limits_apps_hint" formatted="false">Nyalakan sakelar untuk memblokir. Ketuk nama untuk mengatur waktu harian</string>
+    <string name="limits_apps_title" formatted="false">Blokir aplikasi</string>
     <string name="limits_asking" formatted="false">Menanyakan ke ponsel anak…</string>
+    <string name="limits_block_app" formatted="false">Blokir</string>
+    <string name="limits_block_choice" formatted="false">Blokir sepenuhnya</string>
+    <string name="limits_blocked" formatted="false">Diblokir</string>
     <string name="limits_checked_format">Dicek pukul %1$s</string>
     <string name="limits_child_outdated" formatted="false">Perbarui KidCare di ponsel anak agar berlaku</string>
     <string name="limits_discard_confirm" formatted="false">Keluar</string>
     <string name="limits_discard_title" formatted="false">Keluar tanpa menyimpan?</string>
+    <string name="limits_guard_missing" formatted="false">Aktifkan juga perlindungan hapus aplikasi di ponsel anak</string>
     <string name="limits_ios" formatted="false">Batas waktu tidak tersedia untuk anak yang memakai iPhone</string>
     <string name="limits_night_end" formatted="false">Selesai</string>
     <string name="limits_night_start" formatted="false">Mulai</string>
     <string name="limits_night_title" formatted="false">Jam malam tanpa ponsel</string>
     <string name="limits_no_answer" formatted="false">Ponsel anak belum menjawab</string>
     <string name="limits_none" formatted="false">Tanpa batas</string>
-    <string name="limits_open_button" formatted="false">Batas waktu</string>
+    <string name="limits_open_button" formatted="false">Blokir aplikasi · Waktu layar</string>
     <string name="limits_permission_missing" formatted="false">Buka KidCare di ponsel anak lalu aktifkan Akses penggunaan dan Aksesibilitas, kalau tidak batas tidak berfungsi</string>
     <string name="limits_refresh" formatted="false">Perbarui</string>
     <string name="limits_relock" formatted="false">Kunci lagi</string>
@@ -188,10 +198,11 @@
     <string name="limits_saved_applied" formatted="false">Sudah diterapkan di ponsel anak</string>
     <string name="limits_saved_waiting" formatted="false">Tersimpan. Berlaku saat ponsel anak online</string>
     <string name="limits_saving" formatted="false">Menyimpan…</string>
-    <string name="limits_title" formatted="false">Waktu layar</string>
+    <string name="limits_time_section" formatted="false">Batas waktu</string>
+    <string name="limits_title" formatted="false">Aplikasi · Waktu layar</string>
     <string name="limits_today_format">Dipakai hari ini %1$s</string>
     <string name="limits_today_unknown" formatted="false">Waktu layar hari ini belum diterima</string>
-    <string name="limits_total_hint" formatted="false">Setelah habis hanya telepon, jam, dan KidCare yang bisa</string>
+    <string name="limits_total_hint" formatted="false">Setelah habis, hanya telepon, pesan, jam, alarm, dan catatan yang bisa dipakai</string>
     <string name="limits_total_title" formatted="false">Batas harian seluruh ponsel</string>
     <string name="limits_unlock" formatted="false">Buka 30 menit</string>
     <string name="limits_unlocked_until">Terbuka sampai %1$s</string>
@@ -200,6 +211,15 @@
     <string name="location_shared_live_title">Lokasiku sedang dilihat langsung · %1$s</string>
     <string name="location_shared_text">%1$s · %2$d kali hari ini · Hanya terlihat oleh orang tuamu, demi keamananmu</string>
     <string name="location_shared_title">Lokasiku dicek · %1$s</string>
+    <string name="lock_button" formatted="false">Kunci sekarang</string>
+    <string name="lock_done" formatted="false">Sudah dikunci</string>
+    <string name="lock_needs_blocker" formatted="false">Buka KidCare di ponsel anak dan aktifkan Aksesibilitas agar terkunci</string>
+    <string name="lock_off_desc" formatted="false">Langsung terkunci. Telepon, pesan, jam, alarm, dan catatan tetap bisa dipakai</string>
+    <string name="lock_on_desc" formatted="false">Hanya telepon, pesan, jam, alarm, dan catatan yang bisa dipakai</string>
+    <string name="lock_release_button" formatted="false">Buka kunci</string>
+    <string name="lock_released" formatted="false">Kunci dibuka. Batasan lain tetap berlaku</string>
+    <string name="lock_title_off" formatted="false">Kunci ponsel anak</string>
+    <string name="lock_title_on" formatted="false">Ponsel anak terkunci</string>
     <string name="map_battery_info_confirm" formatted="false">Oke</string>
     <string name="map_battery_info_message" formatted="false">Sisa daya yang tampil di sini adalah yang dilaporkan ponsel anak Anda. Aplikasi mana memakai berapa banyak baterai tidak bisa dibaca dari ponsel lain karena aturan Android, jadi itu harus dilihat di Setelan &gt; Baterai di ponselnya.</string>
     <string name="map_battery_info_title" formatted="false">Baterai ponsel anak Anda</string>

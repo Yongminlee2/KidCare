@@ -21,8 +21,11 @@
     <string name="alert_unknown" formatted="false">새로운 소식이 있어요</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">우리아이 지킴이</string>
+    <string name="block_allowed_hint" formatted="false">전화·문자·시계·알람·메모는 쓸 수 있어요</string>
     <string name="block_app" formatted="false">이 앱은 오늘 쓸 시간을 다 썼어요</string>
+    <string name="block_blocked" formatted="false">부모님이 막아 둔 앱이에요</string>
     <string name="block_home" formatted="false">홈으로</string>
+    <string name="block_locked" formatted="false">부모님이 폰을 잠갔어요</string>
     <string name="block_night" formatted="false">밤에 쓰지 않기로 한 시간이에요</string>
     <string name="block_title" formatted="false">지금은 쓸 수 없어요</string>
     <string name="block_total" formatted="false">오늘 폰 쓰는 시간을 다 썼어요</string>
@@ -38,6 +41,7 @@
     <string name="child_home_title" formatted="false">엄마 아빠랑 이어져 있어요</string>
     <string name="child_home_title_gone" formatted="false">엄마 아빠와 연결이 풀렸어요</string>
     <string name="child_limit_accessibility_button" formatted="false">접근성 켜기</string>
+    <string name="child_limit_guard_button" formatted="false">앱 삭제 막기 켜기</string>
     <string name="child_limit_setup" formatted="false">사용 시간 제한을 쓰려면 아래 항목을 켜 주세요</string>
     <string name="child_limit_usage_button" formatted="false">사용 기록 접근 켜기</string>
     <string name="child_permission_missing">%1$s 이(가) 꺼져 있어요.\n켜야 위치가 전달됩니다.</string>
@@ -122,6 +126,7 @@
     <string name="day_header_yesterday" formatted="false">어제</string>
     <string name="day_next" formatted="false">다음 날</string>
     <string name="day_prev" formatted="false">이전 날</string>
+    <string name="device_admin_description" formatted="false">부모님 허락 없이 우리아이 지킴이를 지우지 못하게 해요. 다른 기능은 쓰지 않아요.</string>
     <string name="dialog_cancel" formatted="false">취소</string>
     <string name="error_generic_format">연결에 문제가 생겼어요\n%1$s</string>
     <string name="error_server_setup" formatted="false">서버 설정이 아직 끝나지 않았어요. 앱을 설치해 준 사람에게 알려주세요.</string>
@@ -163,24 +168,29 @@
     <string name="leave_family_no_account" formatted="false">이 폰의 로그인 정보를 찾지 못해 서버에서 뺄 수 없었어요. 아무것도 지우지 않았어요. 앱을 다시 켠 뒤 다시 해 주세요.</string>
     <string name="leave_family_title" formatted="false">이 폰을 가족에서 뺄까요?</string>
     <string name="leave_family_unconfirmed_message" formatted="false">서버의 확인을 받지 못해 아직 아무것도 지우지 않았어요. 서버에서는 이미 빠졌을 수도 있으니 인터넷에 연결된 뒤 다시 눌러 주세요.</string>
-    <string name="limit_accessibility_description" formatted="false">부모님이 정한 시간이 지나면 앱을 가려요. 화면 내용은 읽지 않고, 지금 어떤 앱이 켜져 있는지만 봐요.</string>
+    <string name="limit_accessibility_description" formatted="false">부모님이 막은 앱이나 시간이 다 된 앱을 가려요. 화면 내용은 읽지 않고, 지금 어떤 앱이 켜져 있는지만 봐요.</string>
     <string name="limit_perm_accessibility_title" formatted="false">접근성(시간 제한)</string>
+    <string name="limit_perm_guard_title" formatted="false">앱 삭제 막기</string>
     <string name="limit_perm_usage_title" formatted="false">사용 기록 접근</string>
     <string name="limits_app_row_format">오늘 %1$s · 제한 %2$s</string>
-    <string name="limits_apps_hint" formatted="false">앱을 누르면 하루 시간을 정해요</string>
-    <string name="limits_apps_title" formatted="false">앱별 하루 시간</string>
+    <string name="limits_apps_hint" formatted="false">스위치를 켜면 그 앱은 못 써요. 이름을 누르면 하루 시간을 정해요</string>
+    <string name="limits_apps_title" formatted="false">앱 골라 막기</string>
     <string name="limits_asking" formatted="false">아이 폰에 확인하는 중이에요…</string>
+    <string name="limits_block_app" formatted="false">막기</string>
+    <string name="limits_block_choice" formatted="false">못 쓰게 막기</string>
+    <string name="limits_blocked" formatted="false">막아 둠</string>
     <string name="limits_checked_format">%1$s에 확인</string>
     <string name="limits_child_outdated" formatted="false">아이 폰의 우리아이 지킴이를 새 버전으로 업데이트해야 적용돼요</string>
     <string name="limits_discard_confirm" formatted="false">나가기</string>
     <string name="limits_discard_title" formatted="false">저장하지 않고 나갈까요?</string>
+    <string name="limits_guard_missing" formatted="false">아이 폰에서 ‘앱 삭제 막기’도 켜면 아이가 앱을 지울 수 없어요</string>
     <string name="limits_ios" formatted="false">아이폰을 쓰는 아이에게는 사용 시간 제한을 걸 수 없어요</string>
     <string name="limits_night_end" formatted="false">끝</string>
     <string name="limits_night_start" formatted="false">시작</string>
     <string name="limits_night_title" formatted="false">밤에 못 쓰는 시간</string>
     <string name="limits_no_answer" formatted="false">아이 폰이 아직 대답하지 않아요</string>
     <string name="limits_none" formatted="false">제한 없음</string>
-    <string name="limits_open_button" formatted="false">사용 시간 제한</string>
+    <string name="limits_open_button" formatted="false">앱 골라 막기 · 사용 시간</string>
     <string name="limits_permission_missing" formatted="false">아이 폰에서 우리아이 지킴이를 열고 ‘사용 기록 접근’과 ‘접근성’을 켜야 제한이 동작해요</string>
     <string name="limits_refresh" formatted="false">새로 확인</string>
     <string name="limits_relock" formatted="false">다시 잠그기</string>
@@ -188,10 +198,11 @@
     <string name="limits_saved_applied" formatted="false">아이 폰에 적용했어요</string>
     <string name="limits_saved_waiting" formatted="false">저장했어요. 아이 폰이 연결되면 적용돼요</string>
     <string name="limits_saving" formatted="false">저장하는 중이에요…</string>
-    <string name="limits_title" formatted="false">사용 시간</string>
+    <string name="limits_time_section" formatted="false">시간 정하기</string>
+    <string name="limits_title" formatted="false">앱 · 사용 시간</string>
     <string name="limits_today_format">오늘 %1$s 사용</string>
     <string name="limits_today_unknown" formatted="false">아이 폰의 오늘 사용 시간을 아직 못 받았어요</string>
-    <string name="limits_total_hint" formatted="false">다 쓰면 전화·시계·우리아이 지킴이만 쓸 수 있어요</string>
+    <string name="limits_total_hint" formatted="false">다 쓰면 전화·문자·시계·알람·메모만 쓸 수 있어요</string>
     <string name="limits_total_title" formatted="false">폰 전체 하루 시간</string>
     <string name="limits_unlock" formatted="false">30분 풀어주기</string>
     <string name="limits_unlocked_until">%1$s까지 풀려 있어요</string>
@@ -200,6 +211,15 @@
     <string name="location_shared_live_title">실시간으로 내 위치를 보고 있어요 · %1$s</string>
     <string name="location_shared_text">%1$s · 오늘 %2$d번 · 안전을 위해 보호자에게만 보여요</string>
     <string name="location_shared_title">내 위치를 확인했어요 · %1$s</string>
+    <string name="lock_button" formatted="false">지금 전체 잠그기</string>
+    <string name="lock_done" formatted="false">잠갔어요</string>
+    <string name="lock_needs_blocker" formatted="false">아이 폰에서 우리아이 지킴이를 열고 ‘접근성’을 켜야 잠겨요</string>
+    <string name="lock_off_desc" formatted="false">누르면 바로 잠겨요. 전화·문자·시계·알람·메모는 쓸 수 있어요</string>
+    <string name="lock_on_desc" formatted="false">전화·문자·시계·알람·메모만 쓸 수 있어요</string>
+    <string name="lock_release_button" formatted="false">잠금 풀기</string>
+    <string name="lock_released" formatted="false">잠금을 풀었어요. 정해 둔 제한은 그대로예요</string>
+    <string name="lock_title_off" formatted="false">애기폰 전체 잠금</string>
+    <string name="lock_title_on" formatted="false">애기폰이 잠겨 있어요</string>
     <string name="map_battery_info_confirm" formatted="false">확인</string>
     <string name="map_battery_info_message" formatted="false">현재 잔량은 아이 휴대폰이 보낸 상태로 확인할 수 있어요. 어떤 앱이 배터리를 얼마나 사용했는지는 안드로이드 보안 정책상 원격으로 읽을 수 없으며, 아이 휴대폰의 설정 &gt; 배터리에서 직접 확인해야 해요.</string>
     <string name="map_battery_info_title" formatted="false">아이 휴대폰 배터리</string>

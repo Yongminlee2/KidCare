@@ -16,6 +16,9 @@
     <!-- 화면 좌우. 머리말도 카드도 이 선에서 시작한다. -->
     <dimen name="edge">20dp</dimen>
 
+    <!-- 내용이 차지하는 폭. 폰은 화면 전체(-1px = match_parent), 태블릿은 values-w700dp. -->
+    <item name="content_width" type="dimen">-1px</item>
+
     <!-- 목록에서 카드와 카드 사이(위아래). -->
     <dimen name="card_gap">5dp</dimen>
 

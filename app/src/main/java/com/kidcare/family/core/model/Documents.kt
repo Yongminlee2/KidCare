@@ -504,9 +504,11 @@ data class LimitsDoc(
     val nightStartMinute: Int = 22 * 60,
     val nightEndMinute: Int = 7 * 60,
     val unlockUntil: Long = 0L,
+    /** 전체 잠금. 부모가 풀 때까지 전화·문자·시계·메모만 쓸 수 있다. */
+    val locked: Boolean = false,
 )
 
-/** 앱 하나의 하루 시간. [label] 은 아이 폰에서 보이는 앱 이름(목록에 없는 앱도 이름으로 보이게). */
+/** 앱 하나의 하루 시간(0 = 아예 못 씀). [label] 은 아이 폰에서 보이는 앱 이름(목록에 없는 앱도 이름으로 보이게). */
 data class AppLimitDoc(
     val packageName: String = "",
     val label: String = "",
@@ -523,6 +525,8 @@ data class UsageDoc(
     val usageAccess: Boolean = false,
     /** 접근성(앱 가리기)이 켜져 있는가. 꺼져 있으면 아무것도 안 가려진다. */
     val blocker: Boolean = false,
+    /** 앱 삭제 막기(기기 관리자)가 켜져 있는가. */
+    val uninstallGuard: Boolean = false,
 )
 
 data class AppUsageDoc(

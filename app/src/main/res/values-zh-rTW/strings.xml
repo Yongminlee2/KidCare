@@ -21,8 +21,11 @@
     <string name="alert_unknown" formatted="false">有新的動態</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
+    <string name="block_allowed_hint" formatted="false">電話、簡訊、時鐘、鬧鐘和備忘錄仍可使用</string>
     <string name="block_app" formatted="false">這個應用程式今天的時間用完了</string>
+    <string name="block_blocked" formatted="false">家長封鎖了這個應用程式</string>
     <string name="block_home" formatted="false">回到主畫面</string>
+    <string name="block_locked" formatted="false">家長鎖定了手機</string>
     <string name="block_night" formatted="false">現在是夜間停用時段</string>
     <string name="block_title" formatted="false">現在無法使用</string>
     <string name="block_total" formatted="false">今天的手機時間用完了</string>
@@ -38,6 +41,7 @@
     <string name="child_home_title" formatted="false">已經和爸爸媽媽連上了</string>
     <string name="child_home_title_gone" formatted="false">和爸爸媽媽的連線斷了</string>
     <string name="child_limit_accessibility_button" formatted="false">啟用無障礙</string>
+    <string name="child_limit_guard_button" formatted="false">開啟防止解除安裝</string>
     <string name="child_limit_setup" formatted="false">要使用時間限制，請開啟下面的項目</string>
     <string name="child_limit_usage_button" formatted="false">啟用使用情況存取權</string>
     <string name="child_permission_missing">%1$s已關閉。\n打開後位置才會傳出去。</string>
@@ -122,6 +126,7 @@
     <string name="day_header_yesterday" formatted="false">昨天</string>
     <string name="day_next" formatted="false">後一天</string>
     <string name="day_prev" formatted="false">前一天</string>
+    <string name="device_admin_description" formatted="false">防止在未經家長同意的情況下解除安裝KidCare。不使用其他裝置管理功能。</string>
     <string name="dialog_cancel" formatted="false">取消</string>
     <string name="error_generic_format">連線出了問題\n%1$s</string>
     <string name="error_server_setup" formatted="false">伺服器還沒設定好。請告訴幫您安裝應用程式的人。</string>
@@ -163,24 +168,29 @@
     <string name="leave_family_no_account" formatted="false">找不到此手機的登入資訊，無法在伺服器上移出。沒有刪除任何內容。請重新開啟應用程式後再試。</string>
     <string name="leave_family_title" formatted="false">要將此手機移出家庭嗎？</string>
     <string name="leave_family_unconfirmed_message" formatted="false">未收到伺服器確認，因此尚未刪除任何內容。伺服器上可能已經移出，請在連上網路後再點一次。</string>
-    <string name="limit_accessibility_description" formatted="false">超過家長設定的時間後遮住應用程式。不讀取螢幕內容，只查看目前開啟的是哪個應用程式。</string>
+    <string name="limit_accessibility_description" formatted="false">遮擋家長封鎖或時間用完的應用程式。不讀取螢幕內容，只查看目前開啟的是哪個應用程式。</string>
     <string name="limit_perm_accessibility_title" formatted="false">無障礙（時間限制）</string>
+    <string name="limit_perm_guard_title" formatted="false">防止解除安裝</string>
     <string name="limit_perm_usage_title" formatted="false">使用情況存取權</string>
     <string name="limits_app_row_format">今天 %1$s · 限制 %2$s</string>
-    <string name="limits_apps_hint" formatted="false">點按應用程式設定每日時長</string>
-    <string name="limits_apps_title" formatted="false">各應用程式每日時長</string>
+    <string name="limits_apps_hint" formatted="false">開啟開關即封鎖該應用程式。點名稱可設定每日時間</string>
+    <string name="limits_apps_title" formatted="false">封鎖應用程式</string>
     <string name="limits_asking" formatted="false">正在向孩子的手機查詢…</string>
+    <string name="limits_block_app" formatted="false">封鎖</string>
+    <string name="limits_block_choice" formatted="false">完全封鎖</string>
+    <string name="limits_blocked" formatted="false">已封鎖</string>
     <string name="limits_checked_format">%1$s 查詢</string>
     <string name="limits_child_outdated" formatted="false">需要更新孩子手機上的KidCare才會生效</string>
     <string name="limits_discard_confirm" formatted="false">離開</string>
     <string name="limits_discard_title" formatted="false">不儲存就離開嗎？</string>
+    <string name="limits_guard_missing" formatted="false">在孩子手機上開啟「防止解除安裝」，孩子就無法刪除應用程式</string>
     <string name="limits_ios" formatted="false">使用iPhone的孩子無法設定使用時間限制</string>
     <string name="limits_night_end" formatted="false">結束</string>
     <string name="limits_night_start" formatted="false">開始</string>
     <string name="limits_night_title" formatted="false">夜間停用時段</string>
     <string name="limits_no_answer" formatted="false">孩子的手機尚未回應</string>
     <string name="limits_none" formatted="false">不限</string>
-    <string name="limits_open_button" formatted="false">使用時間限制</string>
+    <string name="limits_open_button" formatted="false">封鎖應用程式 · 使用時間</string>
     <string name="limits_permission_missing" formatted="false">請在孩子手機上開啟KidCare，啟用「使用情況存取權」和「無障礙」，限制才會生效</string>
     <string name="limits_refresh" formatted="false">重新整理</string>
     <string name="limits_relock" formatted="false">重新鎖定</string>
@@ -188,10 +198,11 @@
     <string name="limits_saved_applied" formatted="false">已套用到孩子手機</string>
     <string name="limits_saved_waiting" formatted="false">已儲存。孩子手機連上網路後生效</string>
     <string name="limits_saving" formatted="false">正在儲存…</string>
-    <string name="limits_title" formatted="false">使用時間</string>
+    <string name="limits_time_section" formatted="false">時間限制</string>
+    <string name="limits_title" formatted="false">應用程式 · 使用時間</string>
     <string name="limits_today_format">今天已使用 %1$s</string>
     <string name="limits_today_unknown" formatted="false">尚未收到孩子手機今天的使用時間</string>
-    <string name="limits_total_hint" formatted="false">用完後只能使用電話、時鐘和KidCare</string>
+    <string name="limits_total_hint" formatted="false">用完後只能使用電話、簡訊、時鐘、鬧鐘和備忘錄</string>
     <string name="limits_total_title" formatted="false">整部手機每日時長</string>
     <string name="limits_unlock" formatted="false">解鎖30分鐘</string>
     <string name="limits_unlocked_until">已解鎖至 %1$s</string>
@@ -200,6 +211,15 @@
     <string name="location_shared_live_title">正在即時查看我的位置 · %1$s</string>
     <string name="location_shared_text">%1$s · 今天%2$d次 · 為了安全，只給家長看</string>
     <string name="location_shared_title">有人查看了我的位置 · %1$s</string>
+    <string name="lock_button" formatted="false">立即鎖定</string>
+    <string name="lock_done" formatted="false">已鎖定</string>
+    <string name="lock_needs_blocker" formatted="false">請在孩子手機上打開KidCare並開啟「無障礙」，才能鎖定</string>
+    <string name="lock_off_desc" formatted="false">點一下立即鎖定。電話、簡訊、時鐘、鬧鐘和備忘錄仍可使用</string>
+    <string name="lock_on_desc" formatted="false">只能使用電話、簡訊、時鐘、鬧鐘和備忘錄</string>
+    <string name="lock_release_button" formatted="false">解除鎖定</string>
+    <string name="lock_released" formatted="false">已解除鎖定。其他限制仍然有效</string>
+    <string name="lock_title_off" formatted="false">鎖定孩子的手機</string>
+    <string name="lock_title_on" formatted="false">孩子的手機已鎖定</string>
     <string name="map_battery_info_confirm" formatted="false">好</string>
     <string name="map_battery_info_message" formatted="false">這裡顯示的電量是孩子手機回報的狀態。哪個應用程式用了多少電，依Android的安全規定無法從遠端讀取，需要在孩子手機的設定＞電池裡直接查看。</string>
     <string name="map_battery_info_title" formatted="false">孩子手機的電量</string>

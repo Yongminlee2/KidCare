@@ -8,7 +8,8 @@ import com.kidcare.family.core.RoleStore
 import com.kidcare.family.guardian.AlertService
 
 /**
- * 재부팅 후 역할에 맞는 상시 서비스를 다시 띄운다 — 자녀 폰은 위치 수집
+ * 재부팅하거나 앱을 업데이트한 뒤 역할에 맞는 상시 서비스를 다시 띄운다. 업데이트는 돌던
+ * 서비스를 죽이므로, 안 띄우면 아이가 앱을 열 때까지 위치가 끊긴다. — 자녀 폰은 위치 수집
  * ([TrackingService]), 보호자 폰은 알림 상시 수신
  * ([com.kidcare.family.guardian.AlertService]).
  *
@@ -35,7 +36,9 @@ import com.kidcare.family.guardian.AlertService
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
+        ) return
         val store = RoleStore(context)
         if (!store.isPaired) return
         when (store.role) {

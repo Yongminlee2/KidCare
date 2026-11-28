@@ -13,9 +13,14 @@
     android:layout_height="match_parent"
     android:fillViewport="true">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="@dimen/content_width"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/edge"
         android:paddingTop="20dp"
@@ -31,16 +36,12 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
 
-        <!-- 사용 시간 제한은 설정할 것이 많아 따로 화면을 연다(guardian/LimitsActivity). -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/limits_button"
-            style="@style/Widget.KidCare.Button.Tonal"
+        <include
+            android:id="@+id/phone_lock"
+            layout="@layout/view_lock_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="@string/limits_open_button"
-            app:icon="@drawable/ic_clock_soft"
-            app:iconGravity="textStart" />
+            android:layout_marginBottom="@dimen/section_gap" />
 
         <TextView
             android:layout_width="match_parent"
@@ -516,4 +517,5 @@
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
+    </FrameLayout>
 </ScrollView>

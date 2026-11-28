@@ -1,41 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 막힌 앱 위에 뜨는 화면(child/BlockActivity). 아이가 보는 화면이라 혼내지 않고,
+     왜 막혔는지와 지금 할 수 있는 것을 말한다. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/paper"
-    android:fitsSystemWindows="true"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="@dimen/section_gap">
+    android:background="@color/sky_soft"
+    android:fitsSystemWindows="true">
 
-    <ImageView
-        android:layout_width="156dp"
-        android:layout_height="156dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/mascot_3d" />
-
-    <TextView
+    <!-- 바깥 틀이 시스템 여백을 받는다. 한 뷰에서 둘 다 하면 안쪽 padding 이 사라진다. -->
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/section_gap"
-        android:gravity="center"
-        android:text="@string/block_title"
-        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/block_reason"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/section_gap">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/home_button"
-        android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:layout_marginTop="@dimen/section_gap"
-        android:text="@string/block_home"
-        android:textAppearance="?attr/textAppearanceTitleMedium" />
-</LinearLayout>
+            <LinearLayout
+                android:layout_width="@dimen/content_width"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/paper_card"
+                    app:shapeAppearance="@style/ShapeAppearance.KidCare.ExtraLarge"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:padding="@dimen/section_gap">
+
+                        <ImageView
+                            android:layout_width="156dp"
+                            android:layout_height="156dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/mascot_3d" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:gravity="center"
+                            android:text="@string/block_title"
+                            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+                        <TextView
+                            android:id="@+id/block_reason"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_pill_berry"
+                            android:gravity="center"
+                            android:paddingHorizontal="18dp"
+                            android:paddingVertical="10dp"
+                            android:textAppearance="?attr/textAppearanceTitleSmall"
+                            android:textColor="@color/on_berry_soft" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:gravity="center"
+                            android:text="@string/block_allowed_hint"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="58dp"
+                    android:layout_marginTop="@dimen/section_gap"
+                    android:text="@string/block_home"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="@color/on_accent" />
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+</FrameLayout>

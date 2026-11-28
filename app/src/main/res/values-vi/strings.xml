@@ -21,8 +21,11 @@
     <string name="alert_unknown" formatted="false">Có tin mới</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
+    <string name="block_allowed_hint" formatted="false">Vẫn dùng được điện thoại, tin nhắn, đồng hồ, báo thức và ghi chú</string>
     <string name="block_app" formatted="false">Đã hết thời gian của ứng dụng này hôm nay</string>
+    <string name="block_blocked" formatted="false">Bố mẹ đã chặn ứng dụng này</string>
     <string name="block_home" formatted="false">Về màn hình chính</string>
+    <string name="block_locked" formatted="false">Bố mẹ đã khóa điện thoại</string>
     <string name="block_night" formatted="false">Đang là giờ nghỉ ban đêm</string>
     <string name="block_title" formatted="false">Hiện chưa dùng được</string>
     <string name="block_total" formatted="false">Đã hết thời gian dùng điện thoại hôm nay</string>
@@ -38,6 +41,7 @@
     <string name="child_home_title" formatted="false">Con đang kết nối với bố mẹ</string>
     <string name="child_home_title_gone" formatted="false">Kết nối với bố mẹ đã đứt</string>
     <string name="child_limit_accessibility_button" formatted="false">Bật trợ năng</string>
+    <string name="child_limit_guard_button" formatted="false">Bật chống gỡ ứng dụng</string>
     <string name="child_limit_setup" formatted="false">Bật các mục dưới đây để giới hạn thời gian hoạt động</string>
     <string name="child_limit_usage_button" formatted="false">Bật quyền dữ liệu sử dụng</string>
     <string name="child_permission_missing">%1$s đang tắt.\nHãy bật lên để vị trí được gửi đi.</string>
@@ -122,6 +126,7 @@
     <string name="day_header_yesterday" formatted="false">Hôm qua</string>
     <string name="day_next" formatted="false">Ngày sau</string>
     <string name="day_prev" formatted="false">Ngày trước</string>
+    <string name="device_admin_description" formatted="false">Ngăn gỡ KidCare khi không có bố mẹ. Không dùng quyền quản lý nào khác.</string>
     <string name="dialog_cancel" formatted="false">Hủy</string>
     <string name="error_generic_format">Kết nối gặp trục trặc\n%1$s</string>
     <string name="error_server_setup" formatted="false">Việc cài đặt máy chủ chưa xong. Hãy báo cho người đã cài ứng dụng giúp bạn.</string>
@@ -163,24 +168,29 @@
     <string name="leave_family_no_account" formatted="false">Không tìm thấy thông tin đăng nhập của điện thoại này nên không thể xóa trên máy chủ. Chưa có gì bị xóa. Hãy mở lại ứng dụng rồi thử lại.</string>
     <string name="leave_family_title" formatted="false">Xóa điện thoại này khỏi gia đình?</string>
     <string name="leave_family_unconfirmed_message" formatted="false">Máy chủ chưa xác nhận nên chưa có gì bị xóa. Có thể máy chủ đã xóa rồi, hãy nhấn lại sau khi có kết nối mạng.</string>
-    <string name="limit_accessibility_description" formatted="false">Che ứng dụng khi hết thời gian bố mẹ đặt. Không đọc nội dung màn hình, chỉ xem ứng dụng nào đang mở.</string>
+    <string name="limit_accessibility_description" formatted="false">Che các ứng dụng bị chặn hoặc hết giờ. Không đọc màn hình, chỉ biết ứng dụng nào đang mở.</string>
     <string name="limit_perm_accessibility_title" formatted="false">Trợ năng (giới hạn thời gian)</string>
+    <string name="limit_perm_guard_title" formatted="false">Chống gỡ ứng dụng</string>
     <string name="limit_perm_usage_title" formatted="false">Quyền dữ liệu sử dụng</string>
     <string name="limits_app_row_format">Hôm nay %1$s · Giới hạn %2$s</string>
-    <string name="limits_apps_hint" formatted="false">Chạm vào ứng dụng để đặt thời gian</string>
-    <string name="limits_apps_title" formatted="false">Giới hạn mỗi ngày theo ứng dụng</string>
+    <string name="limits_apps_hint" formatted="false">Bật công tắc để chặn. Chạm vào tên để đặt thời gian mỗi ngày</string>
+    <string name="limits_apps_title" formatted="false">Chặn ứng dụng</string>
     <string name="limits_asking" formatted="false">Đang hỏi điện thoại của con…</string>
+    <string name="limits_block_app" formatted="false">Chặn</string>
+    <string name="limits_block_choice" formatted="false">Chặn hoàn toàn</string>
+    <string name="limits_blocked" formatted="false">Đang chặn</string>
     <string name="limits_checked_format">Kiểm tra lúc %1$s</string>
     <string name="limits_child_outdated" formatted="false">Hãy cập nhật KidCare trên điện thoại của con để áp dụng</string>
     <string name="limits_discard_confirm" formatted="false">Thoát</string>
     <string name="limits_discard_title" formatted="false">Thoát mà không lưu?</string>
+    <string name="limits_guard_missing" formatted="false">Hãy bật cả chống gỡ ứng dụng trên điện thoại của con</string>
     <string name="limits_ios" formatted="false">Không thể giới hạn thời gian cho con dùng iPhone</string>
     <string name="limits_night_end" formatted="false">Đến</string>
     <string name="limits_night_start" formatted="false">Từ</string>
     <string name="limits_night_title" formatted="false">Giờ cấm dùng ban đêm</string>
     <string name="limits_no_answer" formatted="false">Điện thoại của con chưa phản hồi</string>
     <string name="limits_none" formatted="false">Không giới hạn</string>
-    <string name="limits_open_button" formatted="false">Giới hạn thời gian</string>
+    <string name="limits_open_button" formatted="false">Chặn ứng dụng · Thời gian dùng</string>
     <string name="limits_permission_missing" formatted="false">Hãy mở KidCare trên điện thoại của con và bật Quyền truy cập dữ liệu sử dụng và Trợ năng, nếu không giới hạn sẽ không hoạt động</string>
     <string name="limits_refresh" formatted="false">Làm mới</string>
     <string name="limits_relock" formatted="false">Khóa lại</string>
@@ -188,10 +198,11 @@
     <string name="limits_saved_applied" formatted="false">Đã áp dụng trên điện thoại của con</string>
     <string name="limits_saved_waiting" formatted="false">Đã lưu. Sẽ áp dụng khi điện thoại của con có mạng</string>
     <string name="limits_saving" formatted="false">Đang lưu…</string>
-    <string name="limits_title" formatted="false">Thời gian sử dụng</string>
+    <string name="limits_time_section" formatted="false">Giới hạn thời gian</string>
+    <string name="limits_title" formatted="false">Ứng dụng · Thời gian dùng</string>
     <string name="limits_today_format">Hôm nay đã dùng %1$s</string>
     <string name="limits_today_unknown" formatted="false">Chưa nhận được thời gian sử dụng hôm nay</string>
-    <string name="limits_total_hint" formatted="false">Hết giờ chỉ dùng được điện thoại, đồng hồ và KidCare</string>
+    <string name="limits_total_hint" formatted="false">Hết giờ chỉ còn dùng được điện thoại, tin nhắn, đồng hồ, báo thức và ghi chú</string>
     <string name="limits_total_title" formatted="false">Giới hạn mỗi ngày cho cả điện thoại</string>
     <string name="limits_unlock" formatted="false">Mở khóa 30 phút</string>
     <string name="limits_unlocked_until">Mở khóa đến %1$s</string>
@@ -200,6 +211,15 @@
     <string name="location_shared_live_title">Vị trí của tôi đang được xem trực tiếp · %1$s</string>
     <string name="location_shared_text">%1$s · %2$d lần hôm nay · Chỉ bố mẹ xem được, vì sự an toàn của con</string>
     <string name="location_shared_title">Vị trí của tôi đã được xem · %1$s</string>
+    <string name="lock_button" formatted="false">Khóa ngay</string>
+    <string name="lock_done" formatted="false">Đã khóa</string>
+    <string name="lock_needs_blocker" formatted="false">Mở KidCare trên điện thoại của con và bật Trợ năng để khóa được</string>
+    <string name="lock_off_desc" formatted="false">Khóa ngay. Vẫn dùng được điện thoại, tin nhắn, đồng hồ, báo thức và ghi chú</string>
+    <string name="lock_on_desc" formatted="false">Chỉ dùng được điện thoại, tin nhắn, đồng hồ, báo thức và ghi chú</string>
+    <string name="lock_release_button" formatted="false">Mở khóa</string>
+    <string name="lock_released" formatted="false">Đã mở khóa. Các giới hạn khác vẫn áp dụng</string>
+    <string name="lock_title_off" formatted="false">Khóa điện thoại của con</string>
+    <string name="lock_title_on" formatted="false">Điện thoại của con đang bị khóa</string>
     <string name="map_battery_info_confirm" formatted="false">Đã hiểu</string>
     <string name="map_battery_info_message" formatted="false">Mức pin hiện ở đây là mức mà điện thoại của con báo về. Ứng dụng nào tốn bao nhiêu pin thì Android không cho đọc từ máy khác, phải xem trực tiếp ở Cài đặt &gt; Pin trên máy của con.</string>
     <string name="map_battery_info_title" formatted="false">Pin điện thoại của con</string>

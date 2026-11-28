@@ -1,6 +1,7 @@
 package com.kidcare.family.child
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.kidcare.family.logic.UsageLimits
 import org.json.JSONObject
 
@@ -24,6 +25,7 @@ class LimitStore(context: Context) {
             .put("nightStart", limits.nightStartMinute)
             .put("nightEnd", limits.nightEndMinute)
             .put("unlockUntil", limits.unlockUntil)
+            .put("locked", limits.locked)
         prefs.edit().putString(KEY_FAMILY, familyId).putString(KEY_JSON, json.toString()).apply()
     }
 
@@ -40,8 +42,16 @@ class LimitStore(context: Context) {
                 nightStartMinute = json.getInt("nightStart"),
                 nightEndMinute = json.getInt("nightEnd"),
                 unlockUntil = json.getLong("unlockUntil"),
+                locked = json.optBoolean("locked"),
             )
         }.getOrDefault(UsageLimits())
+    }
+
+    /** 저장 값이 바뀌면 [onChange] 를 부른다. 돌려받은 함수를 부르면 그만 듣는다. */
+    fun watch(onChange: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> onChange() }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     private companion object {

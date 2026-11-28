@@ -1,26 +1,25 @@
 package com.kidcare.family.guardian
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Source
 import com.kidcare.family.R
 import com.kidcare.family.core.AuthGateway
-import com.kidcare.family.core.CommandRepository
 import com.kidcare.family.core.FamilyRepository
 import com.kidcare.family.core.LimitRepository
 import com.kidcare.family.core.RoleStore
 import com.kidcare.family.core.errorMessage
 import com.kidcare.family.core.model.AppLimitDoc
-import com.kidcare.family.core.model.CommandState
-import com.kidcare.family.core.model.CommandType
 import com.kidcare.family.core.model.LimitsDoc
 import com.kidcare.family.core.model.UsageDoc
 import com.kidcare.family.databinding.ActivityLimitsBinding
@@ -29,11 +28,9 @@ import com.kidcare.family.logic.DayPicker
 import java.text.DateFormat
 import java.time.ZoneId
 import java.util.Date
-import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -116,19 +113,25 @@ class LimitsActivity : AppCompatActivity() {
         load()
     }
 
+    /**
+     * 폰에 남아 있는 값을 먼저 그리고, 서버 값으로 바꾼다. 부모가 그 사이에 고치기 시작했으면
+     * 고친 것을 덮지 않는다.
+     */
     private fun load() {
         lifecycleScope.launch {
+            try {
+                show(Source.CACHE)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.d(TAG, "저장해 둔 값이 없다", e)
+            }
             try {
                 isIosChild = FirebaseFirestore.getInstance()
                     .collection("families").document(familyId)
                     .collection("members").document(childUid)
                     .get().await().getString("platform") == "ios"
-                if (!isIosChild) {
-                    val doc = LimitRepository.fetchLimits(familyId, childUid)
-                    saved = doc
-                    draft = doc
-                    usage = LimitRepository.fetchUsage(familyId, childUid)
-                }
+                if (!isIosChild) show(Source.DEFAULT)
                 render()
                 if (!isIosChild) askUsage()
             } catch (e: CancellationException) {
@@ -139,51 +142,56 @@ class LimitsActivity : AppCompatActivity() {
         }
     }
 
-    /** 아이 폰에 오늘 사용 시간을 올려 달라고 하고, 대답이 오면 다시 읽는다. */
+    private suspend fun show(source: Source) {
+        val doc = LimitRepository.fetchLimits(familyId, childUid, source)
+        if (!dirty) draft = doc
+        saved = doc
+        render()
+        LimitRepository.fetchUsage(familyId, childUid, source)?.let { usage = it }
+        render()
+    }
+
+    /** 아이 폰에 오늘 사용 시간을 올려 달라고 하고, 대답이 오면 다시 그린다. */
     private fun askUsage() {
         if (isIosChild || usageJob?.isActive == true) return
         usageJob = lifecycleScope.launch {
-            binding.usageNote.setText(R.string.limits_asking)
+            // 앞서 받은 값이 있으면 "몇 시에 확인" 줄은 그대로 두고 그 뒤에 덧붙인다.
+            binding.usageNote.text = listOf(binding.usageNote.text, getString(R.string.limits_asking))
+                .filter { it.isNotEmpty() }.joinToString(" · ")
             val answer = refreshUsage()
             render()
-            if (answer == Answer.NONE) binding.usageNote.setText(R.string.limits_no_answer)
+            if (answer == ChildApply.Answer.NONE) binding.usageNote.setText(R.string.limits_no_answer)
         }
     }
 
-    private suspend fun refreshUsage(): Answer {
-        val answer = sendAndWait(CommandType.QUERY_USAGE)
-        childOutdated = answer == Answer.OUTDATED
-        if (answer != Answer.DONE) return answer
-        return try {
-            usage = LimitRepository.fetchUsage(familyId, childUid)
-            Answer.DONE
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "사용 기록 읽기 실패", e)
-            Answer.NONE
-        }
+    private suspend fun refreshUsage(): ChildApply.Answer {
+        val result = ChildApply.refreshUsage(familyId, childUid)
+        childOutdated = result.answer == ChildApply.Answer.OUTDATED
+        result.usage?.let { usage = it }
+        return result.answer
     }
 
-    /** 설정을 아이 폰에 보내고, 실제로 걸렸는지 확인해 그 결과를 말한다. */
+    /** 설정이 아이 폰에 실제로 걸렸는지 확인해 그 결과를 말한다. */
     private suspend fun applyToChild(written: Boolean) {
-        var answer = if (written) sendAndWait(CommandType.SYNC_RULES) else Answer.NONE
-        if (answer == Answer.DONE) answer = refreshUsage()
+        val answer = if (written) refreshUsage() else ChildApply.Answer.NONE
         render()
         val ready = usage?.let { it.usageAccess && it.blocker } == true
         showStatus(
             getString(
                 when {
-                    answer == Answer.OUTDATED -> R.string.limits_child_outdated
-                    answer != Answer.DONE -> R.string.limits_saved_waiting
+                    answer == ChildApply.Answer.OUTDATED -> R.string.limits_child_outdated
+                    answer != ChildApply.Answer.DONE -> R.string.limits_saved_waiting
                     !ready && draft.toLimitsConfigured() -> R.string.limits_permission_missing
+                    usage?.uninstallGuard == false && draft.toLimitsConfigured() ->
+                        R.string.limits_guard_missing
                     else -> R.string.limits_saved_applied
                 },
             ),
         )
     }
 
-    private fun LimitsDoc.toLimitsConfigured() = totalMinutes > 0 || apps.isNotEmpty() || nightEnabled
+    private fun LimitsDoc.toLimitsConfigured() =
+        locked || totalMinutes > 0 || apps.isNotEmpty() || nightEnabled
 
     private fun save() {
         if (saveJob?.isActive == true) return
@@ -192,7 +200,7 @@ class LimitsActivity : AppCompatActivity() {
             showStatus(getString(R.string.limits_saving))
             try {
                 // 오프라인이면 쓰기는 대기열에 남아 나중에 나간다(KidCareApp 주석).
-                val written = withTimeoutOrNull(SEND_TIMEOUT_MILLIS) {
+                val written = withTimeoutOrNull(ChildApply.SEND_TIMEOUT_MILLIS) {
                     LimitRepository.saveLimits(familyId, childUid, doc)
                     true
                 } ?: false
@@ -214,7 +222,7 @@ class LimitsActivity : AppCompatActivity() {
             try {
                 val now = FamilyRepository.serverNow(familyId, AuthGateway.currentUid())
                 val until = if (isUnlocked(now)) 0L else now + UNLOCK_MILLIS
-                val written = withTimeoutOrNull(SEND_TIMEOUT_MILLIS) {
+                val written = withTimeoutOrNull(ChildApply.SEND_TIMEOUT_MILLIS) {
                     LimitRepository.setUnlockUntil(familyId, childUid, until)
                     true
                 } ?: false
@@ -232,57 +240,23 @@ class LimitsActivity : AppCompatActivity() {
 
     private fun isUnlocked(now: Long = System.currentTimeMillis()) = draft.unlockUntil > now
 
-    /** 아이 폰의 대답. NONE 은 못 보냈거나, 대답이 없거나, 실패한 것. */
-    private enum class Answer { DONE, OUTDATED, NONE }
-
-    /** 명령을 보내고 아이 폰의 대답을 기다린다. */
-    private suspend fun sendAndWait(type: String): Answer = try {
-        val id = withTimeoutOrNull(SEND_TIMEOUT_MILLIS) { CommandRepository.send(familyId, childUid, type) }
-        if (id == null) Answer.NONE else withTimeoutOrNull(ANSWER_TIMEOUT_MILLIS) {
-            suspendCancellableCoroutine { continuation ->
-                var registration: ListenerRegistration? = null
-                fun finish(result: Answer) {
-                    registration?.remove()
-                    if (continuation.isActive) continuation.resume(result)
-                }
-                registration = CommandRepository.observeOne(
-                    familyId, childUid, id,
-                    onChange = { command ->
-                        if (command.state == CommandState.DONE) {
-                            finish(Answer.DONE)
-                        } else if (command.state == CommandState.FAILED) {
-                            finish(
-                                if (command.error == CommandType.ERROR_UNKNOWN_TYPE) Answer.OUTDATED
-                                else Answer.NONE,
-                            )
-                        }
-                    },
-                    onError = { finish(Answer.NONE) },
-                )
-                continuation.invokeOnCancellation { registration?.remove() }
-            }
-        } ?: Answer.NONE
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Log.w(TAG, "명령 실패: $type", e)
-        Answer.NONE
-    }
-
     // ------------------------------------------------------------------ 그리기
 
     private fun render() {
         val loaded = saved != null && !isIosChild
         val report = usage?.takeIf { it.dayKey == DayPicker.todayKey(ZoneId.systemDefault(), System.currentTimeMillis()) }
 
-        binding.todayText.text = if (report == null) {
+        // 사용 기록 접근이 꺼진 폰이 올린 0분은 "안 썼다"가 아니라 "모른다"이다.
+        val measured = report?.takeIf { it.usageAccess }
+        binding.todayText.text = if (measured == null) {
             getString(R.string.limits_today_unknown)
         } else {
-            getString(R.string.limits_today_format, duration(report.totalMinutes))
+            getString(R.string.limits_today_format, duration(measured.totalMinutes))
         }
-        binding.usageNote.text = report?.let {
-            getString(R.string.limits_checked_format, clock(it.updatedAt))
-        }.orEmpty()
+        binding.usageNote.text = listOfNotNull(
+            getString(R.string.lock_title_on).takeIf { draft.locked && !isUnlocked() },
+            report?.let { getString(R.string.limits_checked_format, clock(it.updatedAt)) },
+        ).joinToString(" · ")
 
         val warning = when {
             isIosChild -> R.string.limits_ios
@@ -294,7 +268,9 @@ class LimitsActivity : AppCompatActivity() {
         warning?.let { binding.warningText.setText(it) }
 
         binding.refreshButton.isEnabled = !isIosChild
-        binding.unlockButton.isEnabled = loaded
+        // 걸린 제한이 없으면 풀어줄 것도 없다.
+        binding.unlockButton.isEnabled =
+            loaded && (isUnlocked() || saved?.toLimitsConfigured() == true)
         binding.unlockButton.text = if (isUnlocked()) {
             getString(R.string.limits_relock)
         } else {
@@ -327,39 +303,71 @@ class LimitsActivity : AppCompatActivity() {
         val limits = draft.apps.associateBy { it.packageName }
         val used = usage?.apps.orEmpty().associateBy { it.packageName }
         val today = usage?.dayKey == DayPicker.todayKey(ZoneId.systemDefault(), System.currentTimeMillis())
-        // 시간을 정한 앱은 아이 폰 목록에서 사라져도(삭제) 보여야 지울 수 있다.
+        val measured = today && usage?.usageAccess == true
+        // 정해 둔 앱은 아이 폰 목록에서 사라져도(삭제) 보여야 지울 수 있다. 순서는 **저장된**
+        // 설정을 따른다 — 고르는 중인 값으로 정렬하면 스위치를 켜는 순간 줄이 달아난다.
+        val pinned = saved?.apps.orEmpty().mapTo(HashSet()) { it.packageName }
         val rows = (used.keys + limits.keys).map { pkg ->
             val label = used[pkg]?.label ?: limits[pkg]?.label ?: pkg
             Triple(pkg, label, if (today) used[pkg]?.minutes ?: 0 else 0)
         }.sortedWith(
-            compareByDescending<Triple<String, String, Int>> { it.first in limits }
+            compareByDescending<Triple<String, String, Int>> { it.first in pinned }
                 .thenByDescending { it.third }
                 .thenBy { it.second },
         )
         for ((pkg, label, minutes) in rows) {
             val row = ItemAppLimitBinding.inflate(layoutInflater, binding.appList, false)
-            val limit = limits[pkg]?.minutes ?: 0
+            val limit = limits[pkg]?.minutes
+            val blocked = limit == 0
             row.appName.text = label
-            row.appDetail.text = getString(
-                R.string.limits_app_row_format,
-                duration(minutes),
-                if (limit > 0) duration(limit) else getString(R.string.limits_none),
+            row.appInitial.text = label.take(1).uppercase()
+            row.appInitial.backgroundTintList = ColorStateList.valueOf(
+                color(if (blocked) R.color.paper_card else AVATARS[(pkg.hashCode() and 0x7fffffff) % AVATARS.size]),
             )
+            row.appRow.setCardBackgroundColor(
+                color(if (blocked) R.color.berry_soft else R.color.paper_card),
+            )
+            val usedText = if (measured) duration(minutes) else "—"
+            row.appDetail.text = when {
+                blocked -> getString(R.string.limits_blocked)
+                limit != null -> getString(R.string.limits_app_row_format, usedText, duration(limit))
+                // 위 형식에 "제한 없음"을 끼우면 "제한 제한 없음"이 된다.
+                measured -> getString(R.string.limits_today_format, usedText) +
+                    " · " + getString(R.string.limits_none)
+                else -> getString(R.string.limits_none)
+            }
+            row.appBlockSwitch.isChecked = blocked
+            row.appBlockSwitch.setOnClickListener {
+                setAppLimit(pkg, label, if (row.appBlockSwitch.isChecked) 0 else null)
+            }
             row.appRow.setOnClickListener {
-                pickMinutes(label, APP_CHOICES, limit) { chosen ->
-                    val rest = draft.apps.filterNot { it.packageName == pkg }
-                    draft = draft.copy(
-                        apps = if (chosen > 0) rest + AppLimitDoc(pkg, label, chosen) else rest,
-                    )
-                    render()
+                pickMinutes(label, APP_CHOICES, limit ?: NO_LIMIT) { chosen ->
+                    setAppLimit(pkg, label, chosen.takeIf { it != NO_LIMIT })
                 }
             }
             binding.appList.addView(row.root)
         }
     }
 
+    /** [minutes] null = 제한 없음, 0 = 못 쓰게 막기. */
+    private fun setAppLimit(pkg: String, label: String, minutes: Int?) {
+        val rest = draft.apps.filterNot { it.packageName == pkg }
+        draft = draft.copy(
+            apps = if (minutes == null) rest else rest + AppLimitDoc(pkg, label, minutes),
+        )
+        render()
+    }
+
+    private fun color(id: Int) = ContextCompat.getColor(this, id)
+
     private fun pickMinutes(title: String, choices: IntArray, current: Int, onPicked: (Int) -> Unit) {
-        val names = choices.map { if (it == 0) getString(R.string.limits_none) else duration(it) }
+        val names = choices.map {
+            when (it) {
+                NO_LIMIT -> getString(R.string.limits_none)
+                0 -> getString(R.string.limits_block_choice)
+                else -> duration(it)
+            }
+        }
         MaterialAlertDialogBuilder(this)
             .setTitle(title)
             .setSingleChoiceItems(names.toTypedArray(), choices.indexOf(current)) { dialog, which ->
@@ -401,11 +409,11 @@ class LimitsActivity : AppCompatActivity() {
 
     private companion object {
         const val TAG = "LimitsActivity"
-        const val SEND_TIMEOUT_MILLIS = 15_000L
-        const val ANSWER_TIMEOUT_MILLIS = 60_000L
         const val UNLOCK_MILLIS = 30 * 60_000L
         const val DEFAULT_TOTAL_MINUTES = 180
         val TOTAL_CHOICES = intArrayOf(30, 60, 90, 120, 150, 180, 240, 300, 360, 480)
-        val APP_CHOICES = intArrayOf(0, 15, 30, 45, 60, 90, 120, 180, 240)
+        const val NO_LIMIT = -1
+        val APP_CHOICES = intArrayOf(NO_LIMIT, 0, 15, 30, 45, 60, 90, 120, 180, 240)
+        val AVATARS = intArrayOf(R.color.sky_soft, R.color.apricot_soft, R.color.grass_soft, R.color.paper_fold)
     }
 }

@@ -1,7 +1,9 @@
 package com.kidcare.family.core
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
 import com.kidcare.family.core.model.LimitsDoc
 import com.kidcare.family.core.model.UsageDoc
 import java.io.IOException
@@ -38,16 +40,47 @@ object LimitRepository {
      * 기본값을 돌려주면 아이 폰이 저장해 둔 제한을 "없음"으로 덮어써 오프라인에서 제한이
      * 풀린다([TrailRepository.fetch] 와 같은 판단).
      */
-    suspend fun fetchLimits(familyId: String, childUid: String): LimitsDoc {
-        val snapshot = limitsRef(familyId, childUid).get().await()
+    suspend fun fetchLimits(
+        familyId: String,
+        childUid: String,
+        source: Source = Source.DEFAULT,
+    ): LimitsDoc {
+        val snapshot = limitsRef(familyId, childUid).get(source).await()
         if (!snapshot.exists() && snapshot.metadata.isFromCache) {
             throw IOException("오프라인이라 사용 시간 설정을 못 읽었다")
         }
         return snapshot.toObject(LimitsDoc::class.java) ?: LimitsDoc()
     }
 
+    /**
+     * 설정이 바뀔 때마다 [onChange]. 서버에 못 닿아 "문서가 없는지 모르는" 상태는 건너뛴다 —
+     * 이유는 [fetchLimits] 와 같다.
+     */
+    fun observeLimits(
+        familyId: String,
+        childUid: String,
+        onChange: (LimitsDoc) -> Unit,
+        onError: (Exception) -> Unit,
+    ): ListenerRegistration =
+        limitsRef(familyId, childUid).addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                onError(error)
+            } else if (snapshot != null && (snapshot.exists() || !snapshot.metadata.isFromCache)) {
+                onChange(snapshot.toObject(LimitsDoc::class.java) ?: LimitsDoc())
+            }
+        }
+
+    /** 정해 둔 시간·앱만 저장한다. 잠금과 풀어주기는 화면을 연 뒤에 바뀌었을 수 있어 안 건드린다. */
     suspend fun saveLimits(familyId: String, childUid: String, doc: LimitsDoc) {
-        limitsRef(familyId, childUid).set(doc).await()
+        val fields = listOf("totalMinutes", "apps", "nightEnabled", "nightStartMinute", "nightEndMinute")
+        limitsRef(familyId, childUid).set(doc, SetOptions.mergeFields(fields)).await()
+    }
+
+    /** 전체 잠금·풀기. 남아 있던 "30분 풀어주기"는 함께 끝낸다. */
+    suspend fun setLocked(familyId: String, childUid: String, locked: Boolean) {
+        limitsRef(familyId, childUid)
+            .set(mapOf("locked" to locked, "unlockUntil" to 0L), SetOptions.merge())
+            .await()
     }
 
     /** "30분 풀어주기" — 다른 설정은 건드리지 않게 그 필드만 병합한다. */
@@ -55,8 +88,12 @@ object LimitRepository {
         limitsRef(familyId, childUid).set(mapOf("unlockUntil" to until), SetOptions.merge()).await()
     }
 
-    suspend fun fetchUsage(familyId: String, childUid: String): UsageDoc? =
-        usageRef(familyId, childUid).get().await().toObject(UsageDoc::class.java)
+    suspend fun fetchUsage(
+        familyId: String,
+        childUid: String,
+        source: Source = Source.DEFAULT,
+    ): UsageDoc? =
+        usageRef(familyId, childUid).get(source).await().toObject(UsageDoc::class.java)
 
     suspend fun saveUsage(familyId: String, childUid: String, doc: UsageDoc) {
         usageRef(familyId, childUid).set(doc).await()

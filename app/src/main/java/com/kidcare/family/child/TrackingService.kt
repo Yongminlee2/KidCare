@@ -29,6 +29,7 @@ import com.kidcare.family.R
 import com.kidcare.family.core.AuthGateway
 import com.kidcare.family.core.CommandRepository
 import com.kidcare.family.core.HistoryCleaner
+import com.kidcare.family.core.LimitRepository
 import com.kidcare.family.core.RoleStore
 import com.kidcare.family.core.model.CommandType
 import com.kidcare.family.logic.AdaptiveMovementDetector
@@ -104,6 +105,7 @@ class TrackingService : LifecycleService() {
         )
     }
     private var commandListener: ListenerRegistration? = null
+    private var limitsListener: ListenerRegistration? = null
 
     /** 실시간 보기 세션에서만 쓰는 최신 보정 위치와 업로드 작업. 평상시에는 모두 비어 있다. */
     private var liveTracking = false
@@ -321,7 +323,7 @@ class TrackingService : LifecycleService() {
         subscribeToCommands(familyId)
         refreshSchedule(familyId)
         refreshPlaces(familyId)
-        refreshLimits(familyId)
+        watchLimits(familyId)
 
         // 매니페스트에 등록된 PlaceGeofenceReceiver 가 지금 도는 이 서비스에 닿을
         // 방법이 없어 정적 참조로 다리를 놓는다(활동 전환 다리와 같은 방식).
@@ -359,18 +361,20 @@ class TrackingService : LifecycleService() {
         }
     }
 
-    /** 부모가 정한 사용 시간 제한을 다시 읽어 폰에 저장한다(앱 가리기는 LimitAccessibilityService). */
-    private fun refreshLimits(familyId: String) {
-        lifecycleScope.launch {
-            try {
-                val childUid = AuthGateway.currentUid() ?: AuthGateway.signIn()
-                LimitSync(this@TrackingService).refresh(familyId, childUid)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "사용 시간 설정을 못 읽었다 — 저장해 둔 설정을 그대로 쓴다", e)
-            }
-        }
+    /**
+     * 부모가 정한 제한을 지켜보다가 바뀌면 폰에 저장한다(앱 가리기는 LimitAccessibilityService).
+     *
+     * 명령을 기다리지 않고 문서를 구독하는 이유: "지금 잠그기"는 1~2초 안에 걸려야 한다.
+     * 문서 하나라 읽기는 바뀔 때만 든다.
+     */
+    private fun watchLimits(familyId: String) {
+        val childUid = AuthGateway.currentUid() ?: return
+        limitsListener?.remove()
+        limitsListener = LimitRepository.observeLimits(
+            familyId, childUid,
+            onChange = { doc -> LimitStore(this).save(familyId, doc.toLimits()) },
+            onError = { e -> Log.w(TAG, "사용 제한 구독 실패 — 저장해 둔 설정을 그대로 쓴다", e) },
+        )
     }
 
     /**
@@ -899,6 +903,8 @@ class TrackingService : LifecycleService() {
         // 부를 lifecycleScope 도 이미 취소된 상태라 부르는 순간 예외만 난다.
         commandListener?.remove()
         commandListener = null
+        limitsListener?.remove()
+        limitsListener = null
         super.onDestroy()
     }
 

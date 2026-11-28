@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 태블릿에서는 내용이 화면 끝까지 늘어나지 않게 가운데에 모은다. -->
+    <dimen name="content_width">640dp</dimen>
+</resources>

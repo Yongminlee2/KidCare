@@ -39,16 +39,18 @@ class LimitSync(private val context: Context) {
             apps = apps,
             usageAccess = reader.hasUsageAccess(),
             blocker = reader.isBlockerEnabled(),
+            uninstallGuard = UninstallGuard.isActive(context),
         )
     }
 }
 
 fun LimitsDoc.toLimits() = UsageLimits(
     totalMinutes = totalMinutes,
-    appMinutes = apps.filter { it.packageName.isNotEmpty() && it.minutes > 0 }
+    appMinutes = apps.filter { it.packageName.isNotEmpty() && it.minutes >= 0 }
         .associate { it.packageName to it.minutes },
     nightEnabled = nightEnabled,
     nightStartMinute = nightStartMinute,
     nightEndMinute = nightEndMinute,
     unlockUntil = unlockUntil,
+    locked = locked,
 )

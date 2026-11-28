@@ -10,11 +10,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import android.provider.Telephony
 import android.telecom.TelecomManager
 import com.kidcare.family.logic.UsageCalculator
 import com.kidcare.family.logic.UsageEvent
 import java.time.Instant
 import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * 아이 폰의 사용 시간과 앱 목록. 계산은 [UsageCalculator] 가 하고 여기는 안드로이드에서
@@ -69,25 +71,38 @@ class UsageReader(private val context: Context) {
         return UsageCalculator.foregroundMillis(events, dayStart, nowMillis)
     }
 
-    /** 홈 화면에 아이콘이 있는 앱들: 패키지 → 이름. 이름 읽기는 느려서 올릴 때만 부른다. */
+    /**
+     * 홈 화면에 아이콘이 있는 앱들: 패키지 → 이름. 이름 읽기는 앱마다 그 앱의 리소스를 열어
+     * 느리므로(부모가 사용 시간을 물을 때 기다리는 시간의 대부분이었다) 한 번 읽은 이름은
+     * 프로세스가 사는 동안 기억한다.
+     */
     fun launchableApps(): Map<String, String> = launchers().associate {
-        it.activityInfo.packageName to it.loadLabel(packages).toString()
+        val pkg = it.activityInfo.packageName
+        pkg to labels.getOrPut(pkg) { it.loadLabel(packages).toString() }
     }
 
     /**
      * 이 화면을 가려도 되는가. **홈 화면에 아이콘이 있는 앱만** 가린다. 아이콘이 없는 것은
      * 아이가 직접 여는 앱이 아니라 시스템이 띄우는 화면이다 — 재난 알림, 권한 창, 설치 확인
      * 같은 것을 밤 시간이라고 가리면 안 된다.
+     *
+     * 사용 기록 접근이 아직 꺼져 있으면 설정 앱은 열어 둔다. 밤 시간에 접근성부터 켜면 설정이
+     * 곧바로 가려져 남은 권한을 켤 길이 없다.
      */
-    fun isBlockable(packageName: String): Boolean =
-        packages.getLaunchIntentForPackage(packageName) != null && packageName !in alwaysAllowed()
+    fun isBlockable(packageName: String, locked: Boolean = false): Boolean {
+        // 전체 잠금 중에는 이 예외가 없다 — 설정이 열려 있으면 아이가 잠금을 꺼 버린다.
+        if (packageName == SETTINGS_PACKAGE && !locked && !hasUsageAccess()) return false
+        return packages.getLaunchIntentForPackage(packageName) != null &&
+            packageName !in alwaysAllowed()
+    }
 
     private fun launchers() = packages.queryIntentActivities(
         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0,
     )
 
     /**
-     * 어떤 제한에도 안 걸리는 앱: 이 앱, 홈 화면, 시스템 화면, 전화·긴급전화, 시계.
+     * 어떤 제한에도 안 걸리는 앱: 이 앱, 홈 화면, 시스템 화면, 전화·연락처·긴급전화, 문자,
+     * 시계·알람, 메모. 전체 잠금 중에도 이것들은 쓸 수 있다.
      *
      * 시계를 넣는 이유: 밤 시간이 아침까지면 알람시계 화면까지 가려져 알람을 못 끈다.
      * 설정 앱은 홈 화면 후보(FallbackHome)로 잡히지만 일부러 뺀다 — 넣으면 막혀 있는 동안
@@ -99,10 +114,12 @@ class UsageReader(private val context: Context) {
             .map { it.activityInfo.packageName }
             .filter { it != SETTINGS_PACKAGE }
         val dialer = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
+        val sms = Telephony.Sms.getDefaultSmsPackage(context)
         return buildSet {
             add(context.packageName)
             addAll(homes)
             dialer?.let { add(it) }
+            sms?.let { add(it) }
             addAll(SYSTEM_ALLOWED)
         }
     }
@@ -114,6 +131,9 @@ class UsageReader(private val context: Context) {
     }
 
     private companion object {
+        /** [launchableApps] 가 읽어 둔 앱 이름. */
+        val labels = ConcurrentHashMap<String, String>()
+
         // UsageEvents.Event 의 값. 상수 이름이 안드로이드 버전마다 달라 숫자로 둔다.
         const val ACTIVITY_RESUMED = 1
         const val ACTIVITY_PAUSED = 2
@@ -135,6 +155,14 @@ class UsageReader(private val context: Context) {
             "com.google.android.apps.safetyhub",
             // 시계·알람
             "com.sec.android.app.clockpackage", "com.google.android.deskclock", "com.android.deskclock",
+            // 연락처
+            "com.samsung.android.app.contacts", "com.google.android.contacts", "com.android.contacts",
+            // 문자
+            "com.samsung.android.messaging", "com.google.android.apps.messaging", "com.android.mms",
+            "com.android.messaging",
+            // 메모
+            "com.samsung.android.app.notes", "com.samsung.android.app.memo",
+            "com.google.android.keep", "com.sec.android.app.memo", "com.android.notes",
         )
     }
 }

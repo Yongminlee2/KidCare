@@ -69,4 +69,29 @@ class LimitRuleTest {
         assertNull(decide(limits, now = 1_999_999L, minuteOfDay = 23 * 60))
         assertEquals(BlockReason.NIGHT, decide(limits, now = 2_000_000L, minuteOfDay = 23 * 60))
     }
+
+    @Test
+    fun `전체 잠금은 늘 되는 앱만 남기고 사용 기록이 필요 없다`() {
+        val limits = UsageLimits(locked = true)
+        assertTrue(limits.configured)
+        assertEquals(BlockReason.LOCKED, decide(limits))
+        assertNull(decide(limits, allowed = true))
+        assertFalse(limits.needsUsage("video"))
+    }
+
+    @Test
+    fun `풀어주기 동안에는 잠금도 풀리고 끝나면 다시 잠긴다`() {
+        val limits = UsageLimits(locked = true, unlockUntil = 2_000_000L)
+        assertNull(decide(limits, now = 1_999_999L))
+        assertEquals(BlockReason.LOCKED, decide(limits, now = 2_000_000L))
+    }
+
+    @Test
+    fun `시간 0분은 막은 앱이고 그 앱만 막는다`() {
+        val limits = UsageLimits(appMinutes = mapOf("video" to 0), totalMinutes = 180)
+        assertEquals(BlockReason.BLOCKED, decide(limits))
+        assertNull(decide(limits, pkg = "book"))
+        assertFalse(limits.needsUsage("video"))
+        assertTrue(limits.needsUsage("book"))
+    }
 }

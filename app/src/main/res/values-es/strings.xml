@@ -21,8 +21,11 @@
     <string name="alert_unknown" formatted="false">Hay una novedad</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
+    <string name="block_allowed_hint" formatted="false">Puedes usar teléfono, mensajes, reloj, alarmas y notas</string>
     <string name="block_app" formatted="false">Ya usaste el tiempo de hoy de esta app</string>
+    <string name="block_blocked" formatted="false">Tus padres han bloqueado esta app</string>
     <string name="block_home" formatted="false">Ir al inicio</string>
+    <string name="block_locked" formatted="false">Tus padres han bloqueado el teléfono</string>
     <string name="block_night" formatted="false">Es la hora de dormir</string>
     <string name="block_title" formatted="false">Ahora no está disponible</string>
     <string name="block_total" formatted="false">Ya usaste todo tu tiempo de hoy</string>
@@ -38,6 +41,7 @@
     <string name="child_home_title" formatted="false">Estás conectado con tus padres</string>
     <string name="child_home_title_gone" formatted="false">Ya no estás conectado con tus padres</string>
     <string name="child_limit_accessibility_button" formatted="false">Activar accesibilidad</string>
+    <string name="child_limit_guard_button" formatted="false">Activar protección contra desinstalación</string>
     <string name="child_limit_setup" formatted="false">Activa esto para los límites de tiempo</string>
     <string name="child_limit_usage_button" formatted="false">Activar acceso al uso</string>
     <string name="child_permission_missing">%1$s está desactivado.\nActívalo para que se pueda enviar tu ubicación.</string>
@@ -122,6 +126,7 @@
     <string name="day_header_yesterday" formatted="false">Ayer</string>
     <string name="day_next" formatted="false">Día siguiente</string>
     <string name="day_prev" formatted="false">Día anterior</string>
+    <string name="device_admin_description" formatted="false">Impide eliminar KidCare sin un adulto. No usa ningún otro control del dispositivo.</string>
     <string name="dialog_cancel" formatted="false">Cancelar</string>
     <string name="error_generic_format">Hubo un problema con la conexión\n%1$s</string>
     <string name="error_server_setup" formatted="false">La configuración del servidor todavía no está terminada. Avisa a quien te instaló la aplicación.</string>
@@ -163,24 +168,29 @@
     <string name="leave_family_no_account" formatted="false">No se encontró el inicio de sesión de este teléfono, así que no se pudo quitar en el servidor. No se borró nada. Vuelve a abrir la app e inténtalo de nuevo.</string>
     <string name="leave_family_title" formatted="false">¿Quitar este teléfono de la familia?</string>
     <string name="leave_family_unconfirmed_message" formatted="false">El servidor no lo confirmó, así que aún no se ha borrado nada. Puede que ya se haya quitado en el servidor; vuelve a tocar cuando tengas conexión.</string>
-    <string name="limit_accessibility_description" formatted="false">Tapa las apps cuando se acaba el tiempo fijado por tus padres. No lee la pantalla, solo qué app está abierta.</string>
+    <string name="limit_accessibility_description" formatted="false">Tapa las apps bloqueadas o sin tiempo. Nunca lee la pantalla, solo qué app está abierta.</string>
     <string name="limit_perm_accessibility_title" formatted="false">Accesibilidad (límites)</string>
+    <string name="limit_perm_guard_title" formatted="false">Protección contra desinstalación</string>
     <string name="limit_perm_usage_title" formatted="false">Acceso al uso</string>
     <string name="limits_app_row_format">Hoy %1$s · Límite %2$s</string>
-    <string name="limits_apps_hint" formatted="false">Toca una app para fijar su tiempo diario</string>
-    <string name="limits_apps_title" formatted="false">Límite diario por app</string>
+    <string name="limits_apps_hint" formatted="false">Activa el interruptor para bloquear. Toca el nombre para fijar un tiempo diario</string>
+    <string name="limits_apps_title" formatted="false">Bloquear apps</string>
     <string name="limits_asking" formatted="false">Consultando el teléfono de tu hijo…</string>
+    <string name="limits_block_app" formatted="false">Bloquear</string>
+    <string name="limits_block_choice" formatted="false">Bloquear del todo</string>
+    <string name="limits_blocked" formatted="false">Bloqueada</string>
     <string name="limits_checked_format">Consultado a las %1$s</string>
     <string name="limits_child_outdated" formatted="false">Actualiza KidCare en el teléfono de tu hijo para que se aplique</string>
     <string name="limits_discard_confirm" formatted="false">Salir</string>
     <string name="limits_discard_title" formatted="false">¿Salir sin guardar?</string>
+    <string name="limits_guard_missing" formatted="false">Activa también la protección contra desinstalación en el teléfono de tu hijo</string>
     <string name="limits_ios" formatted="false">No se pueden poner límites a un niño que usa iPhone</string>
     <string name="limits_night_end" formatted="false">Hasta</string>
     <string name="limits_night_start" formatted="false">Desde</string>
     <string name="limits_night_title" formatted="false">Sin móvil por la noche</string>
     <string name="limits_no_answer" formatted="false">El teléfono de tu hijo aún no responde</string>
     <string name="limits_none" formatted="false">Sin límite</string>
-    <string name="limits_open_button" formatted="false">Límites de tiempo</string>
+    <string name="limits_open_button" formatted="false">Bloquear apps · Tiempo de uso</string>
     <string name="limits_permission_missing" formatted="false">Abre KidCare en el teléfono de tu hijo y activa el acceso al uso y la accesibilidad; si no, los límites no funcionan</string>
     <string name="limits_refresh" formatted="false">Actualizar</string>
     <string name="limits_relock" formatted="false">Volver a bloquear</string>
@@ -188,10 +198,11 @@
     <string name="limits_saved_applied" formatted="false">Aplicado en el teléfono de tu hijo</string>
     <string name="limits_saved_waiting" formatted="false">Guardado. Se aplicará cuando el teléfono esté conectado</string>
     <string name="limits_saving" formatted="false">Guardando…</string>
-    <string name="limits_title" formatted="false">Tiempo de uso</string>
+    <string name="limits_time_section" formatted="false">Límites de tiempo</string>
+    <string name="limits_title" formatted="false">Apps · Tiempo de uso</string>
     <string name="limits_today_format">%1$s usados hoy</string>
     <string name="limits_today_unknown" formatted="false">Aún no llega el tiempo de uso de hoy</string>
-    <string name="limits_total_hint" formatted="false">Después solo funcionan el teléfono, el reloj y KidCare</string>
+    <string name="limits_total_hint" formatted="false">Al agotarse solo funcionan teléfono, mensajes, reloj, alarmas y notas</string>
     <string name="limits_total_title" formatted="false">Límite diario del teléfono</string>
     <string name="limits_unlock" formatted="false">Desbloquear 30 min</string>
     <string name="limits_unlocked_until">Desbloqueado hasta las %1$s</string>
@@ -200,6 +211,15 @@
     <string name="location_shared_live_title">Están viendo mi ubicación en directo · %1$s</string>
     <string name="location_shared_text">%1$s · %2$d veces hoy · Solo lo ven tus padres, por tu seguridad</string>
     <string name="location_shared_title">Se consultó mi ubicación · %1$s</string>
+    <string name="lock_button" formatted="false">Bloquear ahora</string>
+    <string name="lock_done" formatted="false">Bloqueado</string>
+    <string name="lock_needs_blocker" formatted="false">Abre KidCare en el teléfono de tu hijo y activa Accesibilidad para bloquearlo</string>
+    <string name="lock_off_desc" formatted="false">Se bloquea al instante. Teléfono, mensajes, reloj, alarmas y notas siguen disponibles</string>
+    <string name="lock_on_desc" formatted="false">Solo funcionan teléfono, mensajes, reloj, alarmas y notas</string>
+    <string name="lock_release_button" formatted="false">Desbloquear</string>
+    <string name="lock_released" formatted="false">Desbloqueado. Los demás límites siguen activos</string>
+    <string name="lock_title_off" formatted="false">Bloquear el teléfono de tu hijo</string>
+    <string name="lock_title_on" formatted="false">El teléfono está bloqueado</string>
     <string name="map_battery_info_confirm" formatted="false">Vale</string>
     <string name="map_battery_info_message" formatted="false">El nivel que se ve aquí es el que informó el teléfono de tu hijo. Android no deja leer desde otro teléfono qué aplicación gastó cuánta batería, así que eso hay que mirarlo en Ajustes &gt; Batería en su teléfono.</string>
     <string name="map_battery_info_title" formatted="false">Batería del teléfono de tu hijo</string>

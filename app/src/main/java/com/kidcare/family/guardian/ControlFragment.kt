@@ -65,6 +65,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class ControlFragment : Fragment() {
 
     private var _binding: FragmentControlBinding? = null
+    private var phoneLock: LockCard? = null
 
     private var joinedListener: ListenerRegistration? = null
     private var settingsListener: ListenerRegistration? = null
@@ -198,6 +199,7 @@ class ControlFragment : Fragment() {
             startActivity(Intent(requireContext(), LimitsActivity::class.java))
         }
         val b = _binding ?: return
+        phoneLock = LockCard(b.phoneLock, viewLifecycleOwner.lifecycleScope)
 
         // 화면이 회전해도 "지금 울리는 중"이라는 판단은 남아야 한다. 안 그러면
         // 회전 한 번에 버튼이 '핸드폰 찾기'로 되돌아가고, 그걸 누르면 이미 울리는
@@ -289,6 +291,7 @@ class ControlFragment : Fragment() {
         showChildState(null)
         loadStatus(fid, selectedUid)
         queryRingerNow()
+        phoneLock?.bind(fid, selectedUid)
 
         settingsListener = ScheduleRepository.observeRingerSettings(
             fid,
@@ -309,6 +312,7 @@ class ControlFragment : Fragment() {
                 showChildState(null)
                 loadStatus(fid, uid)
                 queryRingerNow()
+                phoneLock?.bind(fid, uid)
             },
             onError = { e -> showChildState(errorMessageOrNull(e)) },
         )
@@ -1115,6 +1119,8 @@ class ControlFragment : Fragment() {
         lockSaveJob?.cancel()
         lockSaveJob = null
         ringerQueryInFlight = false
+        phoneLock?.release()
+        phoneLock = null
         _binding = null
         super.onDestroyView()
     }

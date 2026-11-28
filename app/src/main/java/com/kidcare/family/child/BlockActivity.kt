@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.kidcare.family.R
+import com.kidcare.family.core.RoleStore
 import com.kidcare.family.databinding.ActivityBlockBinding
 import com.kidcare.family.logic.BlockReason
 
@@ -15,6 +16,8 @@ import com.kidcare.family.logic.BlockReason
 class BlockActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityBlockBinding
+    private var reason: BlockReason? = null
+    private var stopWatching: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,11 +35,33 @@ class BlockActivity : AppCompatActivity() {
         render(intent)
     }
 
+    /** 부모가 잠금을 풀거나 풀어주면 이 화면은 저절로 닫힌다. */
+    override fun onStart() {
+        super.onStart()
+        val familyId = RoleStore(this).familyId ?: return
+        val store = LimitStore(this)
+        fun closeIfReleased() {
+            val limits = store.load(familyId)
+            val unlocked = System.currentTimeMillis() < limits.unlockUntil
+            if (unlocked || (reason == BlockReason.LOCKED && !limits.locked)) finish()
+        }
+        stopWatching = store.watch { closeIfReleased() }
+        closeIfReleased()
+    }
+
+    override fun onStop() {
+        stopWatching?.invoke()
+        stopWatching = null
+        super.onStop()
+    }
+
     private fun render(intent: Intent) {
-        val reason = intent.getStringExtra(EXTRA_REASON)
+        reason = intent.getStringExtra(EXTRA_REASON)
             ?.let { name -> BlockReason.entries.firstOrNull { it.name == name } }
         binding.blockReason.setText(
             when (reason) {
+                BlockReason.LOCKED -> R.string.block_locked
+                BlockReason.BLOCKED -> R.string.block_blocked
                 BlockReason.NIGHT -> R.string.block_night
                 BlockReason.TOTAL -> R.string.block_total
                 BlockReason.APP, null -> R.string.block_app

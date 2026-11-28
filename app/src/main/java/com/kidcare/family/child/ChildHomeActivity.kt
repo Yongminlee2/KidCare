@@ -84,8 +84,11 @@ class ChildHomeActivity : AppCompatActivity() {
             else -> showSharing()
         }
         renderLimitCard()
+        stopWatchingLimits = LimitStore(this).watch { renderLimitCard() }
         refreshLimits()
     }
+
+    private var stopWatchingLimits: (() -> Unit)? = null
 
     /** 부모가 사용 시간 제한을 걸었는데 권한이 빠졌으면, 켤 버튼을 보여준다. */
     private fun renderLimitCard() {
@@ -94,7 +97,13 @@ class ChildHomeActivity : AppCompatActivity() {
         val reader = UsageReader(this)
         val needUsage = configured && !reader.hasUsageAccess()
         val needBlocker = configured && !reader.isBlockerEnabled()
-        binding.limitCard.visibility = if (needUsage || needBlocker) View.VISIBLE else View.GONE
+        val needGuard = configured && !UninstallGuard.isActive(this)
+        binding.limitCard.visibility =
+            if (needUsage || needBlocker || needGuard) View.VISIBLE else View.GONE
+        binding.limitGuardButton.visibility = if (needGuard) View.VISIBLE else View.GONE
+        binding.limitGuardButton.setOnClickListener {
+            startActivity(UninstallGuard.requestIntent(this))
+        }
         binding.limitUsageButton.visibility = if (needUsage) View.VISIBLE else View.GONE
         binding.limitAccessibilityButton.visibility = if (needBlocker) View.VISIBLE else View.GONE
         binding.limitUsageButton.setOnClickListener {
@@ -126,6 +135,8 @@ class ChildHomeActivity : AppCompatActivity() {
         // setText 를 하게 된다.
         memberCheckJob?.cancel()
         memberCheckJob = null
+        stopWatchingLimits?.invoke()
+        stopWatchingLimits = null
         super.onPause()
     }
 
@@ -210,6 +221,7 @@ class ChildHomeActivity : AppCompatActivity() {
             // "이 기기는 이 가족의 멤버가 아니다"라고 확답했을 때에만 뜬다. 그
             // 시점에는 이미 아무것도 공유되고 있지 않으므로, 눌러서 풀 감시가
             // 남아 있지 않다.
+            UninstallGuard.release(this)
             RoleStore(this).clear()
             startActivity(
                 Intent(this, RouterActivity::class.java)

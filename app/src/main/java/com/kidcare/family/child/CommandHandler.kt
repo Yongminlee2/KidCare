@@ -188,7 +188,12 @@ class CommandHandler(
                     placeWatcher.refresh(familyId, childUid)
                     limitSync.refresh(familyId, childUid)
                 }
-                CommandType.QUERY_USAGE -> limitSync.reportUsage(familyId, childUid)
+                // 설정을 먼저 다시 읽는다 — 부모는 이 명령의 완료를 "방금 바꾼 것이 걸렸다"로
+                // 읽는다(guardian/ChildApply).
+                CommandType.QUERY_USAGE -> {
+                    limitSync.refresh(familyId, childUid)
+                    limitSync.reportUsage(familyId, childUid)
+                }
                 // "지금 위치와 오늘 경로를 올려라". 무료 한도 때문에 자녀 폰은 더 이상
                 // 주기적으로 아무것도 올리지 않으므로(docs/known-issues.md 12번), 부모의
                 // 이 물음이 상태·경로 문서가 쓰이는 주된 순간이다. 아직 위치를 못 잡았으면

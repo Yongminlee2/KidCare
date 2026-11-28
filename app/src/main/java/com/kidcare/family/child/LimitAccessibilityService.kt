@@ -1,13 +1,17 @@
 package com.kidcare.family.child
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import androidx.core.content.ContextCompat
 import com.kidcare.family.core.Role
 import com.kidcare.family.core.RoleStore
 import com.kidcare.family.logic.LimitRule
@@ -45,9 +49,23 @@ class LimitAccessibilityService : AccessibilityService() {
     private var evaluation: Job? = null
     private var foreground: String? = null
     private var lastBlockAt = 0L
+    private var stopWatchingLimits: (() -> Unit)? = null
+
+    /** 화면을 켰을 때 앞에 있던 앱이 그대로 보인다 — 다음 확인까지 기다리지 않는다. */
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = evaluate()
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        // 부모가 잠그는 순간 쓰고 있던 앱이 바로 가려지게 설정이 바뀌면 곧장 다시 판단한다.
+        stopWatchingLimits = LimitStore(this).watch { evaluate() }
+        ContextCompat.registerReceiver(
+            this,
+            screenReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_USER_PRESENT) },
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         scope.launch {
             while (true) {
                 delay(TICK_MILLIS)
@@ -86,10 +104,9 @@ class LimitAccessibilityService : AccessibilityService() {
             try {
                 val reason = withContext(Dispatchers.Default) {
                     val reader = UsageReader(this@LimitAccessibilityService)
-                    val allowed = !reader.isBlockable(pkg)
-                    // 시간 제한이 걸린 경우에만 사용 기록을 읽는다(밤 시간만이면 필요 없다).
-                    val needsUsage = !allowed &&
-                        (limits.totalMinutes > 0 || pkg in limits.appMinutes)
+                    val allowed = !reader.isBlockable(pkg, limits.locked)
+                    // 시간 제한이 걸린 경우에만 사용 기록을 읽는다.
+                    val needsUsage = !allowed && limits.needsUsage(pkg)
                     val usage = if (needsUsage) reader.todayMillis(System.currentTimeMillis()) else emptyMap()
                     val now = LocalTime.now()
                     LimitRule.decide(
@@ -126,6 +143,12 @@ class LimitAccessibilityService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
+        // 연결된 적이 없으면 등록한 것도 없다.
+        stopWatchingLimits?.let {
+            it()
+            unregisterReceiver(screenReceiver)
+        }
+        stopWatchingLimits = null
         scope.cancel()
         super.onDestroy()
     }

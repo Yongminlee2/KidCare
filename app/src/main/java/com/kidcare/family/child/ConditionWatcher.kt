@@ -152,6 +152,9 @@ class ConditionWatcher(private val context: Context) {
         return buildList {
             if (!usage.hasUsageAccess()) add("USAGE_ACCESS" to R.string.limit_perm_usage_title)
             if (!usage.isBlockerEnabled()) add("LIMIT_BLOCKER" to R.string.limit_perm_accessibility_title)
+            if (!UninstallGuard.isActive(context)) {
+                add("UNINSTALL_GUARD" to R.string.limit_perm_guard_title)
+            }
         }
     }
 

@@ -1,12 +1,13 @@
 package com.kidcare.family.logic
 
 /**
- * 부모가 정한 사용 시간 제한.
+ * 부모가 정한 사용 제한.
  *
  * @param totalMinutes 폰 전체 하루 시간. 0 이면 제한 없음.
- * @param appMinutes 앱 패키지 → 그 앱의 하루 시간.
+ * @param appMinutes 앱 패키지 → 그 앱의 하루 시간. **0 은 "아예 못 씀"**(막아 둔 앱)이다.
  * @param nightStartMinute 밤에 못 쓰는 시간의 시작(자정부터 분). [nightEndMinute] 보다 크면 자정을 넘긴다.
  * @param unlockUntil "30분 풀어주기"가 끝나는 시각(UTC 밀리초). 그전에는 아무것도 막지 않는다.
+ * @param locked 전체 잠금. 부모가 풀 때까지 늘 되는 앱(전화·문자·시계·메모)만 쓸 수 있다.
  */
 data class UsageLimits(
     val totalMinutes: Int = 0,
@@ -15,12 +16,22 @@ data class UsageLimits(
     val nightStartMinute: Int = 22 * 60,
     val nightEndMinute: Int = 7 * 60,
     val unlockUntil: Long = 0L,
+    val locked: Boolean = false,
 ) {
     /** 하나라도 걸려 있는가. 아니면 아이 폰은 아무것도 감시하지 않는다. */
-    val configured: Boolean get() = totalMinutes > 0 || appMinutes.isNotEmpty() || nightEnabled
+    val configured: Boolean
+        get() = locked || totalMinutes > 0 || appMinutes.isNotEmpty() || nightEnabled
+
+    /**
+     * 이 앱을 판정하는 데 사용 시간이 필요한가. 잠금·막은 앱·밤 시간은 시계만 보면 되므로
+     * '사용 기록 접근'이 꺼져 있어도 걸린다.
+     */
+    fun needsUsage(packageName: String): Boolean =
+        !locked && appMinutes[packageName] != 0 &&
+            (totalMinutes > 0 || packageName in appMinutes)
 }
 
-enum class BlockReason { NIGHT, TOTAL, APP }
+enum class BlockReason { LOCKED, BLOCKED, NIGHT, TOTAL, APP }
 
 /** 지금 이 앱을 가려야 하는가. 안드로이드 API 에 의존하지 않는다. JVM 단위 테스트 대상. */
 object LimitRule {
@@ -34,9 +45,9 @@ object LimitRule {
     /**
      * 가려야 하면 이유, 아니면 null.
      *
-     * [alwaysAllowed](전화·시계·홈 화면·이 앱 등)는 어떤 제한에도 안 걸린다. 순서는 "더 크게
-     * 막는 것 먼저"다 — 밤이면서 시간도 다 썼을 때 아이에게 "밤이라서"라고 말해야 내일 아침에
-     * 풀릴 줄 안다.
+     * [alwaysAllowed](전화·문자·시계·메모·홈 화면·이 앱 등)는 어떤 제한에도 안 걸린다. 순서는
+     * "더 크게 막는 것 먼저"다 — 밤이면서 시간도 다 썼을 때 아이에게 "밤이라서"라고 말해야
+     * 내일 아침에 풀릴 줄 안다.
      */
     fun decide(
         limits: UsageLimits,
@@ -48,13 +59,16 @@ object LimitRule {
         totalUsedMillis: Long,
     ): BlockReason? {
         if (alwaysAllowed || nowMillis < limits.unlockUntil) return null
+        if (limits.locked) return BlockReason.LOCKED
+        val appLimit = limits.appMinutes[packageName]
+        if (appLimit == 0) return BlockReason.BLOCKED
         if (limits.nightEnabled && isNight(minuteOfDay, limits.nightStartMinute, limits.nightEndMinute)) {
             return BlockReason.NIGHT
         }
         if (limits.totalMinutes > 0 && totalUsedMillis >= limits.totalMinutes * MINUTE_MILLIS) {
             return BlockReason.TOTAL
         }
-        val appLimit = limits.appMinutes[packageName] ?: return null
+        if (appLimit == null) return null
         return if (appUsedMillis >= appLimit * MINUTE_MILLIS) BlockReason.APP else null
     }
 

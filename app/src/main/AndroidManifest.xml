@@ -137,6 +137,21 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
 
+        <!-- 아이가 앱을 지우지 못하게 하는 기기 관리자(child/UninstallGuard). 정책은 안 쓴다. -->
+        <receiver
+            android:name=".child.UninstallGuardReceiver"
+            android:description="@string/device_admin_description"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+        </receiver>
+
         <!-- 시간이 다 된 앱을 가리는 접근성 서비스. 사람이 설정에서 직접 켠다. -->
         <service
             android:name=".child.LimitAccessibilityService"
@@ -189,6 +204,7 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

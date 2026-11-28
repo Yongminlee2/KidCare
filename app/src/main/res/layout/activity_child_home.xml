@@ -137,6 +137,13 @@
                     android:text="@string/child_limit_usage_button" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/limit_guard_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/child_limit_guard_button" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/limit_accessibility_button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

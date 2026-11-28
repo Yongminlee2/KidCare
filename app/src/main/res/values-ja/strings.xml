@@ -21,8 +21,11 @@
     <string name="alert_unknown" formatted="false">新しいお知らせがあります</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
+    <string name="block_allowed_hint" formatted="false">電話・メッセージ・時計・アラーム・メモは使えます</string>
     <string name="block_app" formatted="false">このアプリの今日の時間を使い切りました</string>
+    <string name="block_blocked" formatted="false">保護者がこのアプリをブロックしています</string>
     <string name="block_home" formatted="false">ホームへ</string>
+    <string name="block_locked" formatted="false">保護者がスマホをロックしました</string>
     <string name="block_night" formatted="false">夜は使わない時間です</string>
     <string name="block_title" formatted="false">今は使えません</string>
     <string name="block_total" formatted="false">今日のスマホ時間を使い切りました</string>
@@ -38,6 +41,7 @@
     <string name="child_home_title" formatted="false">保護者とつながっています</string>
     <string name="child_home_title_gone" formatted="false">保護者とのつながりが切れました</string>
     <string name="child_limit_accessibility_button" formatted="false">ユーザー補助をオンにする</string>
+    <string name="child_limit_guard_button" formatted="false">削除防止をオンにする</string>
     <string name="child_limit_setup" formatted="false">利用時間の制限のために、下の項目をオンにしてください</string>
     <string name="child_limit_usage_button" formatted="false">使用状況へのアクセスをオンにする</string>
     <string name="child_permission_missing">%1$sがオフになっています。\nオンにすると位置が届きます。</string>
@@ -122,6 +126,7 @@
     <string name="day_header_yesterday" formatted="false">昨日</string>
     <string name="day_next" formatted="false">次の日</string>
     <string name="day_prev" formatted="false">前の日</string>
+    <string name="device_admin_description" formatted="false">保護者なしでKidCareを削除できないようにします。ほかの機能は使いません。</string>
     <string name="dialog_cancel" formatted="false">キャンセル</string>
     <string name="error_generic_format">接続に問題が起きました\n%1$s</string>
     <string name="error_server_setup" formatted="false">サーバーの設定がまだ終わっていません。アプリを入れてくれた人に伝えてください。</string>
@@ -163,24 +168,29 @@
     <string name="leave_family_no_account" formatted="false">このスマホのログイン情報が見つからず、サーバーから外せませんでした。何も削除していません。アプリを開き直してからもう一度お試しください。</string>
     <string name="leave_family_title" formatted="false">このスマホを家族から外しますか？</string>
     <string name="leave_family_unconfirmed_message" formatted="false">サーバーの確認が取れなかったため、まだ何も削除していません。サーバーではすでに外れている可能性があるので、インターネットにつながってからもう一度押してください。</string>
-    <string name="limit_accessibility_description" formatted="false">保護者が決めた時間を過ぎるとアプリを隠します。画面の内容は読まず、開いているアプリだけを確認します。</string>
+    <string name="limit_accessibility_description" formatted="false">保護者がブロックしたアプリや時間切れのアプリを隠します。画面の内容は読まず、開いているアプリだけを確認します。</string>
     <string name="limit_perm_accessibility_title" formatted="false">ユーザー補助（時間制限）</string>
+    <string name="limit_perm_guard_title" formatted="false">削除防止</string>
     <string name="limit_perm_usage_title" formatted="false">使用状況へのアクセス</string>
     <string name="limits_app_row_format">今日 %1$s · 上限 %2$s</string>
-    <string name="limits_apps_hint" formatted="false">アプリをタップして1日の時間を設定します</string>
-    <string name="limits_apps_title" formatted="false">アプリごとの1日の時間</string>
+    <string name="limits_apps_hint" formatted="false">スイッチをオンにすると使えなくなります。名前を押すと1日の時間を設定できます</string>
+    <string name="limits_apps_title" formatted="false">アプリのブロック</string>
     <string name="limits_asking" formatted="false">お子さんのスマホに確認しています…</string>
+    <string name="limits_block_app" formatted="false">ブロック</string>
+    <string name="limits_block_choice" formatted="false">使えないようにする</string>
+    <string name="limits_blocked" formatted="false">ブロック中</string>
     <string name="limits_checked_format">%1$s に確認</string>
     <string name="limits_child_outdated" formatted="false">適用するには、お子さんのスマホのKidCareを更新してください</string>
     <string name="limits_discard_confirm" formatted="false">終了</string>
     <string name="limits_discard_title" formatted="false">保存せずに終了しますか？</string>
+    <string name="limits_guard_missing" formatted="false">お子さんのスマホで「削除防止」もオンにすると、アプリを削除できなくなります</string>
     <string name="limits_ios" formatted="false">iPhoneを使うお子さんには利用時間の制限を設定できません</string>
     <string name="limits_night_end" formatted="false">終了</string>
     <string name="limits_night_start" formatted="false">開始</string>
     <string name="limits_night_title" formatted="false">夜に使えない時間</string>
     <string name="limits_no_answer" formatted="false">お子さんのスマホからまだ返事がありません</string>
     <string name="limits_none" formatted="false">制限なし</string>
-    <string name="limits_open_button" formatted="false">利用時間の制限</string>
+    <string name="limits_open_button" formatted="false">アプリのブロック・使用時間</string>
     <string name="limits_permission_missing" formatted="false">お子さんのスマホでKidCareを開き、「使用状況へのアクセス」と「ユーザー補助」をオンにしないと制限が働きません</string>
     <string name="limits_refresh" formatted="false">更新</string>
     <string name="limits_relock" formatted="false">もう一度制限する</string>
@@ -188,10 +198,11 @@
     <string name="limits_saved_applied" formatted="false">お子さんのスマホに適用しました</string>
     <string name="limits_saved_waiting" formatted="false">保存しました。お子さんのスマホがつながると適用されます</string>
     <string name="limits_saving" formatted="false">保存しています…</string>
-    <string name="limits_title" formatted="false">利用時間</string>
+    <string name="limits_time_section" formatted="false">時間の設定</string>
+    <string name="limits_title" formatted="false">アプリ・使用時間</string>
     <string name="limits_today_format">今日の利用 %1$s</string>
     <string name="limits_today_unknown" formatted="false">お子さんのスマホから今日の利用時間をまだ受け取っていません</string>
-    <string name="limits_total_hint" formatted="false">使い切ると電話・時計・KidCareだけ使えます</string>
+    <string name="limits_total_hint" formatted="false">使い切ると電話・メッセージ・時計・アラーム・メモだけ使えます</string>
     <string name="limits_total_title" formatted="false">スマホ全体の1日の時間</string>
     <string name="limits_unlock" formatted="false">30分だけ解除</string>
     <string name="limits_unlocked_until">%1$sまで解除中</string>
@@ -200,6 +211,15 @@
     <string name="location_shared_live_title">リアルタイムで位置を見ています · %1$s</string>
     <string name="location_shared_text">%1$s · 今日%2$d回 · 安全のため保護者だけに表示されます</string>
     <string name="location_shared_title">位置が確認されました · %1$s</string>
+    <string name="lock_button" formatted="false">今すぐロック</string>
+    <string name="lock_done" formatted="false">ロックしました</string>
+    <string name="lock_needs_blocker" formatted="false">お子さんのスマホでKidCareを開き、「ユーザー補助」をオンにするとロックできます</string>
+    <string name="lock_off_desc" formatted="false">すぐにロックします。電話・メッセージ・時計・アラーム・メモは使えます</string>
+    <string name="lock_on_desc" formatted="false">電話・メッセージ・時計・アラーム・メモだけ使えます</string>
+    <string name="lock_release_button" formatted="false">ロックを解除</string>
+    <string name="lock_released" formatted="false">ロックを解除しました。設定した制限はそのままです</string>
+    <string name="lock_title_off" formatted="false">お子さんのスマホをロック</string>
+    <string name="lock_title_on" formatted="false">お子さんのスマホはロック中です</string>
     <string name="map_battery_info_confirm" formatted="false">OK</string>
     <string name="map_battery_info_message" formatted="false">ここに出る残量はお子さんの端末が送った状態です。どのアプリがどれだけバッテリーを使ったかはAndroidの仕組み上ほかの端末から読み取れないため、お子さんの端末の設定＞バッテリーで直接確認してください。</string>
     <string name="map_battery_info_title" formatted="false">お子さんの端末のバッテリー</string>
