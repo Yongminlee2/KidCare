@@ -158,7 +158,10 @@ class PlaceFragment : Fragment(), OnMapReadyCallback {
      * 열리던 것이 이것이었다. 지도가 명령을 무시한 게 아니라 우리가 0,0 으로 가라고
      * 시킨 것이다 — 실기기 로그에 lat=0.0 이 찍혀서야 드러났다.
      */
-    private var suppressMapCallbacks = false
+    // 처음은 true 다. 지도가 준비되며 스스로 쏘는 "기본 위치(서울시청)에 멈춤"을 부모가 고른
+    // 좌표로 받으면, 아이 위치를 덮어써 새 장소가 서울에 만들어진다. [applyEditorCamera] 가
+    // 지도를 옮긴 뒤에야 푼다.
+    private var suppressMapCallbacks = true
 
     private var backCallback: OnBackPressedCallback? = null
     private var activeDialog: AlertDialog? = null
@@ -478,6 +481,7 @@ class PlaceFragment : Fragment(), OnMapReadyCallback {
         editorNotifyExit = doc?.notifyExit ?: true
         editorBusy = false
         editorVisible = true
+        suppressMapCallbacks = true
         showEditorStatus(null)
         showState(null)
         renderEditor()
@@ -916,6 +920,7 @@ class PlaceFragment : Fragment(), OnMapReadyCallback {
         radiusCircle?.map = null
         radiusCircle = null
         naverMap = null
+        suppressMapCallbacks = true
         _binding?.placeMap?.onDestroy()
         _binding = null
         super.onDestroyView()

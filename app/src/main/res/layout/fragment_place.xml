@@ -233,10 +233,13 @@
                 android:layout_height="260dp"
                 android:layout_marginTop="8dp">
 
+                <!-- TextureView 로 그린다. 기본(SurfaceView)이면 탭을 바꿔도 이 지도가 지도 탭
+                     위에 네모난 카드처럼 남는다. -->
                 <com.naver.maps.map.MapView
                     android:id="@+id/place_map"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_height="match_parent"
+                    app:navermap_useTextureView="true" />
 
                 <ImageView
                     android:layout_width="48dp"
