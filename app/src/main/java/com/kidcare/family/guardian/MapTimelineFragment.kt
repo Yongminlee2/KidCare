@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.PointF
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -74,7 +75,9 @@ import kotlin.math.roundToInt
  * 1. **묵은 위치를 지금 위치인 척 보여주지 않는다.** 상단 카드가 항상 "언제 확인한
  *    것인지"를 함께 말한다([renderStatus]).
  * 2. **물어보는 방법이 화면에 보인다.** '지금 위치 확인' 버튼이 `locate_now` 명령을
- *    보내고, 아이 폰이 대답하면 그때 다시 읽어 그린다([locateNow]).
+ *    보내고, 아이 폰이 대답하면 그때 다시 읽어 그린다([locateNow]). 화면을 켰을 때는
+ *    누르지 않아도 한 번 묻는다([autoLocate]) — 마지막 위치를 먼저 보여주고 몇 초 뒤
+ *    새 위치로 바꾼다.
  *
  * 상시 구독은 셋 다 없앴다(상태·구간·경로). 대신 화면을 열 때·날짜를 넘길 때·
  * 대답이 왔을 때 [FamilyRepository.fetchChildStatus] 와 [TrailRepository.fetch] 로
@@ -307,6 +310,7 @@ class MapTimelineFragment : Fragment(), OnMapReadyCallback {
                 // 두 컨트롤의 활성 상태를 같은 함수에서 다시 계산한다.
                 renderLiveTrackingState()
                 load(familyId, uid)
+                autoLocate()
             },
             onError = { e ->
                 // Firestore 콜백은 화면이 사라진 뒤에도 한 번 더 올 수 있다. requireContext()
@@ -402,6 +406,23 @@ class MapTimelineFragment : Fragment(), OnMapReadyCallback {
     }
 
     // ------------------------------------------------------------------ 지금 위치 확인
+
+    private var autoLocatedUid: String? = null
+    private var autoLocatedAt = 0L
+
+    /**
+     * 부모가 지도를 보게 된 순간 새 위치를 묻는다. 앱을 잠깐 오갈 때마다 명령을 쓰지 않게
+     * 같은 아이에게는 [AUTO_LOCATE_INTERVAL_MILLIS] 에 한 번만.
+     */
+    private fun autoLocate() {
+        val uid = childUid ?: return
+        if (_binding == null || isHidden || liveTrackingActive || liveTrackingBusy) return
+        val now = SystemClock.elapsedRealtime()
+        if (uid == autoLocatedUid && now - autoLocatedAt < AUTO_LOCATE_INTERVAL_MILLIS) return
+        autoLocatedUid = uid
+        autoLocatedAt = now
+        locateNow()
+    }
 
     /**
      * '지금 위치 확인'. 아이 폰에 `locate_now` 명령을 보내고, 대답이 올 때까지만
@@ -1352,6 +1373,13 @@ class MapTimelineFragment : Fragment(), OnMapReadyCallback {
     override fun onStart() {
         super.onStart()
         _binding?.mapView?.onStart()
+        autoLocate()
+    }
+
+    /** 탭은 숨겼다 보이기만 해서 onStart 가 다시 안 불린다. */
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) autoLocate()
     }
 
     override fun onResume() {
@@ -1397,6 +1425,7 @@ class MapTimelineFragment : Fragment(), OnMapReadyCallback {
 
     private companion object {
         private const val TAG = "MapTimelineFragment"
+        private const val AUTO_LOCATE_INTERVAL_MILLIS = 60_000L
         /** 관리 탭의 무응답 표시와 같은 값이어야 한다(설계서 §5). */
         private const val COMMAND_TIMEOUT_MILLIS = 60_000L
 
