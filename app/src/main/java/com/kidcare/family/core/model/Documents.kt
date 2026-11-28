@@ -527,6 +527,8 @@ data class UsageDoc(
     val blocker: Boolean = false,
     /** 앱 삭제 막기(기기 관리자)가 켜져 있는가. */
     val uninstallGuard: Boolean = false,
+    /** Whether this child build understands full lock and blocked apps; older builds omit it. */
+    val canLock: Boolean = false,
 )
 
 data class AppUsageDoc(

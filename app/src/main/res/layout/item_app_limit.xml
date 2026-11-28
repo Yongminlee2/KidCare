@@ -1,65 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 앱 한 줄. 줄을 누르면 하루 시간, 오른쪽 스위치는 바로 "못 쓰게 막기"다. -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 앱 한 줄. 줄을 누르면 하루 시간, 오른쪽 스위치는 "못 쓰게 막기"다. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/app_row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="@dimen/card_gap"
     android:clickable="true"
     android:focusable="true"
-    app:shapeAppearance="@style/ShapeAppearance.KidCare.Large"
-    app:strokeColor="@color/line_soft"
-    app:strokeWidth="1dp">
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="76dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
+
+    <TextView
+        android:id="@+id/app_initial"
+        android:layout_width="@dimen/sticker"
+        android:layout_height="@dimen/sticker"
+        android:background="@drawable/bg_squircle"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textColor="@color/on_hero" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="68dp"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/card_pad"
-        android:paddingVertical="10dp">
+        android:layout_marginHorizontal="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
-            android:id="@+id/app_initial"
-            android:layout_width="@dimen/sticker"
-            android:layout_height="@dimen/sticker"
-            android:background="@drawable/bg_circle"
-            android:gravity="center"
+            android:id="@+id/app_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <TextView
+            android:id="@+id/app_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- 오늘 가장 많이 쓴 앱을 가득 찬 막대로 놓고 견준다. -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/app_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
             android:importantForAccessibility="no"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/app_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="?attr/textAppearanceTitleSmall" />
-
-            <TextView
-                android:id="@+id/app_detail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-        </LinearLayout>
-
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/app_block_switch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/limits_block_app"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            app:switchPadding="6dp" />
+            app:indicatorTrackGapSize="0dp"
+            app:trackColor="@color/line_soft"
+            app:trackCornerRadius="3dp"
+            app:trackStopIndicatorSize="0dp"
+            app:trackThickness="6dp" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/app_block_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/limits_block_app"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
+        app:switchPadding="6dp"
+        app:thumbTint="@color/switch_block_thumb"
+        app:trackTint="@color/switch_block_track" />
+</LinearLayout>

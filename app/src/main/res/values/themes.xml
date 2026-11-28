@@ -95,6 +95,10 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
     </style>
+    <style parent="" name="ShapeAppearance.KidCare.Hero">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">32dp</item>
+    </style>
     <style parent="" name="ShapeAppearance.KidCare.Pill">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
@@ -154,27 +158,32 @@
     </style>
 
     <style name="Widget.KidCare.Button" parent="Widget.Material3.Button">
-        <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Medium</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Pill</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:minHeight">54dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
     <style name="Widget.KidCare.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Medium</item><item name="android:textAllCaps">false</item><item name="android:minHeight">48dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Pill</item><item name="android:textAllCaps">false</item><item name="android:minHeight">48dp</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
     <style name="Widget.KidCare.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
-        <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Medium</item><item name="android:textAllCaps">false</item><item name="android:minHeight">50dp</item><item name="backgroundTint">@color/sky_soft</item><item name="android:textColor">@color/sky</item><item name="iconTint">@color/sky</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Pill</item><item name="android:textAllCaps">false</item><item name="android:minHeight">50dp</item><item name="backgroundTint">@color/sky_soft</item><item name="android:textColor">@color/sky</item><item name="iconTint">@color/sky</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
     <style name="Widget.KidCare.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Medium</item><item name="android:textAllCaps">false</item><item name="android:minHeight">48dp</item>
     </style>
     <style name="Widget.KidCare.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/paper_card</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Medium</item>
-        <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/line_soft</item>
-        <item name="strokeWidth">1dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.KidCare.Large</item>
+        <!-- 테두리 대신 연보라 그림자로 띄운다. 테두리 상자가 겹겹이면 답답해 보인다. -->
+        <item name="cardElevation">3dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:outlineSpotShadowColor" tools:targetApi="p">@color/plum</item>
+        <item name="android:outlineAmbientShadowColor" tools:targetApi="p">@color/plum</item>
     </style>
     <style name="Widget.KidCare.Card.Floating" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/paper_card</item>

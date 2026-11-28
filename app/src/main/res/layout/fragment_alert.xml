@@ -20,10 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/edge"
         android:layout_marginTop="12dp"
-        android:layout_marginBottom="6dp"
-        app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-        app:shapeAppearance="@style/ShapeAppearance.KidCare.Medium"
-        app:strokeWidth="0dp">
+        android:layout_marginBottom="6dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -36,6 +33,9 @@
                 android:id="@+id/service_switch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_bell_ring"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/sky"
                 android:minHeight="52dp"
                 android:saveEnabled="false"
                 android:text="@string/alert_service_switch"

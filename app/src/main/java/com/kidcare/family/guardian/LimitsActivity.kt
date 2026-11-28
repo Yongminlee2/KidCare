@@ -2,8 +2,13 @@ package com.kidcare.family.guardian
 
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.util.Log
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -58,6 +63,7 @@ class LimitsActivity : AppCompatActivity() {
     private var usage: UsageDoc? = null
     private var isIosChild = false
     private var childOutdated = false
+    private var ribbonGrown = false
     private var usageJob: Job? = null
     private var saveJob: Job? = null
 
@@ -68,6 +74,8 @@ class LimitsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityLimitsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // 둥근 모서리 밖으로 띠의 조각과 줄의 바탕색이 삐져나오지 않게.
+        binding.usageRibbon.clipToOutline = true
 
         val store = RoleStore(this)
         val family = store.familyId
@@ -181,6 +189,8 @@ class LimitsActivity : AppCompatActivity() {
                 when {
                     answer == ChildApply.Answer.OUTDATED -> R.string.limits_child_outdated
                     answer != ChildApply.Answer.DONE -> R.string.limits_saved_waiting
+                    usage?.canLock != true && draft.apps.any { it.minutes == 0 } ->
+                        R.string.limits_child_outdated
                     !ready && draft.toLimitsConfigured() -> R.string.limits_permission_missing
                     usage?.uninstallGuard == false && draft.toLimitsConfigured() ->
                         R.string.limits_guard_missing
@@ -293,12 +303,64 @@ class LimitsActivity : AppCompatActivity() {
         binding.nightEndButton.text =
             "${getString(R.string.limits_night_end)} ${timeText(draft.nightEndMinute)}"
 
+        renderRibbon(report)
+        // 흰 바탕 버튼의 꺼진 회색은 색 카드 위에서 얼룩처럼 보여, 바탕은 두고 흐리게만 한다.
+        binding.unlockButton.backgroundTintList = ColorStateList.valueOf(color(R.color.on_hero))
+        binding.unlockButton.alpha = if (binding.unlockButton.isEnabled) 1f else 0.45f
         renderApps(loaded)
         binding.saveButton.isEnabled = loaded && dirty
     }
 
+    /** 오늘 시간이 어느 앱에 갔는지. 처음 값이 들어올 때 한 번만 왼쪽에서 자란다. */
+    private fun renderRibbon(report: UsageDoc?) {
+        val used = report?.takeIf { it.usageAccess }?.apps.orEmpty()
+            .filter { it.minutes > 0 }
+            .sortedByDescending { it.minutes }
+        val visible = if (used.isEmpty()) View.GONE else View.VISIBLE
+        binding.usageRibbon.visibility = visible
+        binding.usageLegend.visibility = visible
+        binding.usageRibbon.removeAllViews()
+        if (used.isEmpty()) return
+
+        fun segment(minutes: Int, tint: Int) {
+            val piece = View(this)
+            piece.setBackgroundColor(tint)
+            val size = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, minutes.toFloat())
+            size.marginEnd = (2 * resources.displayMetrics.density).toInt()
+            binding.usageRibbon.addView(piece, size)
+        }
+        used.take(RIBBON_APPS).forEach { segment(it.minutes, appColor(it.packageName)) }
+        val rest = used.drop(RIBBON_APPS).sumOf { it.minutes }
+        if (rest > 0) segment(rest, color(R.color.on_hero_soft))
+
+        val legend = SpannableStringBuilder()
+        used.take(LEGEND_APPS).forEach {
+            if (legend.isNotEmpty()) legend.append('\n')
+            val dot = legend.length
+            legend.append("● ")
+            legend.setSpan(
+                ForegroundColorSpan(appColor(it.packageName)), dot, dot + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            legend.append(it.label).append("  ").append(duration(it.minutes))
+        }
+        binding.usageLegend.text = legend
+
+        if (!ribbonGrown) {
+            ribbonGrown = true
+            binding.usageRibbon.pivotX = 0f
+            binding.usageRibbon.scaleX = 0f
+            binding.usageRibbon.animate().scaleX(1f).setDuration(700L)
+                .setInterpolator(DecelerateInterpolator()).start()
+        }
+    }
+
+    private fun appColor(packageName: String) =
+        color(APP_COLORS[(packageName.hashCode() and 0x7fffffff) % APP_COLORS.size])
+
     private fun renderApps(loaded: Boolean) {
         binding.appList.removeAllViews()
+        binding.appsSheet.visibility = View.GONE
         if (!loaded) return
         val limits = draft.apps.associateBy { it.packageName }
         val used = usage?.apps.orEmpty().associateBy { it.packageName }
@@ -315,18 +377,21 @@ class LimitsActivity : AppCompatActivity() {
                 .thenByDescending { it.third }
                 .thenBy { it.second },
         )
+        binding.appsSheet.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
+        val longest = rows.maxOfOrNull { it.third } ?: 0
         for ((pkg, label, minutes) in rows) {
             val row = ItemAppLimitBinding.inflate(layoutInflater, binding.appList, false)
             val limit = limits[pkg]?.minutes
             val blocked = limit == 0
             row.appName.text = label
             row.appInitial.text = label.take(1).uppercase()
-            row.appInitial.backgroundTintList = ColorStateList.valueOf(
-                color(if (blocked) R.color.paper_card else AVATARS[(pkg.hashCode() and 0x7fffffff) % AVATARS.size]),
-            )
-            row.appRow.setCardBackgroundColor(
+            row.appInitial.backgroundTintList = ColorStateList.valueOf(appColor(pkg))
+            row.appRow.setBackgroundColor(
                 color(if (blocked) R.color.berry_soft else R.color.paper_card),
             )
+            row.appBar.visibility = if (measured && minutes > 0) View.VISIBLE else View.GONE
+            row.appBar.setIndicatorColor(appColor(pkg))
+            if (longest > 0) row.appBar.progress = (minutes * 100 / longest).coerceAtLeast(3)
             val usedText = if (measured) duration(minutes) else "—"
             row.appDetail.text = when {
                 blocked -> getString(R.string.limits_blocked)
@@ -414,6 +479,10 @@ class LimitsActivity : AppCompatActivity() {
         val TOTAL_CHOICES = intArrayOf(30, 60, 90, 120, 150, 180, 240, 300, 360, 480)
         const val NO_LIMIT = -1
         val APP_CHOICES = intArrayOf(NO_LIMIT, 0, 15, 30, 45, 60, 90, 120, 180, 240)
-        val AVATARS = intArrayOf(R.color.sky_soft, R.color.apricot_soft, R.color.grass_soft, R.color.paper_fold)
+        const val RIBBON_APPS = 4
+        const val LEGEND_APPS = 3
+        val APP_COLORS = intArrayOf(
+            R.color.app_violet, R.color.app_rose, R.color.app_mint, R.color.app_orange, R.color.app_blue,
+        )
     }
 }

@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <solid android:color="@color/line_soft" />
-            <corners android:radius="20dp" />
-        </shape>
-    </item>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/line_soft">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/sky_soft" />
-            <stroke android:width="1dp" android:color="@color/line_soft" />
-            <corners android:radius="20dp" />
+            <solid android:color="@color/paper_card" />
+            <corners android:radius="999dp" />
         </shape>
     </item>
-</selector>
+</ripple>

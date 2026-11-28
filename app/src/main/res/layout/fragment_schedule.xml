@@ -35,11 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/edge"
             android:layout_marginTop="12dp"
-            android:layout_marginBottom="6dp"
-            app:cardBackgroundColor="@color/paper_card"
-            app:shapeAppearance="@style/ShapeAppearance.KidCare.Medium"
-            app:strokeColor="@color/line_soft"
-            app:strokeWidth="1dp">
+            android:layout_marginBottom="10dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -82,7 +78,7 @@
                         android:saveEnabled="false"
                         android:text="@string/schedule_default_none"
                         android:textSize="12sp"
-                        app:shapeAppearance="@style/ShapeAppearance.KidCare.Small"
+                        app:shapeAppearance="@style/ShapeAppearance.KidCare.Pill"
                         app:strokeWidth="1.5dp" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/default_mode_normal"
@@ -102,7 +98,7 @@
                         android:saveEnabled="false"
                         android:text="@string/schedule_mode_normal"
                         android:textSize="12sp"
-                        app:shapeAppearance="@style/ShapeAppearance.KidCare.Small"
+                        app:shapeAppearance="@style/ShapeAppearance.KidCare.Pill"
                         app:strokeWidth="1.5dp" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/default_mode_vibrate"
@@ -122,7 +118,7 @@
                         android:saveEnabled="false"
                         android:text="@string/schedule_mode_vibrate"
                         android:textSize="12sp"
-                        app:shapeAppearance="@style/ShapeAppearance.KidCare.Small"
+                        app:shapeAppearance="@style/ShapeAppearance.KidCare.Pill"
                         app:strokeWidth="1.5dp" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/default_mode_silent"
@@ -142,7 +138,7 @@
                         android:saveEnabled="false"
                         android:text="@string/schedule_mode_silent"
                         android:textSize="12sp"
-                        app:shapeAppearance="@style/ShapeAppearance.KidCare.Small"
+                        app:shapeAppearance="@style/ShapeAppearance.KidCare.Pill"
                         app:strokeWidth="1.5dp" />
                 </LinearLayout>
             </LinearLayout>
@@ -163,9 +159,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/edge"
             android:layout_marginBottom="4dp"
-            app:cardBackgroundColor="@color/berry_soft"
-            app:shapeAppearance="@style/ShapeAppearance.KidCare.Medium"
-            app:strokeWidth="0dp">
+            app:cardBackgroundColor="@color/berry_soft">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -178,10 +172,13 @@
                 android:paddingVertical="8dp">
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="@dimen/sticker"
+                    android:layout_height="@dimen/sticker"
                     android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_squircle"
+                    android:backgroundTint="@color/paper_card"
                     android:importantForAccessibility="no"
+                    android:padding="10dp"
                     android:src="@drawable/ic_holiday"
                     app:tint="@color/berry_ink" />
 
@@ -624,7 +621,7 @@
                     android:id="@+id/schedule_mode_normal"
                     style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
-                    android:layout_height="72dp"
+                    android:layout_height="84dp"
                     android:layout_marginStart="0dp"
                     android:layout_weight="1"
                     android:checkable="true"
@@ -635,6 +632,7 @@
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="2dp"
+                    android:paddingTop="14dp"
                     android:saveEnabled="false"
                     android:text="@string/schedule_mode_normal"
                     android:textSize="13sp"
@@ -648,7 +646,7 @@
                     android:id="@+id/schedule_mode_vibrate"
                     style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
-                    android:layout_height="72dp"
+                    android:layout_height="84dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:checkable="true"
@@ -659,6 +657,7 @@
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="2dp"
+                    android:paddingTop="14dp"
                     android:saveEnabled="false"
                     android:text="@string/schedule_mode_vibrate"
                     android:textSize="13sp"
@@ -672,7 +671,7 @@
                     android:id="@+id/schedule_mode_silent"
                     style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
-                    android:layout_height="72dp"
+                    android:layout_height="84dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:checkable="true"
@@ -683,6 +682,7 @@
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="2dp"
+                    android:paddingTop="14dp"
                     android:saveEnabled="false"
                     android:text="@string/schedule_mode_silent"
                     android:textSize="13sp"

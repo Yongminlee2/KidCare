@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import android.content.res.ColorStateList
+import android.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.button.MaterialButton
@@ -746,10 +747,10 @@ class ScheduleFragment : Fragment() {
                 ContextCompat.getColor(ctx, ScheduleText.modeLook(mode).third)
             }
             button.backgroundTintList = ColorStateList.valueOf(
-                if (selected) soft else ContextCompat.getColor(ctx, R.color.paper_card)
+                if (selected) soft else ContextCompat.getColor(ctx, R.color.paper_fold)
             )
             button.strokeColor = ColorStateList.valueOf(
-                if (selected) strong else ContextCompat.getColor(ctx, R.color.line_soft)
+                if (selected) strong else Color.TRANSPARENT
             )
             button.setTextColor(
                 if (selected) strong else ContextCompat.getColor(ctx, R.color.ink_soft)
@@ -1098,10 +1099,10 @@ class ScheduleFragment : Fragment() {
         button.isChecked = selected
         button.setIconResource(iconRes)
         button.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(ctx, if (selected) softRes else R.color.paper_card)
+            ContextCompat.getColor(ctx, if (selected) softRes else R.color.paper_fold)
         )
         button.strokeColor = ColorStateList.valueOf(
-            if (selected) strong else ContextCompat.getColor(ctx, R.color.line_soft)
+            if (selected) strong else Color.TRANSPARENT
         )
         val content = if (selected) strong else ContextCompat.getColor(ctx, R.color.ink_soft)
         button.iconTint = ColorStateList.valueOf(content)

@@ -5,7 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/sky_soft"
+    android:background="@drawable/bg_hero_night"
     android:fitsSystemWindows="true">
 
     <!-- 바깥 틀이 시스템 여백을 받는다. 한 뷰에서 둘 다 하면 안쪽 padding 이 사라진다. -->
@@ -84,7 +84,8 @@
                     android:layout_marginTop="@dimen/section_gap"
                     android:text="@string/block_home"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="@color/on_accent" />
+                    android:textColor="@color/plum"
+                    app:backgroundTint="@color/on_hero" />
             </LinearLayout>
         </FrameLayout>
     </ScrollView>

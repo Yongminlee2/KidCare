@@ -30,6 +30,8 @@
                 android:layout_width="@dimen/content_width"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/edge"
                 android:paddingBottom="@dimen/section_gap">
@@ -37,54 +39,80 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/sky_soft"
-                    app:shapeAppearance="@style/ShapeAppearance.KidCare.Large"
-                    app:strokeWidth="0dp">
+                    app:cardElevation="8dp"
+                    app:shapeAppearance="@style/ShapeAppearance.KidCare.Hero">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_hero_usage"
                         android:orientation="vertical"
-                        android:padding="@dimen/edge">
+                        android:padding="@dimen/section_gap">
 
                         <TextView
                             android:id="@+id/today_text"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceTitleLarge" />
+                            android:breakStrategy="balanced"
+                            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                            android:textColor="@color/on_hero" />
 
                         <TextView
                             android:id="@+id/usage_note"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:layout_marginTop="4dp"
                             android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                            android:textColor="@color/on_hero_soft" />
+
+                        <!-- 오늘 시간을 앱별로 나눠 칠한 띠. 색은 아래 목록의 앱 색과 같다. -->
+                        <LinearLayout
+                            android:id="@+id/usage_ribbon"
+                            android:layout_width="match_parent"
+                            android:layout_height="18dp"
+                            android:layout_marginTop="18dp"
+                            android:background="@drawable/bg_ribbon"
+                            android:importantForAccessibility="no"
+                            android:orientation="horizontal"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/usage_legend"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:lineSpacingExtra="4dp"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/on_hero"
+                            android:visibility="gone" />
 
                         <TextView
                             android:id="@+id/warning_text"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_hero_note"
+                            android:padding="12dp"
                             android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="@color/berry_ink"
+                            android:textColor="@color/on_hero"
                             android:visibility="gone" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="18dp"
                             android:baselineAligned="false"
                             android:orientation="horizontal">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/refresh_button"
-                                style="@style/Widget.KidCare.Button.Outlined"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_marginEnd="6dp"
                                 android:layout_weight="1"
-                                android:text="@string/limits_refresh" />
+                                android:text="@string/limits_refresh"
+                                android:textColor="@color/on_hero"
+                                app:backgroundTint="@color/hero_veil" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/unlock_button"
@@ -92,7 +120,9 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
                                 android:layout_weight="1"
-                                android:text="@string/limits_unlock" />
+                                android:text="@string/limits_unlock"
+                                android:textColor="@color/plum"
+                                app:backgroundTint="@color/on_hero" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -107,21 +137,21 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:shapeAppearance="@style/ShapeAppearance.KidCare.Large"
-                    app:strokeColor="@color/line_soft"
-                    app:strokeWidth="1dp">
+                    android:layout_marginTop="10dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="@dimen/card_pad">
+                        android:padding="16dp">
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/total_switch"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:drawableStart="@drawable/ic_clock_soft"
+                            android:drawablePadding="12dp"
+                            android:drawableTint="@color/sky"
                             android:minHeight="48dp"
                             android:text="@string/limits_total_title"
                             android:textAppearance="?attr/textAppearanceTitleSmall" />
@@ -129,16 +159,16 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/limits_total_hint"
                             android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:text="@string/limits_total_hint" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/total_button"
                             style="@style/Widget.KidCare.Button.Tonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp" />
+                            android:layout_marginTop="10dp" />
 
                         <View
                             android:layout_width="match_parent"
@@ -150,6 +180,9 @@
                             android:id="@+id/night_switch"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:drawableStart="@drawable/ic_moon"
+                            android:drawablePadding="12dp"
+                            android:drawableTint="@color/sky"
                             android:minHeight="48dp"
                             android:text="@string/limits_night_title"
                             android:textAppearance="?attr/textAppearanceTitleSmall" />
@@ -158,7 +191,7 @@
                             android:id="@+id/night_row"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="10dp"
                             android:baselineAligned="false"
                             android:orientation="horizontal">
 
@@ -193,16 +226,26 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:breakStrategy="balanced"
                     android:text="@string/limits_apps_hint"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <LinearLayout
-                    android:id="@+id/app_list"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/apps_sheet"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="vertical" />
+                    android:layout_marginTop="10dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/app_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:divider="@drawable/divider_row"
+                        android:orientation="vertical"
+                        android:showDividers="middle" />
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </FrameLayout>
     </ScrollView>

@@ -1,83 +1,183 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 관리 탭 맨 위: 전체 잠금 카드와 "앱 골라 막기" 들어가는 문(guardian/LockCard). -->
+<!-- 관리 탭 맨 위: 전체 잠금 카드와 "앱 골라 막기" 들어가는 문(guardian/LockCard).
+     카드 색이 곧 상태다 — 풀려 있으면 낮, 잠기면 밤. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical">
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/lock_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/sky_soft"
-        app:shapeAppearance="@style/ShapeAppearance.KidCare.Large"
-        app:strokeWidth="0dp">
+        app:cardElevation="8dp"
+        app:shapeAppearance="@style/ShapeAppearance.KidCare.ExtraLarge">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <View
+                android:id="@+id/lock_bg_day"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_hero_day" />
+
+            <View
+                android:id="@+id/lock_bg_night"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0"
+                android:background="@drawable/bg_hero_night" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:clipChildren="false">
+
+                        <View
+                            android:id="@+id/lock_halo"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/hero_veil" />
+
+                        <ImageView
+                            android:id="@+id/lock_mascot"
+                            android:layout_width="62dp"
+                            android:layout_height="62dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/mascot_3d" />
+
+                        <ImageView
+                            android:id="@+id/lock_icon"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="bottom|end"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/on_hero"
+                            android:importantForAccessibility="no"
+                            android:padding="6dp"
+                            android:src="@drawable/ic_lock_open" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/lock_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:breakStrategy="balanced"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"
+                            android:textColor="@color/on_hero" />
+
+                        <TextView
+                            android:id="@+id/lock_desc"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:breakStrategy="balanced"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/on_hero_soft" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/lock_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="14dp"
+                    android:minHeight="48dp"
+                    android:text="@string/lock_button"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="@color/rose"
+                    app:backgroundTint="@color/on_hero"
+                    app:icon="@drawable/ic_lock"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/rose" />
+
+                <TextView
+                    android:id="@+id/lock_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:breakStrategy="balanced"
+                    android:gravity="center"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/on_hero"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 사용 시간 제한과 앱 골라 막기는 설정할 것이 많아 따로 화면을 연다(guardian/LimitsActivity). -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/limits_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:stateListAnimator="@animator/press_scale">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/edge">
+            android:gravity="center_vertical"
+            android:minHeight="68dp"
+            android:orientation="horizontal"
+            android:padding="@dimen/card_pad">
 
             <ImageView
-                android:id="@+id/lock_icon"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
-                android:background="@drawable/bg_circle"
-                android:backgroundTint="@color/paper_card"
+                android:layout_width="@dimen/sticker"
+                android:layout_height="@dimen/sticker"
+                android:background="@drawable/bg_squircle"
+                android:backgroundTint="@color/app_orange"
                 android:importantForAccessibility="no"
-                android:padding="18dp"
-                android:src="@drawable/ic_lock_open" />
+                android:padding="11dp"
+                android:src="@drawable/ic_clock_soft"
+                app:tint="@color/on_hero" />
 
             <TextView
-                android:id="@+id/lock_title"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:textAppearance="?attr/textAppearanceTitleLarge" />
+                android:layout_marginHorizontal="14dp"
+                android:layout_weight="1"
+                android:text="@string/limits_open_button"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-            <TextView
-                android:id="@+id/lock_desc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/lock_button"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="16dp"
-                android:text="@string/lock_button"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="@color/on_accent" />
-
-            <TextView
-                android:id="@+id/lock_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:accessibilityLiveRegion="polite"
-                android:gravity="center"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:visibility="gone" />
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="@color/ink_soft" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
-
-    <!-- 사용 시간 제한과 앱 골라 막기는 설정할 것이 많아 따로 화면을 연다(guardian/LimitsActivity). -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/limits_button"
-        style="@style/Widget.KidCare.Button.Tonal"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:minHeight="56dp"
-        android:text="@string/limits_open_button"
-        app:icon="@drawable/ic_clock_soft"
-        app:iconGravity="textStart" />
 </LinearLayout>

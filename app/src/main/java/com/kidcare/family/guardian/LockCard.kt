@@ -1,8 +1,12 @@
 package com.kidcare.family.guardian
 
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.util.Log
 import android.view.View
+import android.view.animation.OvershootInterpolator
 import androidx.core.content.ContextCompat
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -42,6 +46,21 @@ class LockCard(
     private var toggleJob: Job? = null
     private var expiryJob: Job? = null
     private var busy = false
+
+    /** 화면에 그려져 있는 상태. null 이면 아직 안 그렸다 — 처음 그릴 때는 움직이지 않는다. */
+    private var shownLocked: Boolean? = null
+
+    /** 아이 폰의 대답을 기다리는 동안 마스코트 뒤의 동그라미가 숨 쉰다. */
+    private val pulse = ObjectAnimator.ofPropertyValuesHolder(
+        binding.lockHalo,
+        PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.18f),
+        PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.18f),
+        PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.35f),
+    ).apply {
+        duration = 700L
+        repeatCount = ValueAnimator.INFINITE
+        repeatMode = ValueAnimator.REVERSE
+    }
 
     /** 지금 잠겨 있는가. "30분 풀어주기" 중에는 아니다. */
     private val lockedNow: Boolean
@@ -94,6 +113,7 @@ class LockCard(
         childUid = null
         limits = null
         isIosChild = false
+        shownLocked = null
     }
 
     private fun renderAgainWhenUnlockEnds(until: Long) {
@@ -143,6 +163,7 @@ class LockCard(
             result.answer != ChildApply.Answer.DONE ->
                 context.getString(R.string.limits_saved_waiting)
             !lock -> context.getString(R.string.lock_released)
+            usage?.canLock != true -> context.getString(R.string.limits_child_outdated)
             usage?.blocker != true -> context.getString(R.string.lock_needs_blocker)
             !usage.uninstallGuard ->
                 context.getString(R.string.lock_done) + "\n" +
@@ -162,10 +183,7 @@ class LockCard(
         val unlockedForNow = doc != null && doc.locked && !locked
         fun color(id: Int) = ContextCompat.getColor(context, id)
 
-        binding.lockCard.setCardBackgroundColor(color(if (locked) R.color.berry_soft else R.color.sky_soft))
-        binding.lockIcon.setImageResource(if (locked) R.drawable.ic_lock else R.drawable.ic_lock_open)
-        binding.lockIcon.imageTintList =
-            ColorStateList.valueOf(color(if (locked) R.color.berry_ink else R.color.sky))
+        renderMood(locked)
         binding.lockTitle.setText(if (locked) R.string.lock_title_on else R.string.lock_title_off)
         binding.lockDesc.text = when {
             isIosChild -> context.getString(R.string.limits_ios)
@@ -177,11 +195,45 @@ class LockCard(
             else -> context.getString(R.string.lock_off_desc)
         }
         binding.lockButton.setText(if (locked) R.string.lock_release_button else R.string.lock_button)
-        binding.lockButton.backgroundTintList =
-            ColorStateList.valueOf(color(if (locked) R.color.sky else R.color.berry_ink))
+        val accent = ColorStateList.valueOf(color(if (locked) R.color.plum else R.color.rose))
+        binding.lockButton.setTextColor(accent)
+        binding.lockButton.setIconResource(if (locked) R.drawable.ic_lock_open else R.drawable.ic_lock)
+        binding.lockButton.iconTint = accent
         val enabled = doc != null && !isIosChild && !busy
         binding.lockButton.isEnabled = enabled
-        binding.lockButton.alpha = if (enabled) 1f else 0.5f
+        // 꺼진 상태의 회색 바탕은 색 카드 위에서 얼룩처럼 보인다. 흰 바탕을 둔 채 흐리게만 한다.
+        binding.lockButton.backgroundTintList = ColorStateList.valueOf(color(R.color.on_hero))
+        binding.lockButton.alpha = if (enabled) 1f else 0.6f
+        if (busy) {
+            if (!pulse.isStarted) pulse.start()
+        } else if (pulse.isStarted) {
+            pulse.cancel()
+            binding.lockHalo.scaleX = 1f
+            binding.lockHalo.scaleY = 1f
+            binding.lockHalo.alpha = 1f
+        }
+    }
+
+    /** 낮↔밤. 상태가 바뀌는 순간에만 색이 번지고 마스코트가 통통 튄다. */
+    private fun renderMood(locked: Boolean) {
+        val before = shownLocked
+        shownLocked = locked
+        val night = if (locked) 1f else 0f
+        binding.lockIcon.setImageResource(if (locked) R.drawable.ic_lock else R.drawable.ic_lock_open)
+        binding.lockIcon.imageTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(context, if (locked) R.color.plum else R.color.day_start),
+        )
+        if (before == null) {
+            binding.lockBgNight.alpha = night
+        } else if (before != locked) {
+            binding.lockBgNight.animate().alpha(night).setDuration(500L).start()
+            binding.lockMascot.apply {
+                scaleX = 0.8f
+                scaleY = 0.8f
+                animate().scaleX(1f).scaleY(1f)
+                    .setInterpolator(OvershootInterpolator(3f)).setDuration(500L).start()
+            }
+        }
     }
 
     private companion object {

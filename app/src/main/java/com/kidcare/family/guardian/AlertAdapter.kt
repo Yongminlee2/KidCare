@@ -50,7 +50,8 @@ class AlertAdapter : ListAdapter<EventDoc, AlertAdapter.Holder>(Diff) {
 
         fun bind(doc: EventDoc) {
             val context = binding.root.context
-            binding.titleText.text = AlertText.line(context, doc)
+            binding.titleText.text = AlertText.title(context, doc)
+            binding.timeText.text = AlertText.timeText(doc.at)
             binding.eventIcon.setImageResource(AlertText.icon(doc))
             val (strong, soft) = AlertText.color(doc)
             binding.eventIcon.imageTintList =

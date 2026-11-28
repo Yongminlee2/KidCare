@@ -40,6 +40,7 @@ class LimitSync(private val context: Context) {
             usageAccess = reader.hasUsageAccess(),
             blocker = reader.isBlockerEnabled(),
             uninstallGuard = UninstallGuard.isActive(context),
+            canLock = true,
         )
     }
 }

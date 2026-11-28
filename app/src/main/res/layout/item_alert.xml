@@ -19,15 +19,15 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/card_pad"
-        android:paddingVertical="7dp">
+        android:paddingVertical="12dp">
 
         <ImageView
             android:id="@+id/event_icon"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_icon_soft"
+            android:layout_width="@dimen/sticker"
+            android:layout_height="@dimen/sticker"
+            android:background="@drawable/bg_squircle"
             android:importantForAccessibility="no"
-            android:padding="9dp"
+            android:padding="11dp"
             android:src="@drawable/ic_tab_alert"
             app:tint="@color/sky" />
 
@@ -42,7 +42,16 @@
                 android:id="@+id/title_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleMedium" />
+                android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+            <!-- 시각은 제목에 이어 붙이지 않는다 — 붙이면 제목이 두 줄로 넘어간다. -->
+            <TextView
+                android:id="@+id/time_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
         <!-- Task 7 이 채우는 detail(배터리 몇 %, 어떤 권한). 비면 GONE 이다. -->
             <TextView
