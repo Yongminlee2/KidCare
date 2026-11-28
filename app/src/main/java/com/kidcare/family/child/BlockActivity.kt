@@ -45,11 +45,12 @@ class BlockActivity : AppCompatActivity() {
         fun closeIfReleased() {
             val limits = store.load(familyId)
             // The parent either opened a 30-minute window or removed the limit that put us here.
+            val exempt = blockedPackage?.let { UsageReader(this).isExempt(it, limits) } == true
             val lifted = when (reason) {
-                BlockReason.LOCKED -> !limits.locked
+                BlockReason.LOCKED -> !limits.locked || exempt
                 BlockReason.BLOCKED -> limits.appMinutes[blockedPackage] != 0
-                BlockReason.NIGHT -> !limits.nightEnabled
-                BlockReason.TOTAL -> limits.totalMinutes == 0
+                BlockReason.NIGHT -> !limits.nightEnabled || exempt
+                BlockReason.TOTAL -> limits.totalMinutes == 0 || exempt
                 BlockReason.APP -> blockedPackage !in limits.appMinutes
                 null -> false
             }

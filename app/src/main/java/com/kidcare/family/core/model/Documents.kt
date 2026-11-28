@@ -1,5 +1,6 @@
 package com.kidcare.family.core.model
 
+import com.google.firebase.firestore.Blob
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.ServerTimestamp
 
@@ -506,6 +507,29 @@ data class LimitsDoc(
     val unlockUntil: Long = 0L,
     /** 전체 잠금. 부모가 풀 때까지 전화·문자·시계·메모만 쓸 수 있다. */
     val locked: Boolean = false,
+    /** 부모가 "잠가도 쓰기"로 고른 앱. */
+    val alwaysOn: List<String> = emptyList(),
+    /** 잠가도 되는 기본 앱 중 부모가 "보통(잠그면 막힘)"으로 바꾼 것. */
+    val lockable: List<String> = emptyList(),
+    /** 부모가 이름 붙여 저장한 "막을 앱 묶음". 아이 폰은 읽지 않는다. */
+    val favorites: List<FavoriteDoc> = emptyList(),
+)
+
+data class FavoriteDoc(
+    val name: String = "",
+    val packages: List<String> = emptyList(),
+)
+
+/** families/{familyId}/children/{childUid}/trails/app-icons — 아이 폰의 앱 아이콘 그림. */
+data class AppIconsDoc(
+    val version: String = "",
+    val icons: List<AppIconDoc> = emptyList(),
+)
+
+data class AppIconDoc(
+    val packageName: String = "",
+    /** 작은 WEBP 그림. */
+    val image: Blob = Blob.fromBytes(ByteArray(0)),
 )
 
 /** 앱 하나의 하루 시간(0 = 아예 못 씀). [label] 은 아이 폰에서 보이는 앱 이름(목록에 없는 앱도 이름으로 보이게). */
@@ -529,10 +553,14 @@ data class UsageDoc(
     val uninstallGuard: Boolean = false,
     /** Whether this child build understands full lock and blocked apps; older builds omit it. */
     val canLock: Boolean = false,
+    /** [AppIconsDoc.version]. 바뀌었을 때만 부모가 아이콘을 다시 받는다. */
+    val iconsVersion: String = "",
 )
 
 data class AppUsageDoc(
     val packageName: String = "",
     val label: String = "",
     val minutes: Int = 0,
+    /** 따로 정하지 않으면 잠가도 쓸 수 있는 기본 앱(문자·카메라·시계·메모 등). */
+    val basic: Boolean = false,
 )

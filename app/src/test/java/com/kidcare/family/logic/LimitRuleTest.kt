@@ -94,4 +94,37 @@ class LimitRuleTest {
         assertFalse(limits.needsUsage("video"))
         assertTrue(limits.needsUsage("book"))
     }
+
+    @Test
+    fun `기본 앱은 허용이 기본이고 부모가 바꾸면 빠진다`() {
+        assertTrue(UsageLimits().isExempt("camera", basic = true))
+        assertFalse(UsageLimits(lockable = setOf("camera")).isExempt("camera", basic = true))
+        assertFalse(UsageLimits().isExempt("video", basic = false))
+        assertTrue(UsageLimits(alwaysOn = setOf("video")).isExempt("video", basic = false))
+    }
+
+    @Test
+    fun `허용한 앱은 잠금과 밤을 안 받지만 콕 집어 막으면 막힌다`() {
+        val limits = UsageLimits(locked = true, nightEnabled = true, totalMinutes = 1)
+        assertNull(
+            LimitRule.decide(limits, "camera", false, 1L, 23 * 60, 0L, 999 * minute, exempt = true),
+        )
+        assertEquals(
+            BlockReason.BLOCKED,
+            LimitRule.decide(
+                limits.copy(appMinutes = mapOf("camera" to 0)),
+                "camera", false, 1L, 12 * 60, 0L, 0L, exempt = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `허용한 앱에 정한 시간은 지킨다`() {
+        val limits = UsageLimits(locked = true, appMinutes = mapOf("video" to 30))
+        assertTrue(limits.needsUsage("video", exempt = true))
+        assertEquals(
+            BlockReason.APP,
+            LimitRule.decide(limits, "video", false, 1L, 12 * 60, 30 * minute, 0L, exempt = true),
+        )
+    }
 }

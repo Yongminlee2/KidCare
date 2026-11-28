@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">มีข่าวใหม่</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">ยังใช้โทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึกได้</string>
+    <string name="block_allowed_hint" formatted="false">ยังโทรและใช้แอปที่อนุญาตได้</string>
     <string name="block_app" formatted="false">ใช้เวลาของแอปนี้ครบแล้ววันนี้</string>
     <string name="block_blocked" formatted="false">ผู้ปกครองบล็อกแอปนี้ไว้</string>
     <string name="block_home" formatted="false">กลับหน้าหลัก</string>
@@ -172,10 +172,13 @@
     <string name="limit_perm_accessibility_title" formatted="false">การช่วยเหลือพิเศษ (จำกัดเวลา)</string>
     <string name="limit_perm_guard_title" formatted="false">ป้องกันการถอนการติดตั้ง</string>
     <string name="limit_perm_usage_title" formatted="false">การเข้าถึงข้อมูลการใช้งาน</string>
+    <string name="limits_always" formatted="false">ใช้ได้แม้ล็อก</string>
+    <string name="limits_always_choice" formatted="false">อนุญาตแม้ล็อก</string>
     <string name="limits_app_row_format">วันนี้ %1$s · จำกัด %2$s</string>
-    <string name="limits_apps_hint" formatted="false">เปิดสวิตช์เพื่อบล็อก แตะชื่อเพื่อตั้งเวลาต่อวัน</string>
+    <string name="limits_apps_hint" formatted="false">เปิดสวิตช์เพื่อบล็อก แตะชื่อเพื่ออนุญาตแม้ล็อกหรือตั้งเวลา</string>
     <string name="limits_apps_title" formatted="false">บล็อกแอป</string>
     <string name="limits_asking" formatted="false">กำลังสอบถามโทรศัพท์ของลูก…</string>
+    <string name="limits_block_all" formatted="false">บล็อกทั้งหมด</string>
     <string name="limits_block_app" formatted="false">บล็อก</string>
     <string name="limits_block_choice" formatted="false">บล็อกทั้งหมด</string>
     <string name="limits_blocked" formatted="false">บล็อกอยู่</string>
@@ -183,6 +186,13 @@
     <string name="limits_child_outdated" formatted="false">อัปเดต KidCare ในโทรศัพท์ของลูกเพื่อให้มีผล</string>
     <string name="limits_discard_confirm" formatted="false">ออก</string>
     <string name="limits_discard_title" formatted="false">ออกโดยไม่บันทึกไหม</string>
+    <string name="limits_favorite_delete" formatted="false">ลบรายการ</string>
+    <string name="limits_favorite_hint" formatted="false">แตะเพื่อบล็อกเฉพาะแอปเหล่านั้น กดค้างเพื่อแก้ไขหรือลบ</string>
+    <string name="limits_favorite_name" formatted="false">ชื่อรายการ (เช่น เวลาเรียน)</string>
+    <string name="limits_favorite_need_blocked" formatted="false">เปิดสวิตช์แอปที่ต้องการบล็อกก่อน</string>
+    <string name="limits_favorite_save" formatted="false">+ บันทึกรายการนี้</string>
+    <string name="limits_favorite_update" formatted="false">แทนด้วยแอปที่บล็อกอยู่</string>
+    <string name="limits_favorites" formatted="false">รายการที่บันทึกไว้</string>
     <string name="limits_guard_missing" formatted="false">เปิดการป้องกันการถอนการติดตั้งในโทรศัพท์ของลูกด้วย</string>
     <string name="limits_ios" formatted="false">ใช้การจำกัดเวลากับลูกที่ใช้ iPhone ไม่ได้</string>
     <string name="limits_night_end" formatted="false">สิ้นสุด</string>
@@ -190,6 +200,7 @@
     <string name="limits_night_title" formatted="false">ช่วงกลางคืนห้ามใช้</string>
     <string name="limits_no_answer" formatted="false">โทรศัพท์ของลูกยังไม่ตอบกลับ</string>
     <string name="limits_none" formatted="false">ไม่จำกัด</string>
+    <string name="limits_normal_choice" formatted="false">ปกติ (ถูกล็อกด้วย)</string>
     <string name="limits_open_button" formatted="false">บล็อกแอป · เวลาหน้าจอ</string>
     <string name="limits_permission_missing" formatted="false">เปิด KidCare ในโทรศัพท์ของลูก แล้วเปิด “การเข้าถึงข้อมูลการใช้งาน” และ “การช่วยเหลือพิเศษ” มิฉะนั้นการจำกัดจะไม่ทำงาน</string>
     <string name="limits_refresh" formatted="false">รีเฟรช</string>
@@ -202,8 +213,9 @@
     <string name="limits_title" formatted="false">แอป · เวลาหน้าจอ</string>
     <string name="limits_today_format">วันนี้ใช้ไป %1$s</string>
     <string name="limits_today_unknown" formatted="false">ยังไม่ได้รับเวลาใช้งานของวันนี้</string>
-    <string name="limits_total_hint" formatted="false">เมื่อหมดเวลา ใช้ได้เฉพาะโทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึก</string>
+    <string name="limits_total_hint" formatted="false">เมื่อหมดเวลา ใช้ได้เฉพาะการโทรและแอปที่อนุญาต</string>
     <string name="limits_total_title" formatted="false">เวลาต่อวันของทั้งเครื่อง</string>
+    <string name="limits_unblock_all" formatted="false">ปลดทั้งหมด</string>
     <string name="limits_unlock" formatted="false">ปลดล็อก 30 นาที</string>
     <string name="limits_unlocked_until">ปลดล็อกถึง %1$s</string>
     <string name="list_loading" formatted="false">กำลังโหลด…</string>
@@ -214,8 +226,8 @@
     <string name="lock_button" formatted="false">ล็อกตอนนี้</string>
     <string name="lock_done" formatted="false">ล็อกแล้ว</string>
     <string name="lock_needs_blocker" formatted="false">เปิด KidCare ในโทรศัพท์ของลูกแล้วเปิดการช่วยเหลือพิเศษจึงจะล็อกได้</string>
-    <string name="lock_off_desc" formatted="false">ล็อกทันที ยังใช้โทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึกได้</string>
-    <string name="lock_on_desc" formatted="false">ใช้ได้เฉพาะโทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึก</string>
+    <string name="lock_off_desc" formatted="false">ล็อกทันที ยังโทรและใช้แอปที่อนุญาตได้</string>
+    <string name="lock_on_desc" formatted="false">ใช้ได้เฉพาะการโทรและแอปที่อนุญาต</string>
     <string name="lock_release_button" formatted="false">ปลดล็อก</string>
     <string name="lock_released" formatted="false">ปลดล็อกแล้ว ข้อจำกัดอื่นยังใช้อยู่</string>
     <string name="lock_title_off" formatted="false">ล็อกโทรศัพท์ของลูก</string>

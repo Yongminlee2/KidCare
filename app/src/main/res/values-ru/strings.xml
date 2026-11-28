@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Есть новость</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Звонки, сообщения, камера, часы, будильник и заметки доступны</string>
+    <string name="block_allowed_hint" formatted="false">Можно звонить и пользоваться разрешёнными приложениями</string>
     <string name="block_app" formatted="false">Время этого приложения на сегодня закончилось</string>
     <string name="block_blocked" formatted="false">Родители запретили это приложение</string>
     <string name="block_home" formatted="false">На главный экран</string>
@@ -172,10 +172,13 @@
     <string name="limit_perm_accessibility_title" formatted="false">Спец. возможности (лимиты)</string>
     <string name="limit_perm_guard_title" formatted="false">Защита от удаления</string>
     <string name="limit_perm_usage_title" formatted="false">Доступ к статистике</string>
+    <string name="limits_always" formatted="false">Доступно при блокировке</string>
+    <string name="limits_always_choice" formatted="false">Разрешать при блокировке</string>
     <string name="limits_app_row_format">Сегодня %1$s · Лимит %2$s</string>
-    <string name="limits_apps_hint" formatted="false">Включите переключатель, чтобы запретить. Нажмите на название, чтобы задать время на день</string>
+    <string name="limits_apps_hint" formatted="false">Переключатель запрещает. Нажмите на название: разрешить при блокировке или задать время</string>
     <string name="limits_apps_title" formatted="false">Запрет приложений</string>
     <string name="limits_asking" formatted="false">Запрашиваем телефон ребёнка…</string>
+    <string name="limits_block_all" formatted="false">Запретить все</string>
     <string name="limits_block_app" formatted="false">Запрет</string>
     <string name="limits_block_choice" formatted="false">Запретить полностью</string>
     <string name="limits_blocked" formatted="false">Запрещено</string>
@@ -183,6 +186,13 @@
     <string name="limits_child_outdated" formatted="false">Обновите KidCare на телефоне ребёнка, чтобы это заработало</string>
     <string name="limits_discard_confirm" formatted="false">Выйти</string>
     <string name="limits_discard_title" formatted="false">Выйти без сохранения?</string>
+    <string name="limits_favorite_delete" formatted="false">Удалить список</string>
+    <string name="limits_favorite_hint" formatted="false">Нажмите, чтобы запретить только эти приложения. Удерживайте, чтобы изменить или удалить</string>
+    <string name="limits_favorite_name" formatted="false">Название (напр. Уроки)</string>
+    <string name="limits_favorite_need_blocked" formatted="false">Сначала включите переключатели приложений</string>
+    <string name="limits_favorite_save" formatted="false">+ Сохранить список</string>
+    <string name="limits_favorite_update" formatted="false">Заменить текущими запретами</string>
+    <string name="limits_favorites" formatted="false">Сохранённые списки</string>
     <string name="limits_guard_missing" formatted="false">Включите на телефоне ребёнка защиту от удаления, чтобы приложение нельзя было удалить</string>
     <string name="limits_ios" formatted="false">Ограничения недоступны, если у ребёнка iPhone</string>
     <string name="limits_night_end" formatted="false">До</string>
@@ -190,6 +200,7 @@
     <string name="limits_night_title" formatted="false">Ночной запрет</string>
     <string name="limits_no_answer" formatted="false">Телефон ребёнка пока не отвечает</string>
     <string name="limits_none" formatted="false">Без лимита</string>
+    <string name="limits_normal_choice" formatted="false">Обычно (запрещено при блокировке)</string>
     <string name="limits_open_button" formatted="false">Запрет приложений · Экранное время</string>
     <string name="limits_permission_missing" formatted="false">Откройте KidCare на телефоне ребёнка и включите доступ к статистике и спец. возможности, иначе ограничения не работают</string>
     <string name="limits_refresh" formatted="false">Обновить</string>
@@ -202,8 +213,9 @@
     <string name="limits_title" formatted="false">Приложения · Время</string>
     <string name="limits_today_format">Сегодня: %1$s</string>
     <string name="limits_today_unknown" formatted="false">Данные за сегодня ещё не получены</string>
-    <string name="limits_total_hint" formatted="false">Когда время выйдет, останутся звонки, сообщения, камера, часы, будильник и заметки</string>
+    <string name="limits_total_hint" formatted="false">Потом доступны только звонки и разрешённые приложения</string>
     <string name="limits_total_title" formatted="false">Дневной лимит на весь телефон</string>
+    <string name="limits_unblock_all" formatted="false">Разрешить все</string>
     <string name="limits_unlock" formatted="false">Разблокировать на 30 мин</string>
     <string name="limits_unlocked_until">Разблокировано до %1$s</string>
     <string name="list_loading" formatted="false">Загрузка…</string>
@@ -214,8 +226,8 @@
     <string name="lock_button" formatted="false">Заблокировать</string>
     <string name="lock_done" formatted="false">Заблокировано</string>
     <string name="lock_needs_blocker" formatted="false">Откройте KidCare на телефоне ребёнка и включите специальные возможности</string>
-    <string name="lock_off_desc" formatted="false">Блокирует сразу. Звонки, сообщения, камера, часы, будильник и заметки доступны</string>
-    <string name="lock_on_desc" formatted="false">Доступны только звонки, сообщения, камера, часы, будильник и заметки</string>
+    <string name="lock_off_desc" formatted="false">Блокирует сразу. Звонки и разрешённые приложения доступны</string>
+    <string name="lock_on_desc" formatted="false">Доступны только звонки и разрешённые приложения</string>
     <string name="lock_release_button" formatted="false">Разблокировать</string>
     <string name="lock_released" formatted="false">Разблокировано. Остальные ограничения действуют</string>
     <string name="lock_title_off" formatted="false">Заблокировать телефон ребёнка</string>

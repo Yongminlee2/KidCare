@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Il y a du nouveau</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Téléphone, messages, appareil photo, horloge, alarmes et notes restent disponibles</string>
+    <string name="block_allowed_hint" formatted="false">Tu peux toujours appeler et utiliser les applis autorisées</string>
     <string name="block_app" formatted="false">Le temps du jour pour cette appli est épuisé</string>
     <string name="block_blocked" formatted="false">Tes parents ont bloqué cette appli</string>
     <string name="block_home" formatted="false">Retour à l\'accueil</string>
@@ -172,10 +172,13 @@
     <string name="limit_perm_accessibility_title" formatted="false">Accessibilité (limites)</string>
     <string name="limit_perm_guard_title" formatted="false">Protection contre la désinstallation</string>
     <string name="limit_perm_usage_title" formatted="false">Accès aux données d\'utilisation</string>
+    <string name="limits_always" formatted="false">Disponible même verrouillé</string>
+    <string name="limits_always_choice" formatted="false">Autoriser même verrouillé</string>
     <string name="limits_app_row_format">Aujourd\'hui %1$s · Limite %2$s</string>
-    <string name="limits_apps_hint" formatted="false">Activez l\'interrupteur pour bloquer. Touchez le nom pour fixer une durée par jour</string>
+    <string name="limits_apps_hint" formatted="false">Activez pour bloquer. Touchez le nom pour l\'autoriser verrouillé ou fixer une durée</string>
     <string name="limits_apps_title" formatted="false">Bloquer des applis</string>
     <string name="limits_asking" formatted="false">Interrogation du téléphone de votre enfant…</string>
+    <string name="limits_block_all" formatted="false">Tout bloquer</string>
     <string name="limits_block_app" formatted="false">Bloquer</string>
     <string name="limits_block_choice" formatted="false">Bloquer complètement</string>
     <string name="limits_blocked" formatted="false">Bloquée</string>
@@ -183,6 +186,13 @@
     <string name="limits_child_outdated" formatted="false">Mettez à jour KidCare sur le téléphone de votre enfant pour l\'appliquer</string>
     <string name="limits_discard_confirm" formatted="false">Quitter</string>
     <string name="limits_discard_title" formatted="false">Quitter sans enregistrer ?</string>
+    <string name="limits_favorite_delete" formatted="false">Supprimer la liste</string>
+    <string name="limits_favorite_hint" formatted="false">Touchez pour bloquer exactement ces applis. Appui long pour modifier ou supprimer</string>
+    <string name="limits_favorite_name" formatted="false">Nom (ex. Devoirs)</string>
+    <string name="limits_favorite_need_blocked" formatted="false">Activez d\'abord les applis à bloquer</string>
+    <string name="limits_favorite_save" formatted="false">+ Enregistrer la liste</string>
+    <string name="limits_favorite_update" formatted="false">Remplacer par les blocages actuels</string>
+    <string name="limits_favorites" formatted="false">Listes enregistrées</string>
     <string name="limits_guard_missing" formatted="false">Activez aussi la protection contre la désinstallation sur le téléphone de l\'enfant</string>
     <string name="limits_ios" formatted="false">Les limites ne sont pas disponibles pour un enfant sur iPhone</string>
     <string name="limits_night_end" formatted="false">À</string>
@@ -190,6 +200,7 @@
     <string name="limits_night_title" formatted="false">Pas de téléphone la nuit</string>
     <string name="limits_no_answer" formatted="false">Le téléphone de votre enfant ne répond pas encore</string>
     <string name="limits_none" formatted="false">Sans limite</string>
+    <string name="limits_normal_choice" formatted="false">Normal (bloquée avec le téléphone)</string>
     <string name="limits_open_button" formatted="false">Bloquer des applis · Temps d\'écran</string>
     <string name="limits_permission_missing" formatted="false">Ouvrez KidCare sur le téléphone de votre enfant et activez l\'accès aux données d\'utilisation et l\'accessibilité, sinon les limites ne marchent pas</string>
     <string name="limits_refresh" formatted="false">Actualiser</string>
@@ -202,8 +213,9 @@
     <string name="limits_title" formatted="false">Applis · Temps d\'écran</string>
     <string name="limits_today_format">%1$s utilisés aujourd\'hui</string>
     <string name="limits_today_unknown" formatted="false">Le temps d\'écran du jour n\'est pas encore arrivé</string>
-    <string name="limits_total_hint" formatted="false">Une fois écoulé, seuls téléphone, messages, appareil photo, horloge, alarmes et notes fonctionnent</string>
+    <string name="limits_total_hint" formatted="false">Ensuite, seuls les appels et les applis autorisées fonctionnent</string>
     <string name="limits_total_title" formatted="false">Limite quotidienne du téléphone</string>
+    <string name="limits_unblock_all" formatted="false">Tout débloquer</string>
     <string name="limits_unlock" formatted="false">Débloquer 30 min</string>
     <string name="limits_unlocked_until">Débloqué jusqu\'à %1$s</string>
     <string name="list_loading" formatted="false">Chargement…</string>
@@ -214,8 +226,8 @@
     <string name="lock_button" formatted="false">Verrouiller maintenant</string>
     <string name="lock_done" formatted="false">Verrouillé</string>
     <string name="lock_needs_blocker" formatted="false">Ouvrez KidCare sur le téléphone de l\'enfant et activez l\'accessibilité pour le verrouiller</string>
-    <string name="lock_off_desc" formatted="false">Verrouille aussitôt. Téléphone, messages, appareil photo, horloge, alarmes et notes restent disponibles</string>
-    <string name="lock_on_desc" formatted="false">Seuls le téléphone, les messages, l\'appareil photo, l\'horloge, les alarmes et les notes fonctionnent</string>
+    <string name="lock_off_desc" formatted="false">Verrouille aussitôt. Les appels et les applis autorisées restent disponibles</string>
+    <string name="lock_on_desc" formatted="false">Seuls les appels et les applis autorisées fonctionnent</string>
     <string name="lock_release_button" formatted="false">Déverrouiller</string>
     <string name="lock_released" formatted="false">Déverrouillé. Les autres limites restent actives</string>
     <string name="lock_title_off" formatted="false">Verrouiller le téléphone de l\'enfant</string>

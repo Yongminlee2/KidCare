@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Es gibt etwas Neues</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Telefon, SMS, Kamera, Uhr, Wecker und Notizen gehen weiter</string>
+    <string name="block_allowed_hint" formatted="false">Anrufe und erlaubte Apps gehen weiter</string>
     <string name="block_app" formatted="false">Die Zeit für diese App ist heute aufgebraucht</string>
     <string name="block_blocked" formatted="false">Deine Eltern haben diese App gesperrt</string>
     <string name="block_home" formatted="false">Zum Startbildschirm</string>
@@ -172,10 +172,13 @@
     <string name="limit_perm_accessibility_title" formatted="false">Bedienungshilfen (Zeitlimits)</string>
     <string name="limit_perm_guard_title" formatted="false">Deinstallationsschutz</string>
     <string name="limit_perm_usage_title" formatted="false">Nutzungszugriff</string>
+    <string name="limits_always" formatted="false">Auch gesperrt nutzbar</string>
+    <string name="limits_always_choice" formatted="false">Auch gesperrt erlauben</string>
     <string name="limits_app_row_format">Heute %1$s · Limit %2$s</string>
-    <string name="limits_apps_hint" formatted="false">Schalter an sperrt die App. Auf den Namen tippen für ein Tageslimit</string>
+    <string name="limits_apps_hint" formatted="false">Schalter an sperrt. Name antippen: auch gesperrt erlauben oder Tageslimit</string>
     <string name="limits_apps_title" formatted="false">Apps sperren</string>
     <string name="limits_asking" formatted="false">Handy deines Kindes wird abgefragt…</string>
+    <string name="limits_block_all" formatted="false">Alle sperren</string>
     <string name="limits_block_app" formatted="false">Sperren</string>
     <string name="limits_block_choice" formatted="false">Ganz sperren</string>
     <string name="limits_blocked" formatted="false">Gesperrt</string>
@@ -183,6 +186,13 @@
     <string name="limits_child_outdated" formatted="false">Aktualisiere KidCare auf dem Handy deines Kindes, damit es wirkt</string>
     <string name="limits_discard_confirm" formatted="false">Verlassen</string>
     <string name="limits_discard_title" formatted="false">Ohne Speichern verlassen?</string>
+    <string name="limits_favorite_delete" formatted="false">Liste löschen</string>
+    <string name="limits_favorite_hint" formatted="false">Tippen sperrt genau diese Apps. Lange drücken zum Ändern oder Löschen</string>
+    <string name="limits_favorite_name" formatted="false">Name der Liste (z. B. Lernzeit)</string>
+    <string name="limits_favorite_need_blocked" formatted="false">Schalte zuerst die zu sperrenden Apps ein</string>
+    <string name="limits_favorite_save" formatted="false">+ Aktuelle Liste speichern</string>
+    <string name="limits_favorite_update" formatted="false">Durch aktuelle Sperren ersetzen</string>
+    <string name="limits_favorites" formatted="false">Gespeicherte Listen</string>
     <string name="limits_guard_missing" formatted="false">Aktiviere auch den Deinstallationsschutz auf dem Handy deines Kindes</string>
     <string name="limits_ios" formatted="false">Für Kinder mit iPhone sind keine Zeitlimits möglich</string>
     <string name="limits_night_end" formatted="false">Bis</string>
@@ -190,6 +200,7 @@
     <string name="limits_night_title" formatted="false">Nachtruhe</string>
     <string name="limits_no_answer" formatted="false">Das Handy deines Kindes antwortet noch nicht</string>
     <string name="limits_none" formatted="false">Kein Limit</string>
+    <string name="limits_normal_choice" formatted="false">Normal (bei Sperre gesperrt)</string>
     <string name="limits_open_button" formatted="false">Apps sperren · Bildschirmzeit</string>
     <string name="limits_permission_missing" formatted="false">Öffne KidCare auf dem Handy deines Kindes und aktiviere Nutzungszugriff und Bedienungshilfen, sonst wirken die Limits nicht</string>
     <string name="limits_refresh" formatted="false">Aktualisieren</string>
@@ -202,8 +213,9 @@
     <string name="limits_title" formatted="false">Apps · Bildschirmzeit</string>
     <string name="limits_today_format">Heute %1$s genutzt</string>
     <string name="limits_today_unknown" formatted="false">Die heutige Nutzungszeit ist noch nicht angekommen</string>
-    <string name="limits_total_hint" formatted="false">Danach gehen nur Telefon, SMS, Kamera, Uhr, Wecker und Notizen</string>
+    <string name="limits_total_hint" formatted="false">Danach gehen nur Anrufe und erlaubte Apps</string>
     <string name="limits_total_title" formatted="false">Tageslimit für das ganze Handy</string>
+    <string name="limits_unblock_all" formatted="false">Alle freigeben</string>
     <string name="limits_unlock" formatted="false">30 Min. freigeben</string>
     <string name="limits_unlocked_until">Freigegeben bis %1$s</string>
     <string name="list_loading" formatted="false">Wird geladen…</string>
@@ -214,8 +226,8 @@
     <string name="lock_button" formatted="false">Jetzt sperren</string>
     <string name="lock_done" formatted="false">Gesperrt</string>
     <string name="lock_needs_blocker" formatted="false">Öffne KidCare auf dem Handy deines Kindes und aktiviere die Bedienungshilfe</string>
-    <string name="lock_off_desc" formatted="false">Sperrt sofort. Telefon, SMS, Kamera, Uhr, Wecker und Notizen gehen weiter</string>
-    <string name="lock_on_desc" formatted="false">Nur Telefon, SMS, Kamera, Uhr, Wecker und Notizen funktionieren</string>
+    <string name="lock_off_desc" formatted="false">Sperrt sofort. Anrufe und erlaubte Apps gehen weiter</string>
+    <string name="lock_on_desc" formatted="false">Nur Anrufe und erlaubte Apps funktionieren</string>
     <string name="lock_release_button" formatted="false">Entsperren</string>
     <string name="lock_released" formatted="false">Entsperrt. Deine anderen Limits gelten weiter</string>
     <string name="lock_title_off" formatted="false">Handy deines Kindes sperren</string>

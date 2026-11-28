@@ -3,6 +3,7 @@ package com.kidcare.family.child
 import android.content.Context
 import android.content.SharedPreferences
 import com.kidcare.family.logic.UsageLimits
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -26,6 +27,8 @@ class LimitStore(context: Context) {
             .put("nightEnd", limits.nightEndMinute)
             .put("unlockUntil", limits.unlockUntil)
             .put("locked", limits.locked)
+            .put("alwaysOn", JSONArray(limits.alwaysOn))
+            .put("lockable", JSONArray(limits.lockable))
         prefs.edit().putString(KEY_FAMILY, familyId).putString(KEY_JSON, json.toString()).apply()
     }
 
@@ -43,6 +46,8 @@ class LimitStore(context: Context) {
                 nightEndMinute = json.getInt("nightEnd"),
                 unlockUntil = json.getLong("unlockUntil"),
                 locked = json.optBoolean("locked"),
+                alwaysOn = json.optJSONArray("alwaysOn").toStringSet(),
+                lockable = json.optJSONArray("lockable").toStringSet(),
             )
         }.getOrDefault(UsageLimits())
     }
@@ -53,6 +58,9 @@ class LimitStore(context: Context) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
         return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
+
+    private fun JSONArray?.toStringSet(): Set<String> =
+        if (this == null) emptySet() else (0 until length()).mapTo(HashSet()) { getString(it) }
 
     private companion object {
         const val KEY_FAMILY = "family_id"

@@ -1,18 +1,24 @@
 package com.kidcare.family.guardian
 
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.text.InputFilter
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.util.Log
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -25,6 +31,7 @@ import com.kidcare.family.core.LimitRepository
 import com.kidcare.family.core.RoleStore
 import com.kidcare.family.core.errorMessage
 import com.kidcare.family.core.model.AppLimitDoc
+import com.kidcare.family.core.model.FavoriteDoc
 import com.kidcare.family.core.model.LimitsDoc
 import com.kidcare.family.core.model.UsageDoc
 import com.kidcare.family.databinding.ActivityLimitsBinding
@@ -34,9 +41,11 @@ import java.text.DateFormat
 import java.time.ZoneId
 import java.util.Date
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -64,6 +73,11 @@ class LimitsActivity : AppCompatActivity() {
     private var isIosChild = false
     private var childOutdated = false
     private var ribbonGrown = false
+
+    /** 아이 폰의 앱 아이콘(패키지 → 그림). */
+    private var icons: Map<String, Bitmap> = emptyMap()
+    private var iconsVersion = ""
+    private var iconsJob: Job? = null
     private var usageJob: Job? = null
     private var saveJob: Job? = null
 
@@ -95,6 +109,10 @@ class LimitsActivity : AppCompatActivity() {
         })
         binding.refreshButton.setOnClickListener { askUsage() }
         binding.unlockButton.setOnClickListener { toggleUnlock() }
+        binding.blockAllButton.setOnClickListener { blockAll() }
+        binding.unblockAllButton.setOnClickListener {
+            changeAndSave(draft.copy(apps = draft.apps.filterNot { it.minutes == 0 }))
+        }
         binding.saveButton.setOnClickListener { save() }
         binding.totalSwitch.setOnClickListener {
             draft = draft.copy(totalMinutes = if (binding.totalSwitch.isChecked) DEFAULT_TOTAL_MINUTES else 0)
@@ -157,6 +175,29 @@ class LimitsActivity : AppCompatActivity() {
         render()
         LimitRepository.fetchUsage(familyId, childUid, source)?.let { usage = it }
         render()
+        loadIcons()
+    }
+
+    private fun loadIcons() {
+        val version = usage?.iconsVersion.orEmpty()
+        if (version.isEmpty() || version == iconsVersion || iconsJob?.isActive == true) return
+        iconsJob = lifecycleScope.launch {
+            try {
+                val doc = LimitRepository.fetchIcons(familyId, childUid, version) ?: return@launch
+                icons = withContext(Dispatchers.Default) {
+                    doc.icons.mapNotNull { icon ->
+                        val bytes = icon.image.toBytes()
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { icon.packageName to it }
+                    }.toMap()
+                }
+                iconsVersion = doc.version
+                render()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "앱 아이콘을 못 받았다", e)
+            }
+        }
     }
 
     /** 아이 폰에 오늘 사용 시간을 올려 달라고 하고, 대답이 오면 다시 그린다. */
@@ -176,6 +217,7 @@ class LimitsActivity : AppCompatActivity() {
         val result = ChildApply.refreshUsage(familyId, childUid)
         childOutdated = result.answer == ChildApply.Answer.OUTDATED
         result.usage?.let { usage = it }
+        loadIcons()
         return result.answer
     }
 
@@ -307,6 +349,9 @@ class LimitsActivity : AppCompatActivity() {
         // 흰 바탕 버튼의 꺼진 회색은 색 카드 위에서 얼룩처럼 보여, 바탕은 두고 흐리게만 한다.
         binding.unlockButton.backgroundTintList = ColorStateList.valueOf(color(R.color.on_hero))
         binding.unlockButton.alpha = if (binding.unlockButton.isEnabled) 1f else 0.45f
+        renderFavorites(loaded)
+        binding.blockAllButton.isEnabled = loaded
+        binding.unblockAllButton.isEnabled = loaded && draft.apps.any { it.minutes == 0 }
         renderApps(loaded)
         binding.saveButton.isEnabled = loaded && dirty
     }
@@ -383,9 +428,16 @@ class LimitsActivity : AppCompatActivity() {
             val row = ItemAppLimitBinding.inflate(layoutInflater, binding.appList, false)
             val limit = limits[pkg]?.minutes
             val blocked = limit == 0
+            val basic = used[pkg]?.basic == true
+            val exempt = isExempt(pkg, basic)
             row.appName.text = label
             row.appInitial.text = label.take(1).uppercase()
             row.appInitial.backgroundTintList = ColorStateList.valueOf(appColor(pkg))
+            icons[pkg]?.let {
+                row.appIcon.setImageBitmap(it)
+                row.appIcon.visibility = View.VISIBLE
+                row.appInitial.visibility = View.INVISIBLE
+            }
             row.appRow.setBackgroundColor(
                 color(if (blocked) R.color.berry_soft else R.color.paper_card),
             )
@@ -393,24 +445,57 @@ class LimitsActivity : AppCompatActivity() {
             row.appBar.setIndicatorColor(appColor(pkg))
             if (longest > 0) row.appBar.progress = (minutes * 100 / longest).coerceAtLeast(3)
             val usedText = if (measured) duration(minutes) else "—"
-            row.appDetail.text = when {
+            val rule = when {
                 blocked -> getString(R.string.limits_blocked)
                 limit != null -> getString(R.string.limits_app_row_format, usedText, duration(limit))
-                // 위 형식에 "제한 없음"을 끼우면 "제한 제한 없음"이 된다.
-                measured -> getString(R.string.limits_today_format, usedText) +
-                    " · " + getString(R.string.limits_none)
+                exempt -> getString(R.string.limits_always)
                 else -> getString(R.string.limits_none)
+            }
+            // 시간 제한 형식에는 오늘 사용 시간이 이미 들어 있다.
+            row.appDetail.text = if (measured && !blocked && limit == null) {
+                getString(R.string.limits_today_format, usedText) + " · " + rule
+            } else {
+                rule
             }
             row.appBlockSwitch.isChecked = blocked
             row.appBlockSwitch.setOnClickListener {
                 setAppLimit(pkg, label, if (row.appBlockSwitch.isChecked) 0 else null)
             }
-            row.appRow.setOnClickListener {
-                pickMinutes(label, APP_CHOICES, limit ?: NO_LIMIT) { chosen ->
-                    setAppLimit(pkg, label, chosen.takeIf { it != NO_LIMIT })
-                }
-            }
+            row.appRow.setOnClickListener { pickPolicy(pkg, label, basic) }
             binding.appList.addView(row.root)
+        }
+    }
+
+    /** 설정 앱은 "잠가도 쓰기"가 없다 — 열려 있으면 아이가 이 기능을 끈다. */
+    private fun isExempt(pkg: String, basic: Boolean): Boolean =
+        pkg != SETTINGS_PACKAGE && (pkg in draft.alwaysOn || (basic && pkg !in draft.lockable))
+
+    /** 앱 하나를 어떻게 할지: 보통 / 잠가도 쓰기 / 막기 / 하루 시간. */
+    private fun pickPolicy(pkg: String, label: String, basic: Boolean) {
+        val limit = draft.apps.firstOrNull { it.packageName == pkg }?.minutes
+        val choices = if (pkg == SETTINGS_PACKAGE) APP_CHOICES.filter { it != ALWAYS }.toIntArray()
+        else APP_CHOICES
+        val current = limit ?: if (isExempt(pkg, basic)) ALWAYS else NO_LIMIT
+        pickMinutes(label, choices, current) { chosen ->
+            val rest = draft.apps.filterNot { it.packageName == pkg }
+            when (chosen) {
+                NO_LIMIT -> {
+                    draft = draft.copy(
+                        apps = rest,
+                        alwaysOn = draft.alwaysOn - pkg,
+                        lockable = if (basic) (draft.lockable - pkg) + pkg else draft.lockable,
+                    )
+                }
+                ALWAYS -> {
+                    draft = draft.copy(
+                        apps = rest,
+                        alwaysOn = if (basic) draft.alwaysOn else (draft.alwaysOn - pkg) + pkg,
+                        lockable = draft.lockable - pkg,
+                    )
+                }
+                else -> draft = draft.copy(apps = rest + AppLimitDoc(pkg, label, chosen))
+            }
+            render()
         }
     }
 
@@ -423,12 +508,131 @@ class LimitsActivity : AppCompatActivity() {
         render()
     }
 
+    // ------------------------------------------------------------------ 한 번에 막기·즐겨찾기
+
+    /** 바꾸고 바로 저장해 아이 폰에 건다. 저장 중이면 아무것도 바꾸지 않는다. */
+    private fun changeAndSave(changed: LimitsDoc) {
+        if (saved == null || saveJob?.isActive == true) return
+        draft = changed
+        render()
+        save()
+    }
+
+    private fun appLabel(pkg: String): String =
+        usage?.apps?.firstOrNull { it.packageName == pkg }?.label
+            ?: draft.apps.firstOrNull { it.packageName == pkg }?.label ?: pkg
+
+    /** "잠가도 쓰기"를 뺀 모든 앱을 막는다. */
+    private fun blockAll() {
+        val targets = usage?.apps.orEmpty()
+            .filter { !isExempt(it.packageName, it.basic) }
+        val names = targets.mapTo(HashSet()) { it.packageName }
+        changeAndSave(
+            draft.copy(
+                apps = draft.apps.filterNot { it.packageName in names } +
+                    targets.map { AppLimitDoc(it.packageName, it.label, 0) },
+            ),
+        )
+    }
+
+    private fun blockedPackages(): List<String> =
+        draft.apps.filter { it.minutes == 0 }.map { it.packageName }
+
+    private fun renderFavorites(loaded: Boolean) {
+        binding.favoriteChips.removeAllViews()
+        if (!loaded) return
+        val blockedNow = blockedPackages().toSet()
+        for (favorite in draft.favorites) {
+            val active = favorite.packages.toSet() == blockedNow
+            val chip = Chip(this)
+            chip.text = "${favorite.name} (${favorite.packages.size})"
+            chip.chipBackgroundColor = ColorStateList.valueOf(
+                color(if (active) R.color.berry_soft else R.color.paper_card),
+            )
+            chip.setOnClickListener { applyFavorite(favorite) }
+            chip.setOnLongClickListener {
+                manageFavorite(favorite)
+                true
+            }
+            binding.favoriteChips.addView(chip)
+        }
+        val add = Chip(this)
+        add.text = getString(R.string.limits_favorite_save)
+        add.chipBackgroundColor = ColorStateList.valueOf(color(R.color.sky_soft))
+        add.setOnClickListener { nameNewFavorite() }
+        binding.favoriteChips.addView(add)
+    }
+
+    /** 막은 앱을 이 묶음과 똑같게 만든다. 앱별 하루 시간은 묶음에 든 앱만 바뀐다. */
+    private fun applyFavorite(favorite: FavoriteDoc) {
+        val rest = draft.apps.filterNot { it.minutes == 0 || it.packageName in favorite.packages }
+        changeAndSave(
+            draft.copy(
+                apps = rest + favorite.packages.map { AppLimitDoc(it, appLabel(it), 0) },
+            ),
+        )
+    }
+
+    private fun nameNewFavorite() {
+        val blocked = blockedPackages()
+        if (blocked.isEmpty()) {
+            showStatus(getString(R.string.limits_favorite_need_blocked))
+            return
+        }
+        val input = EditText(this)
+        input.hint = getString(R.string.limits_favorite_name)
+        input.isSingleLine = true
+        input.filters = arrayOf(InputFilter.LengthFilter(FAVORITE_NAME_LENGTH))
+        val frame = FrameLayout(this)
+        val side = (24 * resources.displayMetrics.density).toInt()
+        frame.setPadding(side, 0, side, 0)
+        frame.addView(input)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.limits_favorite_save)
+            .setView(frame)
+            .setPositiveButton(R.string.limits_save) { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isNotEmpty()) storeFavorite(FavoriteDoc(name, blocked))
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
+    }
+
+    /** 같은 이름이 있으면 그 자리를 바꾼다. */
+    private fun storeFavorite(favorite: FavoriteDoc) {
+        val index = draft.favorites.indexOfFirst { it.name == favorite.name }
+        val list = draft.favorites.toMutableList()
+        if (index >= 0) list[index] = favorite else list.add(favorite)
+        changeAndSave(draft.copy(favorites = list))
+    }
+
+    private fun manageFavorite(favorite: FavoriteDoc) {
+        val actions = arrayOf(
+            getString(R.string.limits_favorite_update),
+            getString(R.string.limits_favorite_delete),
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(favorite.name)
+            .setItems(actions) { _, which ->
+                if (which == 1) {
+                    changeAndSave(draft.copy(favorites = draft.favorites - favorite))
+                } else if (blockedPackages().isEmpty()) {
+                    showStatus(getString(R.string.limits_favorite_need_blocked))
+                } else {
+                    storeFavorite(favorite.copy(packages = blockedPackages()))
+                }
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
+    }
+
     private fun color(id: Int) = ContextCompat.getColor(this, id)
 
     private fun pickMinutes(title: String, choices: IntArray, current: Int, onPicked: (Int) -> Unit) {
         val names = choices.map {
             when (it) {
-                NO_LIMIT -> getString(R.string.limits_none)
+                NO_LIMIT -> getString(R.string.limits_normal_choice)
+                ALWAYS -> getString(R.string.limits_always_choice)
                 0 -> getString(R.string.limits_block_choice)
                 else -> duration(it)
             }
@@ -478,7 +682,10 @@ class LimitsActivity : AppCompatActivity() {
         const val DEFAULT_TOTAL_MINUTES = 180
         val TOTAL_CHOICES = intArrayOf(30, 60, 90, 120, 150, 180, 240, 300, 360, 480)
         const val NO_LIMIT = -1
-        val APP_CHOICES = intArrayOf(NO_LIMIT, 0, 15, 30, 45, 60, 90, 120, 180, 240)
+        const val ALWAYS = -2
+        const val SETTINGS_PACKAGE = "com.android.settings"
+        const val FAVORITE_NAME_LENGTH = 20
+        val APP_CHOICES = intArrayOf(NO_LIMIT, ALWAYS, 0, 15, 30, 45, 60, 90, 120, 180, 240)
         const val RIBBON_APPS = 4
         const val LEGEND_APPS = 3
         val APP_COLORS = intArrayOf(

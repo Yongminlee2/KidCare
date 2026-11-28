@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Hay una novedad</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Puedes usar teléfono, mensajes, cámara, reloj, alarmas y notas</string>
+    <string name="block_allowed_hint" formatted="false">Puedes llamar y usar las apps permitidas</string>
     <string name="block_app" formatted="false">Ya usaste el tiempo de hoy de esta app</string>
     <string name="block_blocked" formatted="false">Tus padres han bloqueado esta app</string>
     <string name="block_home" formatted="false">Ir al inicio</string>
@@ -172,10 +172,13 @@
     <string name="limit_perm_accessibility_title" formatted="false">Accesibilidad (límites)</string>
     <string name="limit_perm_guard_title" formatted="false">Protección contra desinstalación</string>
     <string name="limit_perm_usage_title" formatted="false">Acceso al uso</string>
+    <string name="limits_always" formatted="false">Disponible con bloqueo</string>
+    <string name="limits_always_choice" formatted="false">Permitir con bloqueo</string>
     <string name="limits_app_row_format">Hoy %1$s · Límite %2$s</string>
-    <string name="limits_apps_hint" formatted="false">Activa el interruptor para bloquear. Toca el nombre para fijar un tiempo diario</string>
+    <string name="limits_apps_hint" formatted="false">Activa para bloquear. Toca el nombre para permitirla con bloqueo o fijar un tiempo</string>
     <string name="limits_apps_title" formatted="false">Bloquear apps</string>
     <string name="limits_asking" formatted="false">Consultando el teléfono de tu hijo…</string>
+    <string name="limits_block_all" formatted="false">Bloquear todo</string>
     <string name="limits_block_app" formatted="false">Bloquear</string>
     <string name="limits_block_choice" formatted="false">Bloquear del todo</string>
     <string name="limits_blocked" formatted="false">Bloqueada</string>
@@ -183,6 +186,13 @@
     <string name="limits_child_outdated" formatted="false">Actualiza KidCare en el teléfono de tu hijo para que se aplique</string>
     <string name="limits_discard_confirm" formatted="false">Salir</string>
     <string name="limits_discard_title" formatted="false">¿Salir sin guardar?</string>
+    <string name="limits_favorite_delete" formatted="false">Borrar lista</string>
+    <string name="limits_favorite_hint" formatted="false">Toca para bloquear justo esas apps. Mantén pulsado para cambiar o borrar</string>
+    <string name="limits_favorite_name" formatted="false">Nombre (p. ej., Estudio)</string>
+    <string name="limits_favorite_need_blocked" formatted="false">Primero activa las apps que quieres bloquear</string>
+    <string name="limits_favorite_save" formatted="false">+ Guardar lista actual</string>
+    <string name="limits_favorite_update" formatted="false">Reemplazar por los bloqueos actuales</string>
+    <string name="limits_favorites" formatted="false">Listas guardadas</string>
     <string name="limits_guard_missing" formatted="false">Activa también la protección contra desinstalación en el teléfono de tu hijo</string>
     <string name="limits_ios" formatted="false">No se pueden poner límites a un niño que usa iPhone</string>
     <string name="limits_night_end" formatted="false">Hasta</string>
@@ -190,6 +200,7 @@
     <string name="limits_night_title" formatted="false">Sin móvil por la noche</string>
     <string name="limits_no_answer" formatted="false">El teléfono de tu hijo aún no responde</string>
     <string name="limits_none" formatted="false">Sin límite</string>
+    <string name="limits_normal_choice" formatted="false">Normal (se bloquea con el teléfono)</string>
     <string name="limits_open_button" formatted="false">Bloquear apps · Tiempo de uso</string>
     <string name="limits_permission_missing" formatted="false">Abre KidCare en el teléfono de tu hijo y activa el acceso al uso y la accesibilidad; si no, los límites no funcionan</string>
     <string name="limits_refresh" formatted="false">Actualizar</string>
@@ -202,8 +213,9 @@
     <string name="limits_title" formatted="false">Apps · Tiempo de uso</string>
     <string name="limits_today_format">%1$s usados hoy</string>
     <string name="limits_today_unknown" formatted="false">Aún no llega el tiempo de uso de hoy</string>
-    <string name="limits_total_hint" formatted="false">Al agotarse solo funcionan teléfono, mensajes, cámara, reloj, alarmas y notas</string>
+    <string name="limits_total_hint" formatted="false">Al agotarse solo funcionan llamadas y apps permitidas</string>
     <string name="limits_total_title" formatted="false">Límite diario del teléfono</string>
+    <string name="limits_unblock_all" formatted="false">Desbloquear todo</string>
     <string name="limits_unlock" formatted="false">Desbloquear 30 min</string>
     <string name="limits_unlocked_until">Desbloqueado hasta las %1$s</string>
     <string name="list_loading" formatted="false">Cargando…</string>
@@ -214,8 +226,8 @@
     <string name="lock_button" formatted="false">Bloquear ahora</string>
     <string name="lock_done" formatted="false">Bloqueado</string>
     <string name="lock_needs_blocker" formatted="false">Abre KidCare en el teléfono de tu hijo y activa Accesibilidad para bloquearlo</string>
-    <string name="lock_off_desc" formatted="false">Se bloquea al instante. Teléfono, mensajes, cámara, reloj, alarmas y notas siguen disponibles</string>
-    <string name="lock_on_desc" formatted="false">Solo funcionan teléfono, mensajes, cámara, reloj, alarmas y notas</string>
+    <string name="lock_off_desc" formatted="false">Se bloquea al instante. Llamadas y apps permitidas siguen disponibles</string>
+    <string name="lock_on_desc" formatted="false">Solo funcionan llamadas y apps permitidas</string>
     <string name="lock_release_button" formatted="false">Desbloquear</string>
     <string name="lock_released" formatted="false">Desbloqueado. Los demás límites siguen activos</string>
     <string name="lock_title_off" formatted="false">Bloquear el teléfono de tu hijo</string>

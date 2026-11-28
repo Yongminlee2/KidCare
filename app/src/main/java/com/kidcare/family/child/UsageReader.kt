@@ -7,13 +7,20 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
+import com.google.firebase.firestore.Blob
+import com.kidcare.family.core.model.AppIconDoc
 import com.kidcare.family.logic.UsageCalculator
 import com.kidcare.family.logic.UsageEvent
+import com.kidcare.family.logic.UsageLimits
+import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -93,7 +100,7 @@ class UsageReader(private val context: Context) {
         // 전체 잠금 중에는 이 예외가 없다 — 설정이 열려 있으면 아이가 잠금을 꺼 버린다.
         if (packageName == SETTINGS_PACKAGE && !locked && !hasUsageAccess()) return false
         return packages.getLaunchIntentForPackage(packageName) != null &&
-            packageName !in alwaysAllowed()
+            packageName !in essentialApps()
     }
 
     private fun launchers() = packages.queryIntentActivities(
@@ -101,33 +108,86 @@ class UsageReader(private val context: Context) {
     )
 
     /**
-     * 어떤 제한에도 안 걸리는 앱: 이 앱, 홈 화면, 시스템 화면, 전화·연락처·긴급전화, 문자,
-     * 기본 카메라, 시계·알람, 메모. 전체 잠금 중에도 이것들은 쓸 수 있다.
+     * 어떤 제한에도 안 걸리고 부모도 막을 수 없는 것: 이 앱, 홈 화면, 시스템 화면, 전화·긴급전화.
+     * 아이가 부모나 119 에 전화할 길은 어떤 설정으로도 닫지 않는다.
      *
-     * 시계를 넣는 이유: 밤 시간이 아침까지면 알람시계 화면까지 가려져 알람을 못 끈다.
      * 설정 앱은 홈 화면 후보(FallbackHome)로 잡히지만 일부러 뺀다 — 넣으면 막혀 있는 동안
      * 아이가 설정에서 이 기능을 꺼 버릴 수 있다.
      */
-    fun alwaysAllowed(): Set<String> {
+    fun essentialApps(): Set<String> {
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val homes = packages.queryIntentActivities(home, 0)
             .map { it.activityInfo.packageName }
             .filter { it != SETTINGS_PACKAGE }
         val dialer = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
-        val sms = Telephony.Sms.getDefaultSmsPackage(context)
         return buildSet {
             add(context.packageName)
             addAll(homes)
             dialer?.let { add(it) }
-            sms?.let { add(it) }
-            addAll(SYSTEM_ALLOWED)
+            addAll(ESSENTIAL)
         }
     }
 
-    /** 폰 전체 시간에 넣는 앱들의 합. 늘 되는 앱(전화 등)은 시간을 먹지 않는다. */
-    fun totalMillis(usage: Map<String, Long>): Long {
-        val counted = launchers().mapTo(HashSet()) { it.activityInfo.packageName } - alwaysAllowed()
-        return usage.filterKeys { it in counted }.values.sum()
+    /**
+     * 따로 정하지 않으면 잠가도 쓸 수 있는 기본 앱: 문자·연락처·카메라·시계·메모. 부모가 하나씩
+     * 바꿀 수 있다. 시계가 여기 있는 이유: 밤 시간이 아침까지면 알람시계 화면까지 가려져
+     * 알람을 못 끈다.
+     */
+    fun basicApps(): Set<String> {
+        val sms = Telephony.Sms.getDefaultSmsPackage(context)
+        return if (sms == null) BASIC else BASIC + sms
+    }
+
+    /** 전체 제한에서 빠지는 앱인가. 설정은 어떻게 골라도 빠지지 않는다. */
+    fun isExempt(packageName: String, limits: UsageLimits): Boolean =
+        packageName != SETTINGS_PACKAGE &&
+            limits.isExempt(packageName, packageName in basicApps())
+
+    /** 폰 전체 시간에 넣는 앱들의 합. 전화와 허용한 앱은 시간을 먹지 않는다. */
+    fun totalMillis(usage: Map<String, Long>, limits: UsageLimits): Long {
+        val counted = launchers().mapTo(HashSet()) { it.activityInfo.packageName } - essentialApps()
+        return usage.filterKeys { it in counted && !isExempt(it, limits) }.values.sum()
+    }
+
+    /** 앱 목록이나 앱 버전이 바뀌면 달라지는 값. 아이콘을 다시 올릴지 정한다. */
+    fun iconsVersion(): String {
+        val stamps = launchers().map { it.activityInfo.packageName }.distinct().sorted().map { pkg ->
+            val updated = runCatching { packages.getPackageInfo(pkg, 0).lastUpdateTime }.getOrDefault(0L)
+            "$pkg:$updated"
+        }
+        return "1-${stamps.hashCode()}"
+    }
+
+    /**
+     * 부모 화면에 보일 앱 아이콘. 이 폰에 보이는 모양 그대로 작은 그림으로 만든다.
+     *
+     * ponytail: 문서 하나에 담는다(Firestore 한 문서 1MiB). 넘치는 앱은 글자 아이콘으로 보인다 —
+     * 앱이 수백 개인 폰이 문제가 되면 문서를 나눈다.
+     */
+    fun appIcons(): List<AppIconDoc> {
+        val skip = essentialApps()
+        var total = 0
+        val result = ArrayList<AppIconDoc>()
+        for (info in launchers().distinctBy { it.activityInfo.packageName }) {
+            val pkg = info.activityInfo.packageName
+            if (pkg in skip) continue
+            val bytes = runCatching { render(info.loadIcon(packages)) }.getOrNull() ?: continue
+            total += bytes.size
+            if (total > MAX_ICON_BYTES) break
+            result.add(AppIconDoc(pkg, Blob.fromBytes(bytes)))
+        }
+        return result
+    }
+
+    private fun render(icon: Drawable): ByteArray {
+        val bitmap = Bitmap.createBitmap(ICON_PIXELS, ICON_PIXELS, Bitmap.Config.ARGB_8888)
+        icon.setBounds(0, 0, ICON_PIXELS, ICON_PIXELS)
+        icon.draw(Canvas(bitmap))
+        val out = ByteArrayOutputStream()
+        @Suppress("DEPRECATION")
+        bitmap.compress(Bitmap.CompressFormat.WEBP, 80, out)
+        bitmap.recycle()
+        return out.toByteArray()
     }
 
     private companion object {
@@ -143,19 +203,25 @@ class UsageReader(private val context: Context) {
         const val LOOKBACK_MILLIS = 12 * 60 * 60 * 1000L
         const val SETTINGS_PACKAGE = "com.android.settings"
 
-        val SYSTEM_ALLOWED = listOf(
+        const val ICON_PIXELS = 72
+        const val MAX_ICON_BYTES = 900_000
+
+        val ESSENTIAL = listOf(
             "com.android.systemui",
             // 전화·통화 화면
             "com.android.phone", "com.android.server.telecom", "com.android.incallui",
             "com.samsung.android.incallui", "com.samsung.android.dialer",
             "com.google.android.dialer", "com.android.dialer", "com.skt.prod.dialer",
-            // 카메라
-            "com.sec.android.app.camera", "com.android.camera", "com.android.camera2",
-            "com.google.android.GoogleCamera",
             // 긴급 상황·재난 알림
             "com.android.cellbroadcastreceiver", "com.google.android.cellbroadcastreceiver",
             "com.android.emergency", "com.sec.android.app.safetyassurance",
             "com.google.android.apps.safetyhub",
+        )
+
+        val BASIC = setOf(
+            // 카메라
+            "com.sec.android.app.camera", "com.android.camera", "com.android.camera2",
+            "com.google.android.GoogleCamera",
             // 시계·알람
             "com.sec.android.app.clockpackage", "com.google.android.deskclock", "com.android.deskclock",
             // 연락처

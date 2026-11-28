@@ -4,9 +4,11 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
+import com.kidcare.family.core.model.AppIconsDoc
 import com.kidcare.family.core.model.LimitsDoc
 import com.kidcare.family.core.model.UsageDoc
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -23,6 +25,7 @@ import kotlinx.coroutines.tasks.await
 object LimitRepository {
 
     private const val USAGE_DOC = "app-usage"
+    private const val ICONS_DOC = "app-icons"
 
     private val db: FirebaseFirestore get() = FirebaseFirestore.getInstance()
 
@@ -72,7 +75,10 @@ object LimitRepository {
 
     /** 정해 둔 시간·앱만 저장한다. 잠금과 풀어주기는 화면을 연 뒤에 바뀌었을 수 있어 안 건드린다. */
     suspend fun saveLimits(familyId: String, childUid: String, doc: LimitsDoc) {
-        val fields = listOf("totalMinutes", "apps", "nightEnabled", "nightStartMinute", "nightEndMinute")
+        val fields = listOf(
+            "totalMinutes", "apps", "nightEnabled", "nightStartMinute", "nightEndMinute",
+            "alwaysOn", "lockable", "favorites",
+        )
         limitsRef(familyId, childUid).set(doc, SetOptions.mergeFields(fields)).await()
     }
 
@@ -94,6 +100,26 @@ object LimitRepository {
         source: Source = Source.DEFAULT,
     ): UsageDoc? =
         usageRef(familyId, childUid).get(source).await().toObject(UsageDoc::class.java)
+
+    private fun iconsRef(familyId: String, childUid: String) =
+        child(familyId, childUid).collection("trails").document(ICONS_DOC)
+
+    suspend fun saveIcons(familyId: String, childUid: String, doc: AppIconsDoc) {
+        iconsRef(familyId, childUid).set(doc).await()
+    }
+
+    /** 폰에 받아 둔 것이 [version] 이면 서버를 다시 읽지 않는다(수백 KB 다). */
+    suspend fun fetchIcons(familyId: String, childUid: String, version: String): AppIconsDoc? {
+        val cached = try {
+            iconsRef(familyId, childUid).get(Source.CACHE).await().toObject(AppIconsDoc::class.java)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        if (cached?.version == version) return cached
+        return iconsRef(familyId, childUid).get().await().toObject(AppIconsDoc::class.java)
+    }
 
     suspend fun saveUsage(familyId: String, childUid: String, doc: UsageDoc) {
         usageRef(familyId, childUid).set(doc).await()

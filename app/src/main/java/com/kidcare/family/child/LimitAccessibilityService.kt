@@ -111,8 +111,9 @@ class LimitAccessibilityService : AccessibilityService() {
                 val reason = withContext(Dispatchers.Default) {
                     val reader = UsageReader(this@LimitAccessibilityService)
                     val allowed = !reader.isBlockable(pkg, limits.locked)
+                    val exempt = reader.isExempt(pkg, limits)
                     // 시간 제한이 걸린 경우에만 사용 기록을 읽는다.
-                    val needsUsage = !allowed && limits.needsUsage(pkg)
+                    val needsUsage = !allowed && limits.needsUsage(pkg, exempt)
                     val usage = if (needsUsage) reader.todayMillis(System.currentTimeMillis()) else emptyMap()
                     val now = LocalTime.now()
                     LimitRule.decide(
@@ -122,7 +123,8 @@ class LimitAccessibilityService : AccessibilityService() {
                         nowMillis = System.currentTimeMillis(),
                         minuteOfDay = now.hour * 60 + now.minute,
                         appUsedMillis = usage[pkg] ?: 0L,
-                        totalUsedMillis = if (needsUsage) reader.totalMillis(usage) else 0L,
+                        totalUsedMillis = if (needsUsage) reader.totalMillis(usage, limits) else 0L,
+                        exempt = exempt,
                     )
                 }
                 // 계산하는 사이 다른 앱으로 넘어갔으면 그 앱 차례의 판단에 맡긴다.

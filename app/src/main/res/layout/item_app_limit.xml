@@ -14,15 +14,28 @@
     android:paddingHorizontal="16dp"
     android:paddingVertical="12dp">
 
-    <TextView
-        android:id="@+id/app_initial"
+    <!-- 아이 폰의 실제 아이콘. 아직 못 받은 앱은 첫 글자를 보인다. -->
+    <FrameLayout
         android:layout_width="@dimen/sticker"
-        android:layout_height="@dimen/sticker"
-        android:background="@drawable/bg_squircle"
-        android:gravity="center"
-        android:importantForAccessibility="no"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="@color/on_hero" />
+        android:layout_height="@dimen/sticker">
+
+        <TextView
+            android:id="@+id/app_initial"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_squircle"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/on_hero" />
+
+        <ImageView
+            android:id="@+id/app_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
