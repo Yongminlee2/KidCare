@@ -79,6 +79,12 @@ class LimitAccessibilityService : AccessibilityService() {
         val pkg = event.packageName?.toString() ?: return
         val cls = event.className?.toString() ?: return
         if (!isActivity(pkg, cls)) return
+        // '앱 삭제 막기'를 켜는 시스템 화면은 잠겨 있어도 가리지 않는다. 켠 뒤에는 같은 화면이
+        // 끄는 화면이 되므로 그때는 설정의 일부로 본다.
+        if (cls.endsWith("DeviceAdminAdd") && !UninstallGuard.isActive(this)) {
+            foreground = null
+            return
+        }
         foreground = pkg
         evaluate()
     }
@@ -120,7 +126,7 @@ class LimitAccessibilityService : AccessibilityService() {
                     )
                 }
                 // 계산하는 사이 다른 앱으로 넘어갔으면 그 앱 차례의 판단에 맡긴다.
-                if (reason != null && foreground == pkg) block(reason.name)
+                if (reason != null && foreground == pkg) block(reason.name, pkg)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -129,13 +135,14 @@ class LimitAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun block(reason: String) {
+    private fun block(reason: String, packageName: String) {
         val now = SystemClock.elapsedRealtime()
         if (now - lastBlockAt < BLOCK_DEBOUNCE_MILLIS) return
         lastBlockAt = now
         startActivity(
             Intent(this, BlockActivity::class.java)
                 .putExtra(BlockActivity.EXTRA_REASON, reason)
+                .putExtra(BlockActivity.EXTRA_PACKAGE, packageName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         )
     }

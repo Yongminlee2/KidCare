@@ -102,7 +102,7 @@ class UsageReader(private val context: Context) {
 
     /**
      * 어떤 제한에도 안 걸리는 앱: 이 앱, 홈 화면, 시스템 화면, 전화·연락처·긴급전화, 문자,
-     * 시계·알람, 메모. 전체 잠금 중에도 이것들은 쓸 수 있다.
+     * 기본 카메라, 시계·알람, 메모. 전체 잠금 중에도 이것들은 쓸 수 있다.
      *
      * 시계를 넣는 이유: 밤 시간이 아침까지면 알람시계 화면까지 가려져 알람을 못 끈다.
      * 설정 앱은 홈 화면 후보(FallbackHome)로 잡히지만 일부러 뺀다 — 넣으면 막혀 있는 동안
@@ -148,7 +148,10 @@ class UsageReader(private val context: Context) {
             // 전화·통화 화면
             "com.android.phone", "com.android.server.telecom", "com.android.incallui",
             "com.samsung.android.incallui", "com.samsung.android.dialer",
-            "com.google.android.dialer", "com.android.dialer",
+            "com.google.android.dialer", "com.android.dialer", "com.skt.prod.dialer",
+            // 카메라
+            "com.sec.android.app.camera", "com.android.camera", "com.android.camera2",
+            "com.google.android.GoogleCamera",
             // 긴급 상황·재난 알림
             "com.android.cellbroadcastreceiver", "com.google.android.cellbroadcastreceiver",
             "com.android.emergency", "com.sec.android.app.safetyassurance",

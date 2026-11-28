@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Há uma novidade</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Você ainda pode usar telefone, mensagens, relógio, alarmes e notas</string>
+    <string name="block_allowed_hint" formatted="false">Você ainda pode usar telefone, mensagens, câmera, relógio, alarmes e notas</string>
     <string name="block_app" formatted="false">O tempo de hoje deste app acabou</string>
     <string name="block_blocked" formatted="false">Seus pais bloquearam este app</string>
     <string name="block_home" formatted="false">Ir para o início</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">Apps · Tempo de uso</string>
     <string name="limits_today_format">%1$s usados hoje</string>
     <string name="limits_today_unknown" formatted="false">O tempo de uso de hoje ainda não chegou</string>
-    <string name="limits_total_hint" formatted="false">Quando acabar, só funcionam telefone, mensagens, relógio, alarmes e notas</string>
+    <string name="limits_total_hint" formatted="false">Quando acabar, só funcionam telefone, mensagens, câmera, relógio, alarmes e notas</string>
     <string name="limits_total_title" formatted="false">Limite diário do telefone</string>
     <string name="limits_unlock" formatted="false">Liberar 30 min</string>
     <string name="limits_unlocked_until">Liberado até %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">Bloquear agora</string>
     <string name="lock_done" formatted="false">Bloqueado</string>
     <string name="lock_needs_blocker" formatted="false">Abra o KidCare no telefone da criança e ative a Acessibilidade para bloquear</string>
-    <string name="lock_off_desc" formatted="false">Bloqueia na hora. Telefone, mensagens, relógio, alarmes e notas continuam funcionando</string>
-    <string name="lock_on_desc" formatted="false">Só funcionam telefone, mensagens, relógio, alarmes e notas</string>
+    <string name="lock_off_desc" formatted="false">Bloqueia na hora. Telefone, mensagens, câmera, relógio, alarmes e notas continuam funcionando</string>
+    <string name="lock_on_desc" formatted="false">Só funcionam telefone, mensagens, câmera, relógio, alarmes e notas</string>
     <string name="lock_release_button" formatted="false">Desbloquear</string>
     <string name="lock_released" formatted="false">Desbloqueado. Os outros limites continuam valendo</string>
     <string name="lock_title_off" formatted="false">Bloquear o telefone da criança</string>

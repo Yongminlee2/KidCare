@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">C\'è una novità</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Puoi usare telefono, messaggi, orologio, sveglie e note</string>
+    <string name="block_allowed_hint" formatted="false">Puoi usare telefono, messaggi, fotocamera, orologio, sveglie e note</string>
     <string name="block_app" formatted="false">Hai finito il tempo di oggi per quest\'app</string>
     <string name="block_blocked" formatted="false">I tuoi genitori hanno bloccato questa app</string>
     <string name="block_home" formatted="false">Vai alla home</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">App · Tempo di utilizzo</string>
     <string name="limits_today_format">%1$s usati oggi</string>
     <string name="limits_today_unknown" formatted="false">Il tempo di utilizzo di oggi non è ancora arrivato</string>
-    <string name="limits_total_hint" formatted="false">Finito il tempo funzionano solo telefono, messaggi, orologio, sveglie e note</string>
+    <string name="limits_total_hint" formatted="false">Finito il tempo funzionano solo telefono, messaggi, fotocamera, orologio, sveglie e note</string>
     <string name="limits_total_title" formatted="false">Limite giornaliero del telefono</string>
     <string name="limits_unlock" formatted="false">Sblocca 30 min</string>
     <string name="limits_unlocked_until">Sbloccato fino alle %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">Blocca ora</string>
     <string name="lock_done" formatted="false">Bloccato</string>
     <string name="lock_needs_blocker" formatted="false">Apri KidCare sul telefono di tuo figlio e attiva Accessibilità per bloccarlo</string>
-    <string name="lock_off_desc" formatted="false">Si blocca subito. Telefono, messaggi, orologio, sveglie e note restano disponibili</string>
-    <string name="lock_on_desc" formatted="false">Funzionano solo telefono, messaggi, orologio, sveglie e note</string>
+    <string name="lock_off_desc" formatted="false">Si blocca subito. Telefono, messaggi, fotocamera, orologio, sveglie e note restano disponibili</string>
+    <string name="lock_on_desc" formatted="false">Funzionano solo telefono, messaggi, fotocamera, orologio, sveglie e note</string>
     <string name="lock_release_button" formatted="false">Sblocca</string>
     <string name="lock_released" formatted="false">Sbloccato. Gli altri limiti restano attivi</string>
     <string name="lock_title_off" formatted="false">Blocca il telefono di tuo figlio</string>

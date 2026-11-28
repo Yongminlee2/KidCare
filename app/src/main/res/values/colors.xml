@@ -47,6 +47,12 @@
     <color name="usage_start">#6F55CF</color>
     <color name="usage_end">#3F2F8C</color>
     <color name="plum">#4B379B</color>
+    <!-- 아이가 보는 "지금은 쓸 수 없어요" 화면: 마스코트와 같은 밝은 민트. 혼내는 색을 쓰지 않는다. -->
+    <color name="block_start">#E4F7EF</color>
+    <color name="block_end">#C9ECF4</color>
+    <color name="block_accent">#1F7A66</color>
+    <color name="block_pill">#DCF1EA</color>
+    <color name="block_pill_text">#155444</color>
     <color name="rose">#C93D6A</color>
     <color name="on_hero">#FFFFFF</color>
     <color name="on_hero_soft">#E0FFFFFF</color>

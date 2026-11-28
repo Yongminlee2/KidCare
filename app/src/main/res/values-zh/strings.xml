@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">有新消息</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">电话、短信、时钟、闹钟和备忘录仍可使用</string>
+    <string name="block_allowed_hint" formatted="false">电话、短信、相机、时钟、闹钟和备忘录仍可使用</string>
     <string name="block_app" formatted="false">这个应用今天的时间用完了</string>
     <string name="block_blocked" formatted="false">家长禁用了这个应用</string>
     <string name="block_home" formatted="false">回到主屏幕</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">应用 · 使用时间</string>
     <string name="limits_today_format">今天已使用 %1$s</string>
     <string name="limits_today_unknown" formatted="false">还没有收到孩子手机今天的使用时间</string>
-    <string name="limits_total_hint" formatted="false">用完后只能使用电话、短信、时钟、闹钟和备忘录</string>
+    <string name="limits_total_hint" formatted="false">用完后只能使用电话、短信、相机、时钟、闹钟和备忘录</string>
     <string name="limits_total_title" formatted="false">整部手机每日时长</string>
     <string name="limits_unlock" formatted="false">解锁30分钟</string>
     <string name="limits_unlocked_until">已解锁至 %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">立即锁定</string>
     <string name="lock_done" formatted="false">已锁定</string>
     <string name="lock_needs_blocker" formatted="false">请在孩子手机上打开KidCare并开启“无障碍”，才能锁定</string>
-    <string name="lock_off_desc" formatted="false">点击后立即锁定。电话、短信、时钟、闹钟和备忘录仍可使用</string>
-    <string name="lock_on_desc" formatted="false">只能使用电话、短信、时钟、闹钟和备忘录</string>
+    <string name="lock_off_desc" formatted="false">点击后立即锁定。电话、短信、相机、时钟、闹钟和备忘录仍可使用</string>
+    <string name="lock_on_desc" formatted="false">只能使用电话、短信、相机、时钟、闹钟和备忘录</string>
     <string name="lock_release_button" formatted="false">解除锁定</string>
     <string name="lock_released" formatted="false">已解除锁定。其他限制仍然有效</string>
     <string name="lock_title_off" formatted="false">锁定孩子的手机</string>

@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Il y a du nouveau</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Téléphone, messages, horloge, alarmes et notes restent disponibles</string>
+    <string name="block_allowed_hint" formatted="false">Téléphone, messages, appareil photo, horloge, alarmes et notes restent disponibles</string>
     <string name="block_app" formatted="false">Le temps du jour pour cette appli est épuisé</string>
     <string name="block_blocked" formatted="false">Tes parents ont bloqué cette appli</string>
     <string name="block_home" formatted="false">Retour à l\'accueil</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">Applis · Temps d\'écran</string>
     <string name="limits_today_format">%1$s utilisés aujourd\'hui</string>
     <string name="limits_today_unknown" formatted="false">Le temps d\'écran du jour n\'est pas encore arrivé</string>
-    <string name="limits_total_hint" formatted="false">Une fois écoulé, seuls téléphone, messages, horloge, alarmes et notes fonctionnent</string>
+    <string name="limits_total_hint" formatted="false">Une fois écoulé, seuls téléphone, messages, appareil photo, horloge, alarmes et notes fonctionnent</string>
     <string name="limits_total_title" formatted="false">Limite quotidienne du téléphone</string>
     <string name="limits_unlock" formatted="false">Débloquer 30 min</string>
     <string name="limits_unlocked_until">Débloqué jusqu\'à %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">Verrouiller maintenant</string>
     <string name="lock_done" formatted="false">Verrouillé</string>
     <string name="lock_needs_blocker" formatted="false">Ouvrez KidCare sur le téléphone de l\'enfant et activez l\'accessibilité pour le verrouiller</string>
-    <string name="lock_off_desc" formatted="false">Verrouille aussitôt. Téléphone, messages, horloge, alarmes et notes restent disponibles</string>
-    <string name="lock_on_desc" formatted="false">Seuls le téléphone, les messages, l\'horloge, les alarmes et les notes fonctionnent</string>
+    <string name="lock_off_desc" formatted="false">Verrouille aussitôt. Téléphone, messages, appareil photo, horloge, alarmes et notes restent disponibles</string>
+    <string name="lock_on_desc" formatted="false">Seuls le téléphone, les messages, l\'appareil photo, l\'horloge, les alarmes et les notes fonctionnent</string>
     <string name="lock_release_button" formatted="false">Déverrouiller</string>
     <string name="lock_released" formatted="false">Déverrouillé. Les autres limites restent actives</string>
     <string name="lock_title_off" formatted="false">Verrouiller le téléphone de l\'enfant</string>

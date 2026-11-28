@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Es gibt etwas Neues</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Telefon, SMS, Uhr, Wecker und Notizen gehen weiter</string>
+    <string name="block_allowed_hint" formatted="false">Telefon, SMS, Kamera, Uhr, Wecker und Notizen gehen weiter</string>
     <string name="block_app" formatted="false">Die Zeit für diese App ist heute aufgebraucht</string>
     <string name="block_blocked" formatted="false">Deine Eltern haben diese App gesperrt</string>
     <string name="block_home" formatted="false">Zum Startbildschirm</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">Apps · Bildschirmzeit</string>
     <string name="limits_today_format">Heute %1$s genutzt</string>
     <string name="limits_today_unknown" formatted="false">Die heutige Nutzungszeit ist noch nicht angekommen</string>
-    <string name="limits_total_hint" formatted="false">Danach gehen nur Telefon, SMS, Uhr, Wecker und Notizen</string>
+    <string name="limits_total_hint" formatted="false">Danach gehen nur Telefon, SMS, Kamera, Uhr, Wecker und Notizen</string>
     <string name="limits_total_title" formatted="false">Tageslimit für das ganze Handy</string>
     <string name="limits_unlock" formatted="false">30 Min. freigeben</string>
     <string name="limits_unlocked_until">Freigegeben bis %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">Jetzt sperren</string>
     <string name="lock_done" formatted="false">Gesperrt</string>
     <string name="lock_needs_blocker" formatted="false">Öffne KidCare auf dem Handy deines Kindes und aktiviere die Bedienungshilfe</string>
-    <string name="lock_off_desc" formatted="false">Sperrt sofort. Telefon, SMS, Uhr, Wecker und Notizen gehen weiter</string>
-    <string name="lock_on_desc" formatted="false">Nur Telefon, SMS, Uhr, Wecker und Notizen funktionieren</string>
+    <string name="lock_off_desc" formatted="false">Sperrt sofort. Telefon, SMS, Kamera, Uhr, Wecker und Notizen gehen weiter</string>
+    <string name="lock_on_desc" formatted="false">Nur Telefon, SMS, Kamera, Uhr, Wecker und Notizen funktionieren</string>
     <string name="lock_release_button" formatted="false">Entsperren</string>
     <string name="lock_released" formatted="false">Entsperrt. Deine anderen Limits gelten weiter</string>
     <string name="lock_title_off" formatted="false">Handy deines Kindes sperren</string>

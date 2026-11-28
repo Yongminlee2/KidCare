@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Есть новость</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Звонки, сообщения, часы, будильник и заметки доступны</string>
+    <string name="block_allowed_hint" formatted="false">Звонки, сообщения, камера, часы, будильник и заметки доступны</string>
     <string name="block_app" formatted="false">Время этого приложения на сегодня закончилось</string>
     <string name="block_blocked" formatted="false">Родители запретили это приложение</string>
     <string name="block_home" formatted="false">На главный экран</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">Приложения · Время</string>
     <string name="limits_today_format">Сегодня: %1$s</string>
     <string name="limits_today_unknown" formatted="false">Данные за сегодня ещё не получены</string>
-    <string name="limits_total_hint" formatted="false">Когда время выйдет, останутся звонки, сообщения, часы, будильник и заметки</string>
+    <string name="limits_total_hint" formatted="false">Когда время выйдет, останутся звонки, сообщения, камера, часы, будильник и заметки</string>
     <string name="limits_total_title" formatted="false">Дневной лимит на весь телефон</string>
     <string name="limits_unlock" formatted="false">Разблокировать на 30 мин</string>
     <string name="limits_unlocked_until">Разблокировано до %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">Заблокировать</string>
     <string name="lock_done" formatted="false">Заблокировано</string>
     <string name="lock_needs_blocker" formatted="false">Откройте KidCare на телефоне ребёнка и включите специальные возможности</string>
-    <string name="lock_off_desc" formatted="false">Блокирует сразу. Звонки, сообщения, часы, будильник и заметки доступны</string>
-    <string name="lock_on_desc" formatted="false">Доступны только звонки, сообщения, часы, будильник и заметки</string>
+    <string name="lock_off_desc" formatted="false">Блокирует сразу. Звонки, сообщения, камера, часы, будильник и заметки доступны</string>
+    <string name="lock_on_desc" formatted="false">Доступны только звонки, сообщения, камера, часы, будильник и заметки</string>
     <string name="lock_release_button" formatted="false">Разблокировать</string>
     <string name="lock_released" formatted="false">Разблокировано. Остальные ограничения действуют</string>
     <string name="lock_title_off" formatted="false">Заблокировать телефон ребёнка</string>

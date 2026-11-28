@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Có tin mới</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Vẫn dùng được điện thoại, tin nhắn, đồng hồ, báo thức và ghi chú</string>
+    <string name="block_allowed_hint" formatted="false">Vẫn dùng được điện thoại, tin nhắn, máy ảnh, đồng hồ, báo thức và ghi chú</string>
     <string name="block_app" formatted="false">Đã hết thời gian của ứng dụng này hôm nay</string>
     <string name="block_blocked" formatted="false">Bố mẹ đã chặn ứng dụng này</string>
     <string name="block_home" formatted="false">Về màn hình chính</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">Ứng dụng · Thời gian dùng</string>
     <string name="limits_today_format">Hôm nay đã dùng %1$s</string>
     <string name="limits_today_unknown" formatted="false">Chưa nhận được thời gian sử dụng hôm nay</string>
-    <string name="limits_total_hint" formatted="false">Hết giờ chỉ còn dùng được điện thoại, tin nhắn, đồng hồ, báo thức và ghi chú</string>
+    <string name="limits_total_hint" formatted="false">Hết giờ chỉ còn dùng được điện thoại, tin nhắn, máy ảnh, đồng hồ, báo thức và ghi chú</string>
     <string name="limits_total_title" formatted="false">Giới hạn mỗi ngày cho cả điện thoại</string>
     <string name="limits_unlock" formatted="false">Mở khóa 30 phút</string>
     <string name="limits_unlocked_until">Mở khóa đến %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">Khóa ngay</string>
     <string name="lock_done" formatted="false">Đã khóa</string>
     <string name="lock_needs_blocker" formatted="false">Mở KidCare trên điện thoại của con và bật Trợ năng để khóa được</string>
-    <string name="lock_off_desc" formatted="false">Khóa ngay. Vẫn dùng được điện thoại, tin nhắn, đồng hồ, báo thức và ghi chú</string>
-    <string name="lock_on_desc" formatted="false">Chỉ dùng được điện thoại, tin nhắn, đồng hồ, báo thức và ghi chú</string>
+    <string name="lock_off_desc" formatted="false">Khóa ngay. Vẫn dùng được điện thoại, tin nhắn, máy ảnh, đồng hồ, báo thức và ghi chú</string>
+    <string name="lock_on_desc" formatted="false">Chỉ dùng được điện thoại, tin nhắn, máy ảnh, đồng hồ, báo thức và ghi chú</string>
     <string name="lock_release_button" formatted="false">Mở khóa</string>
     <string name="lock_released" formatted="false">Đã mở khóa. Các giới hạn khác vẫn áp dụng</string>
     <string name="lock_title_off" formatted="false">Khóa điện thoại của con</string>

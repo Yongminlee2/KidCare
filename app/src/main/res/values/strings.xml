@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">There is a new update</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">You can still use phone, messages, clock, alarms and notes</string>
+    <string name="block_allowed_hint" formatted="false">You can still use phone, messages, camera, clock, alarms and notes</string>
     <string name="block_app" formatted="false">You\'ve used all of today\'s time for this app</string>
     <string name="block_blocked" formatted="false">Your parent blocked this app</string>
     <string name="block_home" formatted="false">Go home</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">Apps · Screen time</string>
     <string name="limits_today_format">%1$s used today</string>
     <string name="limits_today_unknown" formatted="false">Today\'s screen time hasn\'t arrived from your child\'s phone yet</string>
-    <string name="limits_total_hint" formatted="false">When it runs out, only phone, messages, clock, alarms and notes work</string>
+    <string name="limits_total_hint" formatted="false">When it runs out, only phone, messages, camera, clock, alarms and notes work</string>
     <string name="limits_total_title" formatted="false">Daily limit for the whole phone</string>
     <string name="limits_unlock" formatted="false">Unlock 30 min</string>
     <string name="limits_unlocked_until">Unlocked until %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">Lock now</string>
     <string name="lock_done" formatted="false">Locked</string>
     <string name="lock_needs_blocker" formatted="false">Open KidCare on your child\'s phone and turn on Accessibility to lock it</string>
-    <string name="lock_off_desc" formatted="false">Locks right away. Phone, messages, clock, alarms and notes still work</string>
-    <string name="lock_on_desc" formatted="false">Only phone, messages, clock, alarms and notes work</string>
+    <string name="lock_off_desc" formatted="false">Locks right away. Phone, messages, camera, clock, alarms and notes still work</string>
+    <string name="lock_on_desc" formatted="false">Only phone, messages, camera, clock, alarms and notes work</string>
     <string name="lock_release_button" formatted="false">Unlock</string>
     <string name="lock_released" formatted="false">Unlocked. Your other limits still apply</string>
     <string name="lock_title_off" formatted="false">Lock your child\'s phone</string>

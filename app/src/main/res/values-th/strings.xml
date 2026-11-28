@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">มีข่าวใหม่</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">ยังใช้โทรศัพท์ ข้อความ นาฬิกา นาฬิกาปลุก และบันทึกได้</string>
+    <string name="block_allowed_hint" formatted="false">ยังใช้โทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึกได้</string>
     <string name="block_app" formatted="false">ใช้เวลาของแอปนี้ครบแล้ววันนี้</string>
     <string name="block_blocked" formatted="false">ผู้ปกครองบล็อกแอปนี้ไว้</string>
     <string name="block_home" formatted="false">กลับหน้าหลัก</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">แอป · เวลาหน้าจอ</string>
     <string name="limits_today_format">วันนี้ใช้ไป %1$s</string>
     <string name="limits_today_unknown" formatted="false">ยังไม่ได้รับเวลาใช้งานของวันนี้</string>
-    <string name="limits_total_hint" formatted="false">เมื่อหมดเวลา ใช้ได้เฉพาะโทรศัพท์ ข้อความ นาฬิกา นาฬิกาปลุก และบันทึก</string>
+    <string name="limits_total_hint" formatted="false">เมื่อหมดเวลา ใช้ได้เฉพาะโทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึก</string>
     <string name="limits_total_title" formatted="false">เวลาต่อวันของทั้งเครื่อง</string>
     <string name="limits_unlock" formatted="false">ปลดล็อก 30 นาที</string>
     <string name="limits_unlocked_until">ปลดล็อกถึง %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">ล็อกตอนนี้</string>
     <string name="lock_done" formatted="false">ล็อกแล้ว</string>
     <string name="lock_needs_blocker" formatted="false">เปิด KidCare ในโทรศัพท์ของลูกแล้วเปิดการช่วยเหลือพิเศษจึงจะล็อกได้</string>
-    <string name="lock_off_desc" formatted="false">ล็อกทันที ยังใช้โทรศัพท์ ข้อความ นาฬิกา นาฬิกาปลุก และบันทึกได้</string>
-    <string name="lock_on_desc" formatted="false">ใช้ได้เฉพาะโทรศัพท์ ข้อความ นาฬิกา นาฬิกาปลุก และบันทึก</string>
+    <string name="lock_off_desc" formatted="false">ล็อกทันที ยังใช้โทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึกได้</string>
+    <string name="lock_on_desc" formatted="false">ใช้ได้เฉพาะโทรศัพท์ ข้อความ กล้อง นาฬิกา นาฬิกาปลุก และบันทึก</string>
     <string name="lock_release_button" formatted="false">ปลดล็อก</string>
     <string name="lock_released" formatted="false">ปลดล็อกแล้ว ข้อจำกัดอื่นยังใช้อยู่</string>
     <string name="lock_title_off" formatted="false">ล็อกโทรศัพท์ของลูก</string>

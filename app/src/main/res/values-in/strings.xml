@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">Ada kabar baru</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">Telepon, pesan, jam, alarm, dan catatan tetap bisa dipakai</string>
+    <string name="block_allowed_hint" formatted="false">Telepon, pesan, kamera, jam, alarm, dan catatan tetap bisa dipakai</string>
     <string name="block_app" formatted="false">Waktu aplikasi ini hari ini sudah habis</string>
     <string name="block_blocked" formatted="false">Orang tuamu memblokir aplikasi ini</string>
     <string name="block_home" formatted="false">Ke beranda</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">Aplikasi · Waktu layar</string>
     <string name="limits_today_format">Dipakai hari ini %1$s</string>
     <string name="limits_today_unknown" formatted="false">Waktu layar hari ini belum diterima</string>
-    <string name="limits_total_hint" formatted="false">Setelah habis, hanya telepon, pesan, jam, alarm, dan catatan yang bisa dipakai</string>
+    <string name="limits_total_hint" formatted="false">Setelah habis, hanya telepon, pesan, kamera, jam, alarm, dan catatan yang bisa dipakai</string>
     <string name="limits_total_title" formatted="false">Batas harian seluruh ponsel</string>
     <string name="limits_unlock" formatted="false">Buka 30 menit</string>
     <string name="limits_unlocked_until">Terbuka sampai %1$s</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">Kunci sekarang</string>
     <string name="lock_done" formatted="false">Sudah dikunci</string>
     <string name="lock_needs_blocker" formatted="false">Buka KidCare di ponsel anak dan aktifkan Aksesibilitas agar terkunci</string>
-    <string name="lock_off_desc" formatted="false">Langsung terkunci. Telepon, pesan, jam, alarm, dan catatan tetap bisa dipakai</string>
-    <string name="lock_on_desc" formatted="false">Hanya telepon, pesan, jam, alarm, dan catatan yang bisa dipakai</string>
+    <string name="lock_off_desc" formatted="false">Langsung terkunci. Telepon, pesan, kamera, jam, alarm, dan catatan tetap bisa dipakai</string>
+    <string name="lock_on_desc" formatted="false">Hanya telepon, pesan, kamera, jam, alarm, dan catatan yang bisa dipakai</string>
     <string name="lock_release_button" formatted="false">Buka kunci</string>
     <string name="lock_released" formatted="false">Kunci dibuka. Batasan lain tetap berlaku</string>
     <string name="lock_title_off" formatted="false">Kunci ponsel anak</string>

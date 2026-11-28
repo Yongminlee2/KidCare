@@ -2,6 +2,7 @@ package com.kidcare.family.child
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.kidcare.family.R
@@ -17,6 +18,7 @@ class BlockActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityBlockBinding
     private var reason: BlockReason? = null
+    private var blockedPackage: String? = null
     private var stopWatching: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,8 +44,16 @@ class BlockActivity : AppCompatActivity() {
         val store = LimitStore(this)
         fun closeIfReleased() {
             val limits = store.load(familyId)
-            val unlocked = System.currentTimeMillis() < limits.unlockUntil
-            if (unlocked || (reason == BlockReason.LOCKED && !limits.locked)) finish()
+            // The parent either opened a 30-minute window or removed the limit that put us here.
+            val lifted = when (reason) {
+                BlockReason.LOCKED -> !limits.locked
+                BlockReason.BLOCKED -> limits.appMinutes[blockedPackage] != 0
+                BlockReason.NIGHT -> !limits.nightEnabled
+                BlockReason.TOTAL -> limits.totalMinutes == 0
+                BlockReason.APP -> blockedPackage !in limits.appMinutes
+                null -> false
+            }
+            if (lifted || System.currentTimeMillis() < limits.unlockUntil) finish()
         }
         stopWatching = store.watch { closeIfReleased() }
         closeIfReleased()
@@ -56,6 +66,7 @@ class BlockActivity : AppCompatActivity() {
     }
 
     private fun render(intent: Intent) {
+        blockedPackage = intent.getStringExtra(EXTRA_PACKAGE)
         reason = intent.getStringExtra(EXTRA_REASON)
             ?.let { name -> BlockReason.entries.firstOrNull { it.name == name } }
         binding.blockReason.setText(
@@ -67,6 +78,10 @@ class BlockActivity : AppCompatActivity() {
                 BlockReason.APP, null -> R.string.block_app
             },
         )
+        // "These still work" only makes sense when the whole phone is covered, not a single app.
+        val wholePhone = reason == BlockReason.LOCKED || reason == BlockReason.NIGHT ||
+            reason == BlockReason.TOTAL
+        binding.blockHint.visibility = if (wholePhone) View.VISIBLE else View.GONE
     }
 
     private fun goHome() {
@@ -80,5 +95,6 @@ class BlockActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_REASON = "reason"
+        const val EXTRA_PACKAGE = "package"
     }
 }

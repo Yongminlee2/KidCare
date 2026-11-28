@@ -21,7 +21,7 @@
     <string name="alert_unknown" formatted="false">新しいお知らせがあります</string>
     <string name="app_brand_short" formatted="false">KIDCARE</string>
     <string name="app_name" formatted="false">KidCare</string>
-    <string name="block_allowed_hint" formatted="false">電話・メッセージ・時計・アラーム・メモは使えます</string>
+    <string name="block_allowed_hint" formatted="false">電話・メッセージ・カメラ・時計・アラーム・メモは使えます</string>
     <string name="block_app" formatted="false">このアプリの今日の時間を使い切りました</string>
     <string name="block_blocked" formatted="false">保護者がこのアプリをブロックしています</string>
     <string name="block_home" formatted="false">ホームへ</string>
@@ -202,7 +202,7 @@
     <string name="limits_title" formatted="false">アプリ・使用時間</string>
     <string name="limits_today_format">今日の利用 %1$s</string>
     <string name="limits_today_unknown" formatted="false">お子さんのスマホから今日の利用時間をまだ受け取っていません</string>
-    <string name="limits_total_hint" formatted="false">使い切ると電話・メッセージ・時計・アラーム・メモだけ使えます</string>
+    <string name="limits_total_hint" formatted="false">使い切ると電話・メッセージ・カメラ・時計・アラーム・メモだけ使えます</string>
     <string name="limits_total_title" formatted="false">スマホ全体の1日の時間</string>
     <string name="limits_unlock" formatted="false">30分だけ解除</string>
     <string name="limits_unlocked_until">%1$sまで解除中</string>
@@ -214,8 +214,8 @@
     <string name="lock_button" formatted="false">今すぐロック</string>
     <string name="lock_done" formatted="false">ロックしました</string>
     <string name="lock_needs_blocker" formatted="false">お子さんのスマホでKidCareを開き、「ユーザー補助」をオンにするとロックできます</string>
-    <string name="lock_off_desc" formatted="false">すぐにロックします。電話・メッセージ・時計・アラーム・メモは使えます</string>
-    <string name="lock_on_desc" formatted="false">電話・メッセージ・時計・アラーム・メモだけ使えます</string>
+    <string name="lock_off_desc" formatted="false">すぐにロックします。電話・メッセージ・カメラ・時計・アラーム・メモは使えます</string>
+    <string name="lock_on_desc" formatted="false">電話・メッセージ・カメラ・時計・アラーム・メモだけ使えます</string>
     <string name="lock_release_button" formatted="false">ロックを解除</string>
     <string name="lock_released" formatted="false">ロックを解除しました。設定した制限はそのままです</string>
     <string name="lock_title_off" formatted="false">お子さんのスマホをロック</string>

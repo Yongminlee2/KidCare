@@ -184,20 +184,20 @@ class LimitsActivity : AppCompatActivity() {
         val answer = if (written) refreshUsage() else ChildApply.Answer.NONE
         render()
         val ready = usage?.let { it.usageAccess && it.blocker } == true
-        showStatus(
-            getString(
-                when {
-                    answer == ChildApply.Answer.OUTDATED -> R.string.limits_child_outdated
-                    answer != ChildApply.Answer.DONE -> R.string.limits_saved_waiting
-                    usage?.canLock != true && draft.apps.any { it.minutes == 0 } ->
-                        R.string.limits_child_outdated
-                    !ready && draft.toLimitsConfigured() -> R.string.limits_permission_missing
-                    usage?.uninstallGuard == false && draft.toLimitsConfigured() ->
-                        R.string.limits_guard_missing
-                    else -> R.string.limits_saved_applied
-                },
-            ),
+        val message = getString(
+            when {
+                answer == ChildApply.Answer.OUTDATED -> R.string.limits_child_outdated
+                answer != ChildApply.Answer.DONE -> R.string.limits_saved_waiting
+                usage?.canLock != true && draft.apps.any { it.minutes == 0 } ->
+                    R.string.limits_child_outdated
+                !ready && draft.toLimitsConfigured() -> R.string.limits_permission_missing
+                else -> R.string.limits_saved_applied
+            },
         )
+        // 삭제 막기 안내는 "적용했어요" 뒤에 덧붙인다 — 바꿔치면 적용됐는지 알 수 없다.
+        val suggestGuard = answer == ChildApply.Answer.DONE && ready &&
+            usage?.uninstallGuard == false && draft.toLimitsConfigured()
+        showStatus(if (suggestGuard) message + "\n" + getString(R.string.limits_guard_missing) else message)
     }
 
     private fun LimitsDoc.toLimitsConfigured() =
