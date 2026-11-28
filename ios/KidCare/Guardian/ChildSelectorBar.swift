@@ -9,15 +9,23 @@ struct ChildSelectorBar: View {
     var body: some View {
         HStack(spacing: 6) {
             ChildMenu(model: model) {
-                Text(model.줄_문구)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(KidCarePalette.ink)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                    .padding(.horizontal, 12)
-                    .background(KidCarePalette.skySoft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(KidCarePalette.lineSoft, lineWidth: 1))
-                    .contentShape(Rectangle())
+                HStack(spacing: 10) {
+                    Image(systemName: "figure.child")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(KidCarePalette.sky)
+                        .accessibilityHidden(true)
+                    Text(model.줄_문구)
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(KidCarePalette.ink)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .padding(.horizontal, 16)
+                .background {
+                    Capsule().fill(KidCarePalette.paperCard)
+                        .shadow(color: KidCarePalette.plum.opacity(0.18), radius: 4, y: 2)
+                }
+                .contentShape(Capsule())
             }
             // 안드로이드는 앱 안 언어 대화상자를 연다. iOS 는 설정 → 앱 → 언어 칸이 늘 있으므로 그 페이지를 연다(판정 기록 9).
             Button {

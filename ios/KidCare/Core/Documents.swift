@@ -89,6 +89,15 @@ struct MemberDoc {
     var updatedAt: Int64 = 0
     var joinCode: String = ""
     var joinedAt: Int64 = 0
+    /// 이 멤버의 폰 종류. **우리가 만들 때는 늘 "ios"** 다.
+    ///
+    /// 안드로이드 보호자 화면은 사용 시간 제한 화면에서 아이 폰이 아이폰인지를 이 자리
+    /// (`members/{아이uid}.platform`, `LimitsActivity.load`)에서 읽는다. 아이폰 아이가 상태 문서
+    /// (`children/{uid}.platform`)에만 적으면 안드로이드 부모는 그 아이를 안드로이드로 알고 아무
+    /// 데도 안 걸리는 제한 화면을 그대로 보여준다. 멤버 문서 update 규칙은 네 필드
+    /// (displayName·fcmToken·appVersion·updatedAt)만 허용하므로 **만들 때 한 번에** 써야 한다
+    /// (create 규칙은 필드를 묶지 않는다). 안드로이드가 만든 멤버에는 이 필드가 없다 — 읽을 때 빈 값.
+    var platform: String = "ios"
 
     init(role: MemberRole, displayName: String, updatedAt: Int64, joinCode: String = "", joinedAt: Int64) {
         self.role = role
@@ -107,6 +116,7 @@ struct MemberDoc {
         updatedAt = millis(data["updatedAt"]) ?? 0
         joinCode = data["joinCode"] as? String ?? ""
         joinedAt = millis(data["joinedAt"]) ?? 0
+        platform = data["platform"] as? String ?? ""
     }
 
     var firestoreData: [String: Any] {
@@ -118,6 +128,7 @@ struct MemberDoc {
             "updatedAt": updatedAt,
             "joinCode": joinCode,
             "joinedAt": joinedAt,
+            "platform": platform,
         ]
     }
 }
@@ -513,6 +524,9 @@ struct CommandDoc {
     /// 자녀 폰이 실패 이유로 적는 코드(사람이 읽는 문장이 아니다). `childErrorText`
     /// 가 번역한다 — 정본은 안드로이드 `MapTimelineFragment.childErrorText`(:691).
     let error: String
+    /// 명령을 보낸 보호자 uid. 안드로이드가 위치정보법 제16조 제2항의 "누가 언제 아이 위치를 받아 갔는가"
+    /// 기록으로 싣는다(`CommandDoc.requestedBy`, 2026-10-09). 옛 앱이 보낸 명령에는 없다 — 빈 값.
+    let requestedBy: String
 
     init(id: String, _ data: [String: Any]) {
         self.id = id
@@ -529,6 +543,7 @@ struct CommandDoc {
         deliveredAt = millis(data["deliveredAt"]) ?? 0
         doneAt = millis(data["doneAt"]) ?? 0
         error = data["error"] as? String ?? ""
+        requestedBy = data["requestedBy"] as? String ?? ""
     }
 }
 
@@ -571,6 +586,106 @@ enum CommandType {
     /// 예약·장소를 바꾼 뒤 보낸다. 자녀 폰이 받으면 규칙과 장소를 **둘 다** 다시 읽고 알람·지오펜스를
     /// 다시 건다(child/CommandHandler.kt:174-177). 정본은 `Documents.kt:222`.
     static let syncRules = "sync_rules"
+    /// 아이 폰의 오늘 앱 사용 시간과 앱 목록을 [UsageDoc] 으로 올려라. 정본은 안드로이드 `QUERY_USAGE`(2026-11-27).
+    static let queryUsage = "query_usage"
+    /// 아이 폰이 모르는 명령을 받았을 때 [CommandDoc.error] 에 적는 코드 — 사용 시간 화면은 이 값으로 "아이 폰이
+    /// 옛 버전"임을 안다(`ERROR_UNKNOWN_TYPE`).
+    static let errorUnknownType = "unknown type"
+}
+
+/// 앱 하나의 하루 시간. [label] 은 아이 폰에서 보이는 앱 이름이다(목록에 없는 앱도 이름으로 보이게).
+/// 정본은 안드로이드 `AppLimitDoc`.
+struct AppLimitDoc: Equatable, Sendable {
+    var packageName: String = ""
+    var label: String = ""
+    var minutes: Int = 0
+
+    init(packageName: String = "", label: String = "", minutes: Int = 0) {
+        self.packageName = packageName
+        self.label = label
+        self.minutes = minutes
+    }
+
+    init(_ data: [String: Any]) {
+        packageName = data["packageName"] as? String ?? ""
+        label = data["label"] as? String ?? ""
+        minutes = (data["minutes"] as? NSNumber)?.intValue ?? 0
+    }
+
+    var firestoreData: [String: Any] {
+        ["packageName": packageName, "label": label, "minutes": minutes]
+    }
+}
+
+/// `families/{familyId}/children/{childUid}/settings/limits` — 사용 시간 제한. 보호자만 쓴다.
+/// 정본은 안드로이드 `LimitsDoc`. **필드 이름이 하나라도 다르면 아이 폰이 못 읽는다.**
+struct LimitsDoc: Equatable, Sendable {
+    var totalMinutes: Int = 0
+    var apps: [AppLimitDoc] = []
+    var nightEnabled: Bool = false
+    var nightStartMinute: Int = 22 * 60
+    var nightEndMinute: Int = 7 * 60
+    var unlockUntil: Int64 = 0
+    /// 전체 잠금. 부모가 풀 때까지 전화·문자·시계·메모만 쓸 수 있다.
+    var locked: Bool = false
+
+    init() {}
+
+    init(_ data: [String: Any]) {
+        totalMinutes = (data["totalMinutes"] as? NSNumber)?.intValue ?? 0
+        apps = (data["apps"] as? [[String: Any]] ?? []).map(AppLimitDoc.init)
+        nightEnabled = data["nightEnabled"] as? Bool ?? false
+        nightStartMinute = (data["nightStartMinute"] as? NSNumber)?.intValue ?? 22 * 60
+        nightEndMinute = (data["nightEndMinute"] as? NSNumber)?.intValue ?? 7 * 60
+        unlockUntil = (data["unlockUntil"] as? NSNumber)?.int64Value ?? 0
+        locked = data["locked"] as? Bool ?? false
+    }
+
+    var firestoreData: [String: Any] {
+        [
+            "totalMinutes": totalMinutes,
+            "apps": apps.map(\.firestoreData),
+            "nightEnabled": nightEnabled,
+            "nightStartMinute": nightStartMinute,
+            "nightEndMinute": nightEndMinute,
+            "unlockUntil": unlockUntil,
+            "locked": locked,
+        ]
+    }
+
+    /// 아이 폰에 걸릴 것이 하나라도 있는가(안드로이드 `toLimitsConfigured`).
+    var 걸린_것이_있다: Bool { locked || totalMinutes > 0 || !apps.isEmpty || nightEnabled }
+}
+
+/// `families/{familyId}/children/{childUid}/trails/app-usage` — 아이 폰이 올리는 오늘 사용 기록.
+/// 보호자는 읽기만 한다. 정본은 안드로이드 `UsageDoc`.
+struct UsageDoc: Equatable, Sendable {
+    var dayKey: String = ""
+    var updatedAt: Int64 = 0
+    var totalMinutes: Int = 0
+    var apps: [AppLimitDoc] = []
+    /// '사용 기록 접근'이 켜져 있는가. 꺼져 있으면 시간이 전부 0 이고 시간 제한이 안 걸린다.
+    var usageAccess: Bool = false
+    /// 접근성(앱 가리기)이 켜져 있는가. 꺼져 있으면 아무것도 안 가려진다.
+    var blocker: Bool = false
+    /// 앱 삭제 막기(기기 관리자)가 켜져 있는가.
+    var uninstallGuard: Bool = false
+    /// 전체 잠금과 막은 앱을 알아듣는 아이 폰 버전인가. 옛 버전은 이 필드를 안 올린다.
+    var canLock: Bool = false
+
+    init() {}
+
+    init(_ data: [String: Any]) {
+        dayKey = data["dayKey"] as? String ?? ""
+        updatedAt = (data["updatedAt"] as? NSNumber)?.int64Value ?? 0
+        totalMinutes = (data["totalMinutes"] as? NSNumber)?.intValue ?? 0
+        // 사용 기록의 앱 한 줄은 제한 한 줄과 필드(packageName·label·minutes)가 같다(`AppUsageDoc`).
+        apps = (data["apps"] as? [[String: Any]] ?? []).map(AppLimitDoc.init)
+        usageAccess = data["usageAccess"] as? Bool ?? false
+        blocker = data["blocker"] as? Bool ?? false
+        uninstallGuard = data["uninstallGuard"] as? Bool ?? false
+        canLock = data["canLock"] as? Bool ?? false
+    }
 }
 
 /// [CommandDoc.state] 값들. 정본은 안드로이드 `CommandState` 오브젝트.

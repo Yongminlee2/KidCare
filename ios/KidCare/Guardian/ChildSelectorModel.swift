@@ -34,6 +34,11 @@ final class ChildSelectorModel {
     private let roleStore: RoleStore
     private let membersObserve: InviteSession.Observe
     private let inviteFactory: InviteFactory
+    /// 30일 지난 사건·6개월 지난 명령 정리(안드로이드 `GuardianMainActivity` 의 `cleanupJob`). 기본값은 진짜 정리인데
+    /// 테스트 프로세스와 읽기 전용 확인에서는 스스로 멈춘다(`HistoryCleaner`).
+    private let cleanHistory: @Sendable (String, [String]) async -> Void
+    @ObservationIgnored private var 정리_띄움 = false
+    @ObservationIgnored private var 정리_작업: Task<Void, Never>?
     @ObservationIgnored private var listener: ListenerRegistration?
     @ObservationIgnored private var 시작함 = false
     /// `정리한다()` 뒤로는 구독도 선택 변경도 초대도 새로 만들지 않는다. 되돌려지지 않는다.
@@ -47,6 +52,9 @@ final class ChildSelectorModel {
         membersObserve: @escaping InviteSession.Observe = FamilyRepository.observeMembers,
         inviteFactory: @escaping InviteFactory = { familyId, role, onJoined in
             InviteSession(familyId: familyId, role: role, onJoined: onJoined)
+        },
+        cleanHistory: @escaping @Sendable (String, [String]) async -> Void = { familyId, childUids in
+            await HistoryCleaner.cleanGuardianSide(familyId: familyId, childUids: childUids)
         }
     ) {
         self.familyId = familyId
@@ -54,6 +62,7 @@ final class ChildSelectorModel {
         self.읽기_전용 = 읽기_전용
         self.membersObserve = membersObserve
         self.inviteFactory = inviteFactory
+        self.cleanHistory = cleanHistory
     }
 
     var selectedUid: String? { roleStore.childUid }
@@ -135,6 +144,8 @@ final class ChildSelectorModel {
         닫힘 = true
         listener?.remove()
         listener = nil
+        정리_작업?.cancel()
+        정리_작업 = nil
         초대를_닫는다()
     }
 
@@ -151,6 +162,15 @@ final class ChildSelectorModel {
         )
         if roleStore.childUid != selected?.uid {
             roleStore.childUid = selected?.uid
+        }
+        // 아이가 있을 때 **한 번만** 띄운다. 멤버 스냅샷은 바뀔 때마다 오지만 정리는 하루 한 번이면 되고
+        // (`HistoryCleaner.claimToday`), 이 화면이 사는 동안 되풀이해 부를 까닭이 없다.
+        if !next.isEmpty, !정리_띄움 {
+            정리_띄움 = true
+            let familyId = self.familyId
+            let uids = next.map(\.uid)
+            let clean = cleanHistory
+            정리_작업 = Task { await clean(familyId, uids) }
         }
     }
 

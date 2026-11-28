@@ -47,6 +47,9 @@ final class LeaveFamilyModel {
         "last_request_at_", "last_answer_at_", "alarm_memo_",
         "\(RuleSyncStore.Kind.schedule.rawValue)_sync_pending_sync_",
         "\(RuleSyncStore.Kind.place.rawValue)_sync_pending_sync_",
+        // 기록 정리가 오늘 이미 돌았는지(`HistoryCleaner.lastDayKey`). 안드로이드 `LeaveFamily` 가 같은 이유로
+        // `kidcare_cleanup` 을 지운다(2026-10-09).
+        "history_cleanup_",
     ]
 
     let familyId: String

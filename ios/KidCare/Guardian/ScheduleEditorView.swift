@@ -71,19 +71,19 @@ struct ScheduleEditorView: View {
                             .foregroundStyle(KidCarePalette.inkSoft)
                             .frame(maxWidth: .infinity)
                             .frame(height: 52)
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(KidCarePalette.lineSoft, lineWidth: 1.5))
-                            .contentShape(Rectangle())
+                            .overlay(Capsule().strokeBorder(KidCarePalette.lineSoft, lineWidth: 1.5))
+                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(KidCarePressStyle())
                     Button { Task { await viewModel.저장을_눌렀다() } } label: {
                         Text("schedule_editor_save")
                             .font(.system(size: 16, weight: .medium))
                             .foregroundStyle(KidCarePalette.onAccent)
                             .frame(maxWidth: .infinity)
                             .frame(height: 52)
-                            .background(KidCarePalette.sky, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .background(KidCarePalette.sky, in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(KidCarePressStyle())
                 }
                 .disabled(viewModel.저장_중)
                 .opacity(viewModel.저장_중 ? 0.38 : 1)
@@ -179,7 +179,7 @@ struct ScheduleEditorView: View {
     }
 
     /// 모드 버튼 셋(:614-695). 고른 것은 그 모드의 옅은 색 바탕·진한 테두리·진한 그림과 글자, 나머지는
-    /// paper_card·line_soft·ink_soft. 색표는 목록 스티커와 같다(ScheduleFragment.kt:1085-1109).
+    /// 접힌 종이색(paper_fold)에 테두리 없이 ink_soft. 색표는 목록 스티커와 같다(ScheduleFragment.kt:1085-1109).
     private func 모드_버튼(_ mode: String, 제목: String) -> some View {
         let 고름 = viewModel.모드 == mode
         let look = ScheduleModeLook.of(mode)
@@ -193,10 +193,10 @@ struct ScheduleEditorView: View {
             }
             .foregroundStyle(고름 ? look.strong : KidCarePalette.inkSoft)
             .frame(maxWidth: .infinity)
-            .frame(height: 72)
-            .background(고름 ? look.soft : KidCarePalette.paperCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(고름 ? look.strong : KidCarePalette.lineSoft, lineWidth: 1.5))
+            .frame(height: 84)
+            .background(고름 ? look.soft : KidCarePalette.paperFold, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(고름 ? look.strong : Color.clear, lineWidth: 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KidCarePressStyle())
     }
 }

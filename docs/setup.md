@@ -216,7 +216,13 @@ Spark 무료 한도 안에서 돈다"라고만 적혀 있었는데, 그 뒤로 �
    `adb logcat -s DebugAppCheckProvider` 에 찍힌 토큰을 App Check → 앱 메뉴 → `디버그 토큰 관리`에 등록.
 5. App Check → API → Cloud Firestore 의 **측정항목**을 며칠 본다. "확인됨" 비율이 거의 100% 가
    된 뒤에만 `적용`을 누른다. Authentication 도 같은 방법으로.
-6. **아이폰 앱에도 App Check 가 붙기 전에는 적용하지 않는다** — 아이폰 보호자·아이 앱이 통째로 막힌다.
+6. **아이폰 앱도 먼저 등록한다** — 안 하고 적용하면 아이폰 보호자·아이 앱이 통째로 막힌다.
+   앱에는 이미 들어 있다(2026-11-28, `ios/KidCare/Core/FirebaseBootstrap.swift`).
+   - 출시 빌드(TestFlight·App Store): Apple Developer → Keys 에서 DeviceCheck 키(.p8)를 만들어 Firebase 콘솔 →
+     App Check → iOS 앱 → `DeviceCheck` 에 키 ID·팀 ID 와 함께 올린다.
+   - 맥에서 직접 깐 디버그 빌드: Xcode 콘솔(또는 `log stream`)에 찍히는 `App Check debug token` 을 App Check →
+     iOS 앱 메뉴 → `디버그 토큰 관리` 에 폰마다 등록한다.
+   - 측정항목의 "확인됨"에 아이폰 요청도 잡히는 것을 본 뒤에 `적용`을 누른다.
 
 ## Firestore 보안 규칙·색인 게시
 

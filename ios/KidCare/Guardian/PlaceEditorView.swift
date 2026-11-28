@@ -128,9 +128,9 @@ struct PlaceEditorView: View {
                             .foregroundStyle(KidCarePalette.onAccent)
                             .frame(maxWidth: .infinity)
                             .frame(height: 56)
-                            .background(KidCarePalette.sky, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .background(KidCarePalette.sky, in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(KidCarePressStyle())
                 }
                 .disabled(viewModel.저장_중)
                 .opacity(viewModel.저장_중 ? 0.38 : 1)

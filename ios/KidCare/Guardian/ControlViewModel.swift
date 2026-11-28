@@ -190,6 +190,12 @@ final class ControlViewModel {
         알람_기억 = childUid.flatMap { alarmMemoStore.memo(childUid: $0) }
     }
 
+    /// 사용 시간 제한 화면의 판단. 고른 아이가 없으면 열 곳이 없다.
+    func 사용_시간_화면() -> LimitsViewModel? {
+        guard let childUid else { return nil }
+        return LimitsViewModel(familyId: familyId, childUid: childUid, platforms: platforms)
+    }
+
     // MARK: - 화면이 그리는 값
 
     /// 고른 아이의 폰 종류. 상태 문서를 이미 읽었으면 그 값이고, 아직이면 기억해 둔 값이다.

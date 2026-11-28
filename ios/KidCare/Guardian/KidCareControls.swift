@@ -4,9 +4,57 @@ import SwiftUI
 // 와, 그 스타일이 물려받는 Material 1.14.0(`gradle/libs.versions.toml`)의 기본값이다 — 시스템 모양(둥근 테두리 입력칸,
 // 흰 유리 손잡이 슬라이더, 캡슐 버튼)은 두 폰을 함께 쓰는 부모 눈에 다른 앱으로 보인다.
 
+// MARK: - 스티커·카드
+
+/// 색 둥근네모 안의 그림 하나(`bg_squircle` 모서리 14, `dimen/sticker` 44 · `sticker_icon` 21).
+struct KidCareSticker: View {
+    let systemImage: String
+    var background: Color
+    var tint: Color = KidCarePalette.onHero
+    var size: CGFloat = 44
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: size * 0.45, weight: .medium))
+            .foregroundStyle(tint)
+            .frame(width: size, height: size)
+            .background(background, in: RoundedRectangle(cornerRadius: size * 14 / 44, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// `Widget.KidCare.Card`: paper_card 바탕, 모서리 Large 24, 테두리 없이 연보라 그림자로 띄운다 — 테두리 상자가
+    /// 겹겹이면 답답해 보인다.
+    func kidCareCard(radius: CGFloat = 24) -> some View {
+        background {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(KidCarePalette.paperCard)
+                .shadow(color: KidCarePalette.plum.opacity(0.13), radius: 5, y: 2)
+        }
+    }
+}
+
 // MARK: - 버튼
 
-/// `Widget.KidCare.Button`(themes.xml:156-161): 채운 sky, 글자 on_accent, 모서리 Medium 18.
+/// 누르면 살짝 눌렸다가 튕겨 돌아온다 — 손가락이 닿았다는 대답이다(`animator/press_scale`: 0.96, 90ms / 220ms).
+struct KidCarePressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.kidCarePressScale(configuration.isPressed)
+    }
+}
+
+extension View {
+    func kidCarePressScale(_ pressed: Bool) -> some View {
+        scaleEffect(pressed ? 0.96 : 1)
+            .animation(
+                pressed ? .easeOut(duration: 0.09) : .spring(response: 0.22, dampingFraction: 0.5),
+                value: pressed
+            )
+    }
+}
+
+/// `Widget.KidCare.Button`(themes.xml:160-167): 채운 sky, 글자 on_accent, 알약 모양.
 /// 꺼졌을 때는 M3 `m3_button_background_color_selector` 대로 ink 12% 바탕, ink 38% 글자.
 struct KidCareFilledButtonStyle: ButtonStyle {
     var minHeight: CGFloat = 64
@@ -20,7 +68,7 @@ struct KidCareFilledButtonStyle: ButtonStyle {
     }
 }
 
-/// `Widget.KidCare.Button.Tonal`(themes.xml:165-167): sky_soft 바탕, sky 글자, 최소 높이 50, 모서리 18.
+/// `Widget.KidCare.Button.Tonal`: sky_soft 바탕, sky 글자, 최소 높이 50, 알약 모양.
 struct KidCareTonalButtonStyle: ButtonStyle {
     var minHeight: CGFloat = 50
     var fontSize: CGFloat = 15
@@ -39,7 +87,7 @@ struct KidCareTextButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         KidCareButtonBody(
             configuration: configuration, minHeight: 48, fontSize: 15, fullWidth: false,
-            background: nil, foreground: KidCarePalette.sky, horizontalPadding: 12
+            background: nil, foreground: KidCarePalette.sky, horizontalPadding: 12, pill: false
         )
     }
 }
@@ -52,6 +100,8 @@ private struct KidCareButtonBody: View {
     let background: Color?
     let foreground: Color
     var horizontalPadding: CGFloat = 24
+    /// 글자 버튼만 모서리 18 이다(`Widget.KidCare.Button.Text` 는 알약을 물려받지 않는다).
+    var pill = true
 
     @Environment(\.isEnabled) private var isEnabled
 
@@ -64,12 +114,16 @@ private struct KidCareButtonBody: View {
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: minHeight)
             .background {
                 if let background {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(isEnabled ? background : KidCarePalette.ink.opacity(0.12))
+                    모양.fill(isEnabled ? background : KidCarePalette.ink.opacity(0.12))
                 }
             }
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(모양)
             .opacity(configuration.isPressed ? 0.85 : 1)
+            .kidCarePressScale(configuration.isPressed)
+    }
+
+    private var 모양: AnyShape {
+        pill ? AnyShape(Capsule()) : AnyShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 

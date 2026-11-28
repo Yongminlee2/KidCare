@@ -40,7 +40,9 @@ struct CommandRepositoryTests {
         // 필드가 하나만 더 나가도 hasOnly() 를 쓰는 다른 자리(예: 업데이트)가
         // 나중에 말없이 거부될 수 있다 — Documents.swift 의 규율과 같은 이유로
         // "무엇이 나가는가"를 여기서도 못 박는다.
-        #expect(Set(data.keys) == ["type", "payload", "state", "createdAt", "deliveredAt", "doneAt", "error"])
+        #expect(Set(data.keys) == ["type", "payload", "state", "createdAt", "deliveredAt", "doneAt", "error", "requestedBy"])
+        // 보낸 보호자 uid — 안드로이드 `FirestoreCommandTransport.send` 와 같다(위치정보법 확인자료).
+        #expect(data["requestedBy"] as? String == guardianUid)
         #expect(data["type"] as? String == CommandType.locateNow)
         #expect(data["state"] as? String == CommandState.pending)
         #expect(data["payload"] as? [String: String] == [:])

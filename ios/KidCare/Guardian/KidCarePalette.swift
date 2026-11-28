@@ -32,6 +32,28 @@ enum KidCarePalette {
     static let paperFold = Color(hex: 0xF5F0FF)
     /// colors.xml:29 — 타임라인 패널 손잡이(`bg_timeline_handle.xml`)와 경로선 끝색.
     static let routeLavender = Color(hex: 0x9B7DE2)
+
+    // 큰 색 카드(colors.xml, 2026-11-28 화면 새 단장). 전체 잠금 카드는 풀림이 낮, 잠금이 밤이다.
+    static let dayStart = Color(hex: 0x2F9C89)
+    static let dayEnd = Color(hex: 0x6048C0)
+    static let nightStart = Color(hex: 0x1E1740)
+    static let nightEnd = Color(hex: 0x4E3079)
+    static let usageStart = Color(hex: 0x6F55CF)
+    static let usageEnd = Color(hex: 0x3F2F8C)
+    static let plum = Color(hex: 0x4B379B)
+    static let rose = Color(hex: 0xC93D6A)
+    static let onHero = Color(hex: 0xFFFFFF)
+    static let onHeroSoft = Color(hex: 0xFFFFFF).opacity(Double(0xE0) / 255)
+    static let heroVeil = Color(hex: 0xFFFFFF).opacity(Double(0x2E) / 255)
+
+    // 앱마다의 색 — 목록의 네모, 막대, 위쪽 색 띠가 같은 색을 쓴다.
+    static let appViolet = Color(hex: 0x8F74E8)
+    static let appRose = Color(hex: 0xEC6A94)
+    static let appMint = Color(hex: 0x2FB598)
+    static let appOrange = Color(hex: 0xF0944A)
+    static let appBlue = Color(hex: 0x4C9BE3)
+    /// 순서가 곧 번호다(`LimitsViewModel.앱_색_번호`, 안드로이드 `APP_COLORS`).
+    static let appColors = [appViolet, appRose, appMint, appOrange, appBlue]
 }
 
 private extension Color {

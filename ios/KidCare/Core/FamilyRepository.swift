@@ -435,6 +435,17 @@ enum FamilyRepository {
         return ChildStatusDoc(data)
     }
 
+    /// 폰에 남아 있는 마지막 상태를 서버를 기다리지 않고 읽는다. 캐시에 없으면(첫 실행) 던지거나 nil 이다.
+    /// 정본은 안드로이드 `MapTimelineFragment.showCachedChild`(`Source.CACHE`, 2026-11-27) — 지도가 하루
+    /// 기록(점 2,000개)을 기다리지 않고 아이부터 찍는 데만 쓴다. 인자에 기본값을 주지 않고 함수를 나눈
+    /// 까닭은 [fetchChildStatus] 가 다른 곳에 함수 값으로 넘어가기 때문이다(기본값은 그때 안 따라간다).
+    static func fetchCachedChildStatus(familyId: String, childUid: String) async throws -> ChildStatusDoc? {
+        let snap = try await db.collection("families").document(familyId)
+            .collection("children").document(childUid).getDocument(source: .cache)
+        guard let data = snap.data() else { return nil }
+        return ChildStatusDoc(data)
+    }
+
     /// 멤버 문서 하나를 **한 번** 읽는다. 상태 카드가 아이 이름을 보여주는 데만
     /// 쓴다(안드로이드 `child_name` 텍스트뷰와 같은 자리). 목록 전체를 구독하는
     /// `applyMembers`(안드로이드) 수준의 기능은 아직 이 화면에 없다 — 다중 자녀

@@ -30,6 +30,7 @@ final class TrackingCoordinator {
     private let zone: TimeZone
     private let store: TrailStore
     private let uploader: ChildUploading
+    private let cleanHistory: @Sendable (String) async -> Void
     private weak var source: LocationSource?
     /// 좌표가 없을 때 시계를 미는 유일한 입력([tick]). **이 객체가 갖고 있다** — 다른 주인이 없다.
     private let ticker: Ticking?
@@ -78,6 +79,13 @@ final class TrackingCoordinator {
         store: TrailStore = TrailStore(),
         uploader: ChildUploading = TrailUploader(),
         source: LocationSource? = nil,
+        /// 업로드가 **성공한 뒤** 30일 지난 하루 기록을 정리한다(`TrackingService.kt:687`). 하루에 한 번만 실제로
+        /// 돈다(`HistoryCleaner.claimToday`) — 매 업로드마다 불러도 되는 까닭이다. 기본값은 진짜 정리인데 테스트
+        /// 프로세스에서는 스스로 멈춘다(`HistoryCleaner.테스트_중`).
+        cleanHistory: @escaping @Sendable (String) async -> Void = { familyId in
+            guard let childUid = AuthGateway.currentUid() else { return }
+            await HistoryCleaner.cleanChildTrails(familyId: familyId, childUid: childUid)
+        },
         /// **기본값이 없다.** 1단계 통합 검토 I1 이 "이 인자를 안 넘기면 좌표가 끊긴 폰이 `.moving`
         /// 에 갇혀 하루 종일 조용해진다"였고, 그 경고를 주석으로만 두면 잊힌다 — 실제로 2단계까지
         /// 진짜 파이프라인이 `#if DEBUG` 화면 하나뿐이었다. 기본값을 지우면 새 호출부가 `ticker:`
@@ -91,6 +99,7 @@ final class TrackingCoordinator {
         self.store = store
         self.uploader = uploader
         self.source = source
+        self.cleanHistory = cleanHistory
         self.ticker = ticker
         source?.onFix = { [weak self] fix in self?.handle(fix) }
         // **진짜 파이프라인은 여기에 진짜 시계를 넘긴다**(`ChildSession.makeCoordinator`).
@@ -375,6 +384,9 @@ final class TrackingCoordinator {
         guard let fix = 실을_점 ?? lastFix else { return }
         do {
             try await uploader.upload(familyId: familyId, fix: fix, points: buffer.points, dayKey: buffer.dayKey)
+            // 30일 지난 하루 기록 정리도 같은 업로드에 묻어 간다. 실패한 업로드 뒤에는 안 돈다 — 서버에 닿지
+            // 못한 채로 지우기를 대기열에 쌓지 않으려는 것이다(안드로이드도 `uploadNow` 가 던지면 건너뛴다).
+            await cleanHistory(familyId)
         } catch is CancellationError {
             // 취소는 실패가 아니다. 일반 catch 로 삼키면 안드로이드에서 아홉 번 고친 실수를
             // 반복하게 된다 — 여기가 태스크의 꼭대기라 되던질 곳이 없으므로 갈래만 나눠 둔다.

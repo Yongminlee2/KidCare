@@ -25,7 +25,7 @@ struct DocumentsTests {
         let keys = Set(doc.firestoreData.keys)
         // 규칙이 hasOnly() 로 검사하는 자리가 있어 필드가 하나만 더 나가도 쓰기가
         // 통째로 거부된다. 그래서 "무엇이 나가는가"를 테스트로 못 박는다.
-        #expect(keys == ["role", "displayName", "fcmToken", "appVersion", "updatedAt", "joinCode", "joinedAt"])
+        #expect(keys == ["role", "displayName", "fcmToken", "appVersion", "updatedAt", "joinCode", "joinedAt", "platform"])
     }
 
     @Test("ChildStatusDoc 의 wifiOn 은 없으면 nil 이다")

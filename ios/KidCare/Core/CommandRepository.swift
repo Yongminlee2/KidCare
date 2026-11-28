@@ -41,6 +41,10 @@ enum CommandRepository {
             "deliveredAt": Int64(0),
             "doneAt": Int64(0),
             "error": "",
+            // 안드로이드 `FirestoreCommandTransport.send` 와 같다. 규칙은 create 필드를 묶지 않아 그대로
+            // 실리고, 아이는 update 에서 이 필드를 못 바꾼다(affectedKeys hasOnly state·deliveredAt·
+            // doneAt·error). 위치정보법 확인자료라 명령은 30일이 아니라 6개월 둔다(`HistoryCleaner`).
+            "requestedBy": AuthGateway.currentUid() ?? "",
         ])
         return ref.documentID
     }

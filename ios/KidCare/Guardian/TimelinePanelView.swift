@@ -219,7 +219,7 @@ struct TimelinePanelView: View {
             .accessibilityLabel(Text(viewModel.경로_숨김_버튼_접근성_문구))
 
             Button(action: toggle) {
-                // :249-263 — `Widget.KidCare.Button.Tonal`(sky_soft 바탕·sky 글자, 모서리 18),
+                // :249-263 — `Widget.KidCare.Button.Tonal`(sky_soft 바탕·sky 글자, 알약),
                 // 높이 42, 13 medium, 끝에 18 `ic_expand_more`(4 띄움). 안드로이드
                 // `renderTimelineToggleState` 는 글자만 바꾸고 아이콘은 늘 아래 화살표다.
                 HStack(spacing: 4) {
@@ -233,11 +233,11 @@ struct TimelinePanelView: View {
                 .foregroundStyle(KidCarePalette.sky)
                 .padding(.horizontal, 24)
                 .frame(height: 42)
-                .background(KidCarePalette.skySoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(KidCarePalette.skySoft, in: Capsule())
+                .contentShape(Capsule())
                 .fixedSize(horizontal: true, vertical: false)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(KidCarePressStyle())
             // 정본은 안드로이드 `renderTimelineToggleState`(:893) — 접혀 있으면
             // "펼치기" 설명을, 펼쳐져 있으면 "접기" 설명을 읽어준다. 기존 안드로이드
             // 키(`timeline_expand`/`timeline_collapse`)를 그대로 재사용한다 — 새

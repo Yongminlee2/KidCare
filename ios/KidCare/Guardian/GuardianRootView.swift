@@ -14,6 +14,8 @@ struct GuardianRootView: View {
     /// 관리 탭 뷰모델. 지도와 같은 이유로 탭 전환보다 오래 산다 — 안드로이드 관리 프래그먼트도
     /// show/hide 로만 오가며 `settings/ringer` 리스너를 붙든 채 둔다(계획서 판정 기록 2).
     @State private var controlViewModel: ControlViewModel
+    /// 관리 탭 맨 위 전체 잠금 카드. 관리 탭을 처음 볼 때 설정 문서를 지켜보기 시작한다.
+    @State private var lockViewModel: LockCardViewModel
     /// 예약 탭 뷰모델. 지도·관리와 같은 수명(계획서 5단계 판정 기록 7).
     @State private var scheduleViewModel: ScheduleViewModel
     /// 장소 탭 뷰모델. 지도·관리와 같은 수명(계획서 5단계 판정 기록 7) — 편집 화면을 연 채 다른 탭을
@@ -52,6 +54,7 @@ struct GuardianRootView: View {
         // 관리 탭의 대답도 배너를 곧바로 다시 판정하게 한다(ControlFragment.kt:747-750).
         control.대답이_기록되면 = { [weak banner] in banner?.다시_판정한다() }
         _controlViewModel = State(initialValue: control)
+        _lockViewModel = State(initialValue: LockCardViewModel(familyId: familyId, childUid: childUid, platforms: platforms))
         _scheduleViewModel = State(initialValue: ScheduleViewModel(familyId: familyId, childUid: childUid, platforms: platforms))
         _placeViewModel = State(initialValue: PlaceViewModel(familyId: familyId, childUid: childUid, platforms: platforms))
         // 실기기 확인(-readOnlyCheck)에서는 진짜 가족에 읽음을 쓰지 않는다(6단계 판정 기록 10, 통합 검토 I2).
@@ -68,6 +71,9 @@ struct GuardianRootView: View {
             }
             TabView(selection: $selectedTab) {
                 ChildMapView(viewModel: mapViewModel)
+                    // 지도를 보게 될 때마다 새 위치를 묻는다(`MapTimelineFragment` onResume·onHiddenChanged).
+                    // 같은 아이에게는 60초에 한 번 — 판단은 뷰모델이 한다.
+                    .onAppear { 지도에서_위치를_묻는다() }
                     .tabItem { Label(GuardianTab.map.title, systemImage: GuardianTab.map.systemImage) }
                     .tag(GuardianTab.map)
                     .toolbar(.hidden, for: .tabBar)
@@ -80,10 +86,13 @@ struct GuardianRootView: View {
                     .tabItem { Label(GuardianTab.alert.title, systemImage: GuardianTab.alert.systemImage) }
                     .tag(GuardianTab.alert)
                     .toolbar(.hidden, for: .tabBar)
-                ControlView(viewModel: controlViewModel)
+                ControlView(viewModel: controlViewModel, 잠금: lockViewModel)
                     // 안드로이드는 관리 탭을 처음 보여줄 때 프래그먼트를 만들고 subscribe 한다
                     // (showTab 의 tx.add :339-341). 두 번째부터는 뷰모델이 무시한다.
-                    .onAppear { controlViewModel.시작한다() }
+                    .onAppear {
+                        controlViewModel.시작한다()
+                        lockViewModel.시작한다()
+                    }
                     .tabItem { Label(GuardianTab.control.title, systemImage: GuardianTab.control.systemImage) }
                     .tag(GuardianTab.control)
                     .toolbar(.hidden, for: .tabBar)
@@ -129,6 +138,9 @@ struct GuardianRootView: View {
             // 알림 목록은 백그라운드로 내려갈 때도 알아야 한다(AlertFragment.onPause :182-187) — guard 보다 앞.
             알림_보임을_맞춘다(phase: phase)
             guard phase == .active else { return }
+            // 자리를 비운 사이에 "30분 풀어주기"가 끝났을 수 있다.
+            if selectedTab == .control { lockViewModel.시작한다() }
+            if selectedTab == .map { 지도에서_위치를_묻는다(phase: phase) }
             if selectedTab == .schedule { scheduleViewModel.다시_알린다() }
             if selectedTab == .place { placeViewModel.다시_알린다() }
         }
@@ -136,10 +148,11 @@ struct GuardianRootView: View {
         .onChange(of: selectedTab) { _, _ in 알림_보임을_맞춘다() }
         // 아이를 바꾸면 `GuardianHomeView` 의 `.id(childUid)` 가 이 뷰를 통째로 새로 만들고, 옛 뷰의 이 자리가 불린다.
         .onAppear {
-            let (map, control, schedule, place, alert) =
-                (mapViewModel, controlViewModel, scheduleViewModel, placeViewModel, alertViewModel)
+            let (map, control, schedule, place, alert, lock) =
+                (mapViewModel, controlViewModel, scheduleViewModel, placeViewModel, alertViewModel, lockViewModel)
             leave?.떠나기_전에(정리_열쇠) {
                 Self.탭을_모두_정리한다(map: map, control: control, schedule: schedule, place: place, alert: alert)
+                lock.정리한다()
             }
         }
         .onDisappear {
@@ -148,6 +161,7 @@ struct GuardianRootView: View {
                 map: mapViewModel, control: controlViewModel, schedule: scheduleViewModel,
                 place: placeViewModel, alert: alertViewModel
             )
+            lockViewModel.정리한다()
         }
     }
 
@@ -168,6 +182,13 @@ struct GuardianRootView: View {
         schedule.정리한다()
         place.정리한다()
         alert.정리한다()
+    }
+
+    /// 앱이 뒤에 있을 때는 묻지 않는다. 테스트 실행기가 이 화면을 띄워도 명령을 쓰지 않는다.
+    private func 지도에서_위치를_묻는다(phase: ScenePhase? = nil) {
+        guard !HistoryCleaner.테스트_중, (phase ?? scenePhase) != .background else { return }
+        let map = mapViewModel
+        Task { await map.지도를_보게_되었다() }
     }
 
     /// 알림 목록이 지금 부모 눈앞에 있는가 — 알림 탭이 골라져 있고 앱이 활성일 때뿐이다(`setVisible` :189-202).

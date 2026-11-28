@@ -80,18 +80,15 @@ struct AlertRowView: View {
     var body: some View {
         let look = AlertText.look(doc)
         HStack(spacing: 12) {
-            Image(systemName: look.systemImage)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 22, height: 22)
-                .foregroundStyle(look.strong)
-                .frame(width: 40, height: 40)
-                .background(look.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .accessibilityHidden(true)
+            KidCareSticker(systemImage: look.systemImage, background: look.soft, tint: look.strong)
+            // 시각은 제목에 이어 붙이지 않는다 — 붙이면 제목이 두 줄로 넘어간다(item_alert.xml).
             VStack(alignment: .leading, spacing: 2) {
-                Text(AlertText.line(doc, nowMillis: nowMillis))
-                    .font(.system(size: 18, weight: .medium))
+                Text(verbatim: AlertText.title(doc))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(KidCarePalette.ink)
+                Text(verbatim: AlertText.timeText(atMillis: doc.at, nowMillis: nowMillis))
+                    .font(.system(size: 13))
+                    .foregroundStyle(KidCarePalette.inkSoft)
                 // detail 이 비면 줄 자체를 없앤다 — 빈 줄이 남으면 줄 높이만 들쭉날쭉해진다(:61-65).
                 if !doc.detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text(doc.detail)
@@ -103,9 +100,12 @@ struct AlertRowView: View {
         }
         .frame(minHeight: 48)
         .padding(.horizontal, 14)
-        .padding(.vertical, 7)
-        .background(새것 ? KidCarePalette.apricotSoft : KidCarePalette.paperCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(KidCarePalette.lineSoft, lineWidth: 1))
+        .padding(.vertical, 12)
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(새것 ? KidCarePalette.apricotSoft : KidCarePalette.paperCard)
+                .shadow(color: KidCarePalette.plum.opacity(0.13), radius: 5, y: 2)
+        }
         .padding(.horizontal, 20)
         .padding(.vertical, 5)
     }

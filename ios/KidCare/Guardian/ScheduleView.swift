@@ -135,10 +135,10 @@ struct ScheduleView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .ruleCard()
+        .kidCareCard()
     }
 
-    /// 고른 칸만 그 모드의 옅은 색으로 차고 테두리·글자는 진한 색이다. '그대로 두기'는 ink_soft/line_soft(:738-747).
+    /// 고른 칸만 그 모드의 옅은 색으로 차고 테두리·글자는 진한 색이다. 나머지는 접힌 종이색에 테두리가 없다.
     private func 기본_모드_칸(_ mode: String, 제목: String) -> some View {
         let 고름 = viewModel.defaultMode == mode
         let look = mode.isEmpty ? ScheduleModeLook.그대로_두기 : ScheduleModeLook.of(mode)
@@ -152,11 +152,10 @@ struct ScheduleView: View {
                 .foregroundStyle(고름 ? look.strong : KidCarePalette.inkSoft)
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
-                .background(고름 ? look.soft : KidCarePalette.paperCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(고름 ? look.strong : KidCarePalette.lineSoft, lineWidth: 1.5))
+                .background(고름 ? look.soft : KidCarePalette.paperFold, in: Capsule())
+                .overlay(Capsule().strokeBorder(고름 ? look.strong : Color.clear, lineWidth: 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KidCarePressStyle())
         .disabled(viewModel.설정_잠김)
         .opacity(viewModel.설정_잠김 ? 0.38 : 1)
     }
@@ -165,12 +164,8 @@ struct ScheduleView: View {
 
     private var 공휴일_카드: some View {
         HStack(spacing: 0) {
-            Image(systemName: "calendar")
-                .font(.system(size: 20))
-                .foregroundStyle(KidCarePalette.berryInk)
-                .frame(width: 24, height: 24)
+            KidCareSticker(systemImage: "calendar", background: KidCarePalette.paperCard, tint: KidCarePalette.berryInk)
                 .padding(.trailing, 12)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("schedule_holiday_title")
                     .font(.system(size: 18, weight: .medium))
@@ -194,7 +189,11 @@ struct ScheduleView: View {
         .padding(.leading, 12)
         .padding(.trailing, 8)
         .padding(.vertical, 8)
-        .background(KidCarePalette.berrySoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(KidCarePalette.berrySoft)
+                .shadow(color: KidCarePalette.plum.opacity(0.13), radius: 5, y: 2)
+        }
     }
 }
 

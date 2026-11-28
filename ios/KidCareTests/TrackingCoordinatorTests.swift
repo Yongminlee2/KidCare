@@ -97,7 +97,8 @@ struct TrackingCoordinatorTests {
         시계: 가짜_시계? = nil,
         onCondition: ((Int64) -> Void)? = nil,
         onPlaceFix: ((Fix) -> Void)? = nil,
-        updateKnownPlace: ((Fix) -> Bool?)? = nil
+        updateKnownPlace: ((Fix) -> Bool?)? = nil,
+        기록_정리: @escaping @Sendable (String) async -> Void = { _ in }
     ) -> TrackingCoordinator {
         let c = TrackingCoordinator(
             familyId: "F1",
@@ -105,6 +106,7 @@ struct TrackingCoordinatorTests {
             store: TrailStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)),
             uploader: 업로더,
             source: 좌표원,
+            cleanHistory: 기록_정리,
             ticker: 시계
         )
         c.onCondition = onCondition
@@ -451,6 +453,20 @@ struct TrackingCoordinatorTests {
         #expect(c.lastFix == nil, "복구한 점은 상태 문서로 나갈 자격이 없다")
         await c.uploadNow()
         #expect(업로드.횟수 == 0)
+    }
+
+    @Test("업로드가 성공한 뒤에만 옛 하루 기록을 정리한다(TrackingService.kt:687)")
+    func 성공한_뒤에만_정리한다() async {
+        let 횟수 = TestCounter()
+        let 업로드 = 가짜_업로더()
+        업로드.실패한다 = true
+        let c = 만든다(업로더: 업로드, 기록_정리: { _ in await 횟수.next() })
+        c.handle(fix(at: t0))
+        await c.uploadTask?.value
+        await #expect(횟수.value == 0, "서버에 못 닿았는데 지우기를 대기열에 쌓지 않는다")
+        업로드.실패한다 = false
+        await c.uploadNow()
+        await #expect(횟수.value == 1)
     }
 
     @Test("업로드가 실패해도 lastUploadAt 을 먼저 갱신한다 — 실패가 이어질 때 fix 마다 재시도하지 않는다")

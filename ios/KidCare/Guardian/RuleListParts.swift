@@ -49,7 +49,7 @@ struct SyncPendingBar: View {
 }
 
 /// 목록 맨 아래 추가 버튼(fragment_schedule.xml:299-311, fragment_place.xml:131-143). `Widget.KidCare.Button`
-/// — 채운 sky, 모서리 18, 높이 48, 그림 22·간격 8, TitleMedium. 잠기면 Material3 비활성 색(글자 38%, 바탕 12%).
+/// — 채운 sky, 알약 모양, 높이 48, 그림 22·간격 8, TitleMedium. 잠기면 Material3 비활성 색(글자 38%, 바탕 12%).
 struct RuleAddButton: View {
     let title: String
     var enabled = true
@@ -64,10 +64,9 @@ struct RuleAddButton: View {
             .foregroundStyle(enabled ? KidCarePalette.onAccent : KidCarePalette.ink.opacity(0.38))
             .frame(maxWidth: .infinity)
             .frame(height: 48)
-            .background(enabled ? KidCarePalette.sky : KidCarePalette.ink.opacity(0.12),
-                        in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(enabled ? KidCarePalette.sky : KidCarePalette.ink.opacity(0.12), in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KidCarePressStyle())
         .disabled(!enabled)
         .padding(.horizontal, 20)
         .padding(.top, 6)
@@ -94,10 +93,9 @@ struct RowDeleteButton: View {
 }
 
 extension View {
-    /// 목록 카드 한 장. `Widget.KidCare.Card`(themes.xml:170-176) — paper_card, 모서리 18(item 이
-    /// `ShapeAppearance.KidCare.Medium` 을 적었다, item_schedule.xml:22), 테두리 line_soft 1.
+    /// 목록 카드 한 장. `Widget.KidCare.Card` — paper_card, 테두리 없이 연보라 그림자. 모서리 18 은 목록 줄이 따로
+    /// 적은 값이다(item_schedule.xml·item_place.xml 의 `ShapeAppearance.KidCare.Medium`).
     func ruleCard() -> some View {
-        background(KidCarePalette.paperCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(KidCarePalette.lineSoft, lineWidth: 1))
+        kidCareCard(radius: 18)
     }
 }

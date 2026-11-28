@@ -3,8 +3,8 @@ import Foundation
 /// 아이 폰이 어떤 폰인가. 설계서 §10.2 가 "화면마다 `platform == "ios"` 를 직접 비교하지
 /// 않는다 — 비교가 흩어지면 한 군데를 빠뜨린다"라고 정한 그 한 곳이다.
 ///
-/// **`"ios"` 라는 글자는 이 저장소에 두 군데뿐이다**: 아이가 쓰는 `Documents.swift:252` 와
-/// 보호자가 읽는 여기. 화면은 이 enum 만 본다.
+/// **`"ios"` 라는 글자가 있는 자리는 정해져 있다**: 쓰는 쪽(`Documents.swift` 의 상태 문서와 멤버 문서)과
+/// 읽는 쪽인 여기. 화면은 이 enum 만 본다.
 enum ChildPlatform: Sendable {
     /// 상태 문서가 있고 `platform` 이 `"ios"` 가 **아닌** 모든 경우. 빈 값이 여기다.
     case android

@@ -1,3 +1,4 @@
+import FirebaseAppCheck
 import FirebaseCore
 import FirebaseAuth
 import FirebaseFirestore
@@ -32,8 +33,25 @@ enum FirebaseBootstrap {
             return
         }
 
+        // 정품 앱만 서버에 닿게 하는 App Check(안드로이드 `AppCheckSetup`, 2026-10-09). **`configure()` 보다 먼저**
+        // 공급자를 꽂아야 한다. 여기서는 토큰을 붙이기만 한다 — 실제로 막는 스위치(강제 적용)는 Firebase 콘솔에
+        // 있고, 콘솔에 이 앱을 등록하기 전까지는 아무것도 달라지지 않는다(docs/setup.md "App Check"). 에뮬레이터·
+        // 테스트 갈래에는 꽂지 않는다 — 토큰을 받으러 진짜 구글 서버로 나간다.
+        installAppCheck()
+
         FirebaseApp.configure()
         configured = true
+    }
+
+    /// 디버그 빌드는 디버그 토큰(기기마다 처음 켤 때 로그에 한 줄 찍힌다 — 콘솔에 등록한다), 출시 빌드는
+    /// DeviceCheck. DeviceCheck 를 고른 까닭은 앱 쪽 권한(entitlement)이 필요 없어서다 — 주인이 콘솔에
+    /// DeviceCheck 키(.p8)만 올리면 된다. 디버그 공급자는 출시 빌드에 들어가면 안 된다.
+    private static func installAppCheck() {
+        #if DEBUG
+        AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
+        #else
+        AppCheck.setAppCheckProviderFactory(DeviceCheckProviderFactory())
+        #endif
     }
 
     // 출시 빌드에는 싣지 않는다 — 가짜 googleAppID·apiKey 와 127.0.0.1 을 배포 바이너리에 남길 이유가 없다.

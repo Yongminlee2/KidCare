@@ -86,6 +86,13 @@ struct MapFocusRequest: Equatable {
     let zoom: Double
 }
 
+/// 하루 읽기 도중 상태가 먼저 도착했음을 알리는 통로. `dayLoad` 의 모양을 바꾸지 않으려고 태스크 로컬로
+/// 둔다 — 주입된 가짜 읽기는 그냥 무시하면 되고, 기본 구현과 순서를 보는 테스트만 부른다.
+enum DayLoadStatus {
+    typealias Handler = @Sendable (_ status: ChildStatusDoc, _ cached: Bool) async -> Void
+    @TaskLocal static var arrived: Handler?
+}
+
 @Observable
 @MainActor
 final class MapViewModel {
@@ -95,6 +102,9 @@ final class MapViewModel {
 
     private(set) var 상태: ChildStatusDoc?
     private(set) var 하루기록: TrailDoc?
+    /// 지금 화면의 위치가 폰에 남아 있던 옛 값이고 서버 답을 기다리는 중이다. 그동안은 "N분 전"을 말하지
+    /// 않는다 — 언제 것인지 모르는 값에 시각을 붙이지 않는다.
+    private(set) var 불러오는_중 = false
     /// 상태 줄에 남길 오류·결과 문구. 값을 쓸 때마다 [오류_순번] 이 올라간다 —
     /// [상태_줄_덮어쓰기_문구] 가 "마지막으로 쓴 쪽이 이긴다"를 판정하는 재료다.
     private(set) var 오류: String? {
@@ -142,6 +152,12 @@ final class MapViewModel {
     private let dayLoad: @Sendable (
         _ familyId: String, _ childUid: String, _ dayKey: String
     ) async throws -> (status: ChildStatusDoc?, trail: TrailDoc?)
+
+    /// 실기기 읽기 전용 확인에서는 지도를 열어도 진짜 아이 폰에 위치를 묻지 않는다.
+    private let 읽기_전용: Bool
+    private let monotonicNow: @Sendable () -> Int64
+    /// 마지막으로 저절로 위치를 물은 시각([monotonicNow]).
+    @ObservationIgnored private var 자동_확인_시각: Int64?
 
     /// 날짜를 넘길 때(또는 화면 진입 시 첫 로드)마다 하나씩 올라가는 세대 번호.
     ///
@@ -339,7 +355,12 @@ final class MapViewModel {
         liveSessionTimeoutMillis: Int64 = 600_000,
         dayLoad: @escaping @Sendable (
             _ familyId: String, _ childUid: String, _ dayKey: String
-        ) async throws -> (status: ChildStatusDoc?, trail: TrailDoc?) = MapViewModel.기본_하루_읽기
+        ) async throws -> (status: ChildStatusDoc?, trail: TrailDoc?) = MapViewModel.기본_하루_읽기,
+        읽기_전용: Bool = ReadOnlyCheck.isOn,
+        monotonicNow: @escaping @Sendable () -> Int64 = {
+            // 폰이 잠든 시간도 흐르는 시계(안드로이드 `elapsedRealtime`).
+            Int64(clock_gettime_nsec_np(CLOCK_MONOTONIC) / 1_000_000)
+        }
     ) {
         self.familyId = familyId
         self.childUid = childUid
@@ -356,15 +377,25 @@ final class MapViewModel {
         self.liveStatusObserve = liveStatusObserve
         self.liveSessionTimeoutMillis = liveSessionTimeoutMillis
         self.dayLoad = dayLoad
+        self.읽기_전용 = 읽기_전용
+        self.monotonicNow = monotonicNow
         dayKey = DayPicker.todayKey(zone: zone, nowMillis: Int64(Date().timeIntervalSince1970 * 1000))
     }
 
-    /// `dayLoad` 의 기본 구현. 정본은 안드로이드 `MapTimelineFragment.load`(:304)
-    /// — 상태 먼저, 경로 다음(둘 다 성공해야 화면을 갱신한다).
+    /// `dayLoad` 의 기본 구현. 정본은 안드로이드 `MapTimelineFragment.load`(2026-11-27)
+    /// — **순서가 곧 첫 화면 속도다.** (1) 폰에 남은 마지막 위치 (2) 서버의 최신 위치 (3) 하루 기록.
+    /// 하루 문서는 점이 2,000개까지 담겨 크고 느려서, 예전처럼 다 받은 뒤에야 아이를 찍으면 지도가 한참
+    /// 빈 채로 있다. (1)·(2) 는 [DayLoadStatus] 로 받는 쪽에 먼저 알리고, 읽기 수는 늘지 않는다.
     private static func 기본_하루_읽기(
         familyId: String, childUid: String, dayKey: String
     ) async throws -> (status: ChildStatusDoc?, trail: TrailDoc?) {
+        let 알림 = DayLoadStatus.arrived
+        if let 알림,
+           let cached = try? await FamilyRepository.fetchCachedChildStatus(familyId: familyId, childUid: childUid) {
+            await 알림(cached, true)
+        }
         let status = try await FamilyRepository.fetchChildStatus(familyId: familyId, childUid: childUid)
+        if let status { await 알림?(status, false) }
         let trail = try await TrailRepository.fetch(familyId: familyId, childUid: childUid, dayKey: dayKey)
         return (status, trail)
     }
@@ -458,8 +489,18 @@ final class MapViewModel {
     /// `loadGeneration` 설명 참고).
     private func 상태와_그날_경로를_읽는다(generation: Int) async {
         guard let childUid else { return }
+        // 이 읽기가 어떻게 끝나든 "불러오는 중"은 거둔다. 낡은 읽기는 건드리지 않는다(새 읽기의 것이다).
+        defer { if generation == loadGeneration { 불러오는_중 = false } }
         do {
-            let 읽은_것 = try await dayLoad(familyId, childUid, dayKey)
+            let load = dayLoad
+            let family = familyId
+            let key = dayKey
+            let 알림: DayLoadStatus.Handler = { [weak self] status, cached in
+                await self?.먼저_온_상태를_보인다(status, 캐시: cached, childUid: childUid, generation: generation)
+            }
+            let 읽은_것 = try await DayLoadStatus.$arrived.withValue(알림) {
+                try await load(family, childUid, key)
+            }
             guard generation == loadGeneration else { return } // 이미 낡은 응답 — 무시
             상태 = 읽은_것.status
             // 읽기를 하나도 더 안 사고 플랫폼을 안다 — 이 함수가 이미 읽고 있다(판정 기록 3).
@@ -502,6 +543,27 @@ final class MapViewModel {
             // 그 결과만 화면에 보여주고, 실제 원인은 로그로만 남긴다.
             Self.logger.error("하루 읽기 실패: \(String(describing: error), privacy: .public)")
             오류 = errorMessage(error)
+        }
+    }
+
+    /// 하루 기록보다 먼저 도착한 상태를 지도에 찍는다. 정본은 안드로이드 `showCachedChild`·`showChildOnMap`.
+    ///
+    /// 캐시 값은 **언제 것인지 아직 모르므로** 상태 줄에 "불러오는 중"만 적는다([상태_줄_덮어쓰기_문구]).
+    /// 이미 상태가 화면에 있으면 캐시로 되돌리지 않는다(날짜를 넘길 때). 서버 값이 오면 캐시 위치로
+    /// 옮겼던 카메라를 새 위치로 다시 옮긴다.
+    private func 먼저_온_상태를_보인다(_ status: ChildStatusDoc, 캐시: Bool, childUid: String, generation: Int) {
+        guard !닫혔다, generation == loadGeneration else { return }
+        if 캐시 {
+            guard 상태 == nil else { return }
+            불러오는_중 = true
+            상태 = status
+        } else {
+            상태 = status
+            platforms.remember(childUid: childUid, status: status)
+            if 불러오는_중 {
+                불러오는_중 = false
+                카메라를_다시_맞춰야_한다 = true
+            }
         }
     }
 
@@ -584,6 +646,24 @@ final class MapViewModel {
     }
 
     // MARK: - 지금 위치 확인
+
+    /// 지도를 볼 때 저절로 위치를 묻는 간격(안드로이드 `AUTO_LOCATE_INTERVAL_MILLIS`).
+    static let autoLocateIntervalMillis: Int64 = 60_000
+
+    /// 부모가 지도를 보게 된 순간 새 위치를 묻는다 — 마지막 위치를 먼저 보여주고 몇 초 뒤 새 위치로 바꾼다. 앱을
+    /// 잠깐 오갈 때마다 명령을 쓰지 않게 [autoLocateIntervalMillis] 에 한 번만. 정본은 안드로이드
+    /// `MapTimelineFragment.autoLocate`.
+    func 지도를_보게_되었다() async {
+        guard !닫혔다, !읽기_전용, childUid != nil else { return }
+        // 아이폰 아이인지 모른 채 명령을 쓰지 않는다 — 처음 보는 아이면 상태 문서를 먼저 읽는다.
+        if 플랫폼 == .unknown { await 처음이면_읽는다().value }
+        // 아이폰 아이, 진행 중인 명령, 실시간 추적은 버튼이 꺼지는 조건과 같다.
+        guard !닫혔다, 위치확인_버튼_활성화 else { return }
+        let now = monotonicNow()
+        if let last = 자동_확인_시각, now - last < Self.autoLocateIntervalMillis { return }
+        자동_확인_시각 = now
+        await 지금_위치를_확인한다()
+    }
 
     /// 지금 위치 확인 버튼을 눌러도 되는가. 정본은 안드로이드
     /// `setLocateButtonEnabled`(:709) — 진행 중이거나, 아이가 없거나, 실시간
@@ -1046,7 +1126,8 @@ final class MapViewModel {
             if let 오류, 오류_순번 > 실시간_문구_순번 { return 오류 }
             return 실시간
         }
-        return 명령_상태_문구
+        if let 명령 = 명령_상태_문구 { return 명령 }
+        return 불러오는_중 ? String(localized: "list_loading") : nil
     }
 
     private func 상태줄_다음_순번() -> Int {
