@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 아이가 자기 사용 시간을 보는 화면. 날짜를 넘기고, 그 날 쓴 앱을 많이 쓴 순서로 본다. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/paper"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="@string/limits_title" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/edge">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/prev_day_button"
+            style="@style/Widget.KidCare.Button.Text"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/day_prev"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:text=""
+            app:icon="@drawable/ic_chevron_left"
+            app:iconPadding="0dp"
+            app:iconTint="@color/sky" />
+
+        <TextView
+            android:id="@+id/day_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/next_day_button"
+            style="@style/Widget.KidCare.Button.Text"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/day_next"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:text=""
+            app:icon="@drawable/ic_chevron_right"
+            app:iconPadding="0dp"
+            app:iconTint="@color/sky" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/total_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/edge"
+        android:paddingVertical="12dp"
+        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/permission_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/edge"
+        android:text="@string/child_limit_usage_button"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/app_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:divider="@drawable/divider_row"
+            android:orientation="vertical"
+            android:showDividers="middle" />
+    </ScrollView>
+</LinearLayout>

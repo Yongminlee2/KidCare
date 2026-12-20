@@ -545,6 +545,11 @@ data class UsageDoc(
     val updatedAt: Long = 0L,
     val totalMinutes: Int = 0,
     val apps: List<AppUsageDoc> = emptyList(),
+    /**
+     * 막을 수 없는 앱(전화 앱 등)의 사용 시간. 보여주기만 한다. [apps] 와 나눈 것은 막기
+     * 화면과 옛 보호자 앱이 막을 수 없는 앱을 막기 대상으로 보지 않게 하려는 것이다.
+     */
+    val others: List<AppUsageDoc> = emptyList(),
     /** '사용 기록 접근'이 켜져 있는가. 꺼져 있으면 시간이 전부 0 이고 시간 제한이 안 걸린다. */
     val usageAccess: Boolean = false,
     /** 접근성(앱 가리기)이 켜져 있는가. 꺼져 있으면 아무것도 안 가려진다. */

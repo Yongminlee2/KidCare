@@ -705,6 +705,8 @@ class TrackingService : LifecycleService() {
                 uploadNow(familyId, childUid)
                 // 30일 지난 하루 기록 정리도 같은 하루 한 번에 묻어 간다.
                 HistoryCleaner.cleanChildTrails(this@TrackingService, familyId, childUid)
+                // 부모가 안 열어 봐도 지난 날의 사용 시간이 폰에서 지워지기 전에 남게.
+                LimitSync(this@TrackingService).uploadHistory(familyId, childUid)
             } catch (e: CancellationException) {
                 // 서비스가 죽으면서 lifecycleScope 가 취소된 것뿐인 정상 종료다.
                 // GuardianPairingActivity 에서 두 번 고친 것과 같은 실수(취소를 실패로

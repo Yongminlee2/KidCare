@@ -107,6 +107,29 @@ class UsageReader(private val context: Context) {
     }
 
     /**
+     * 홈 화면에 아이콘은 없지만 1분 넘게 쓴 화면(통화 화면 등): 패키지 → 이름. 막을 수는 없고
+     * 보여주기만 한다. 홈 화면과 시스템 UI 는 앱이 아니라 화면 그 자체라 뺀다.
+     */
+    fun usedWithoutIcon(usage: Map<String, Long>, launchable: Set<String>): Map<String, String> {
+        val screen = homeApps() + "com.android.systemui"
+        return usage.filter { (pkg, millis) -> millis >= 60_000L && pkg !in launchable && pkg !in screen }
+            .keys.mapNotNull { pkg ->
+                runCatching {
+                    pkg to labels.getOrPut(pkg) {
+                        packages.getApplicationInfo(pkg, 0).loadLabel(packages).toString()
+                    }
+                }.getOrNull()
+            }.toMap()
+    }
+
+    private fun homeApps(): Set<String> {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return packages.queryIntentActivities(home, 0)
+            .map { it.activityInfo.packageName }
+            .filterTo(HashSet()) { it != SETTINGS_PACKAGE }
+    }
+
+    /**
      * 이 화면을 가려도 되는가. **홈 화면에 아이콘이 있는 앱만** 가린다. 아이콘이 없는 것은
      * 아이가 직접 여는 앱이 아니라 시스템이 띄우는 화면이다 — 재난 알림, 권한 창, 설치 확인
      * 같은 것을 밤 시간이라고 가리면 안 된다.
@@ -133,10 +156,7 @@ class UsageReader(private val context: Context) {
      * 아이가 설정에서 이 기능을 꺼 버릴 수 있다.
      */
     fun essentialApps(): Set<String> {
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val homes = packages.queryIntentActivities(home, 0)
-            .map { it.activityInfo.packageName }
-            .filter { it != SETTINGS_PACKAGE }
+        val homes = homeApps()
         val dialer = context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
         return buildSet {
             add(context.packageName)
@@ -173,7 +193,8 @@ class UsageReader(private val context: Context) {
             val updated = runCatching { packages.getPackageInfo(pkg, 0).lastUpdateTime }.getOrDefault(0L)
             "$pkg:$updated"
         }
-        return "1-${stamps.hashCode()}"
+        // 앞의 숫자는 아이콘을 담는 방식의 판. 바꾸면 모든 아이 폰이 다시 올린다.
+        return "2-${stamps.hashCode()}"
     }
 
     /**
@@ -183,12 +204,10 @@ class UsageReader(private val context: Context) {
      * 앱이 수백 개인 폰이 문제가 되면 문서를 나눈다.
      */
     fun appIcons(): List<AppIconDoc> {
-        val skip = essentialApps()
         var total = 0
         val result = ArrayList<AppIconDoc>()
         for (info in launchers().distinctBy { it.activityInfo.packageName }) {
             val pkg = info.activityInfo.packageName
-            if (pkg in skip) continue
             val bytes = runCatching { render(info.loadIcon(packages)) }.getOrNull() ?: continue
             total += bytes.size
             if (total > MAX_ICON_BYTES) break

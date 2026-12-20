@@ -87,6 +87,12 @@ object HistoryCleaner {
             .collection("children").document(childUid).collection("trails")
             .whereLessThan(FieldPath.documentId(), cutoff)
         deleteAll(trails, "하루 기록")
+        val prefix = LimitRepository.USAGE_DAY_PREFIX
+        val usage = db.collection("families").document(familyId)
+            .collection("children").document(childUid).collection("trails")
+            .whereGreaterThanOrEqualTo(FieldPath.documentId(), prefix)
+            .whereLessThan(FieldPath.documentId(), prefix + cutoff)
+        deleteAll(usage, "지난 사용 기록")
     }
 
     /** 보호자 폰: 30일 지난 명령과 사건. */

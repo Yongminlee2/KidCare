@@ -52,6 +52,10 @@ object DayPicker {
         }
     }
 
+    /** [today] 앞 [max]일 가운데 [lastDone] 뒤의 날들, 오래된 것부터. 오늘은 안 넣는다. */
+    fun daysAfter(lastDone: String?, today: String, max: Long): List<String> =
+        (max downTo 1L).map { shift(today, -it) }.filter { lastDone == null || it > lastDone }
+
     /** 그 날의 시작(포함)과 끝(제외) 밀리초. 지도가 그 날의 점만 그릴 때 쓴다. */
     fun rangeOf(dayKey: String, zone: ZoneId): LongRange {
         val date = LocalDate.parse(dayKey, formatter)

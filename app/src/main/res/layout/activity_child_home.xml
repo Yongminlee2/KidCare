@@ -108,6 +108,15 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/usage_button"
+            style="@style/Widget.KidCare.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="54dp"
+            android:text="@string/limits_title" />
+
         <!-- 부모가 사용 시간 제한을 걸었는데 이 폰에 권한 두 개가 없을 때만 보인다. -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/limit_card"

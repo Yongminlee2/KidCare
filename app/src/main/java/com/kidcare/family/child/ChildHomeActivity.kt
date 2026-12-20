@@ -69,6 +69,9 @@ class ChildHomeActivity : AppCompatActivity() {
         binding = ActivityChildHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.languageButton.setOnClickListener { LanguagePicker.show(this) }
+        binding.usageButton.setOnClickListener {
+            startActivity(Intent(this, ChildUsageActivity::class.java))
+        }
     }
 
     override fun onResume() {

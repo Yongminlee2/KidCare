@@ -29,6 +29,38 @@ class LimitSync(private val context: Context) {
             buildUsage(System.currentTimeMillis(), limits, iconsVersion)
         }
         LimitRepository.saveUsage(familyId, childUid, doc)
+        try {
+            uploadHistory(familyId, childUid)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("LimitSync", "지난 사용 기록을 못 올렸다", e)
+        }
+    }
+
+    /**
+     * 아직 안 올린 지난 날의 사용 시간을 날짜별로 올린다. 안드로이드가 사용 기록을 며칠만
+     * 갖고 있어 [HISTORY_DAYS] 보다 앞은 되살릴 수 없다.
+     */
+    suspend fun uploadHistory(familyId: String, childUid: String) {
+        if (!UsageReader(context).hasUsageAccess()) return
+        val zone = ZoneId.systemDefault()
+        val sent = context.getSharedPreferences("kidcare_history", Context.MODE_PRIVATE)
+        val today = DayPicker.todayKey(zone, System.currentTimeMillis())
+        val limits = LimitStore(context).load(familyId)
+        for (day in DayPicker.daysAfter(sent.getString(familyId, null), today, HISTORY_DAYS)) {
+            val doc = withContext(Dispatchers.Default) {
+                buildUsage(DayPicker.rangeOf(day, zone).last, limits, "")
+            }
+            val used = doc.apps.filter { it.minutes > 0 }
+            val others = doc.others.filter { it.minutes > 0 }
+            if (used.isNotEmpty() || others.isNotEmpty()) {
+                LimitRepository.saveUsageDay(
+                    familyId, childUid, doc.copy(apps = used, others = others),
+                )
+            }
+            sent.edit().putString(familyId, day).apply()
+        }
     }
 
     /** 아이콘은 크므로 앱 목록이 바뀐 때에만 올린다. 실패해도 사용 기록은 올라가야 한다. */
@@ -49,28 +81,35 @@ class LimitSync(private val context: Context) {
         ""
     }
 
-    private fun buildUsage(now: Long, limits: UsageLimits, iconsVersion: String): UsageDoc {
+    /** [now] 가 속한 날의 자정부터 [now] 까지. 아이 폰의 사용 시간 화면도 이것으로 그린다. */
+    fun buildUsage(now: Long, limits: UsageLimits, iconsVersion: String): UsageDoc {
         val reader = UsageReader(context)
         val usage = reader.todayMillis(now)
         val essential = reader.essentialApps()
         val basic = reader.basicApps()
-        val apps = reader.launchableApps()
-            .filterKeys { it !in essential }
+        val launchable = reader.launchableApps()
+        val (others, apps) = (launchable + reader.usedWithoutIcon(usage, launchable.keys))
             .map { (pkg, label) ->
                 AppUsageDoc(pkg, label, ((usage[pkg] ?: 0L) / 60_000L).toInt(), basic = pkg in basic)
             }
             .sortedWith(compareByDescending<AppUsageDoc> { it.minutes }.thenBy { it.label })
+            .partition { it.packageName in essential || it.packageName !in launchable }
         return UsageDoc(
             dayKey = DayPicker.todayKey(ZoneId.systemDefault(), now),
             updatedAt = now,
             totalMinutes = (reader.totalMillis(usage, limits) / 60_000L).toInt(),
             apps = apps,
+            others = others,
             usageAccess = reader.hasUsageAccess(),
             blocker = reader.isBlockerEnabled(),
             uninstallGuard = UninstallGuard.isActive(context),
             canLock = true,
             iconsVersion = iconsVersion,
         )
+    }
+
+    private companion object {
+        const val HISTORY_DAYS = 7L
     }
 }
 

@@ -21,10 +21,14 @@ import kotlinx.coroutines.tasks.await
  * 게시해야 하고 잊으면 기능이 조용히 죽는다(docs/setup.md). 문서 이름 `app-usage` 는 날짜
  * 형식이 아니라 지도 화면이 읽지 않고, 30일 정리([HistoryCleaner])의 "ID < 날짜" 조건에도
  * 안 걸린다('a' 가 숫자보다 크다).
+ *
+ * 지난 날의 사용 기록은 같은 자리에 `usage-2026-12-19` 처럼 하루에 문서 하나다. 30일 정리는
+ * [HistoryCleaner] 가 이 이름을 따로 찾아 한다.
  */
 object LimitRepository {
 
     private const val USAGE_DOC = "app-usage"
+    const val USAGE_DAY_PREFIX = "usage-"
     private const val ICONS_DOC = "app-icons"
 
     private val db: FirebaseFirestore get() = FirebaseFirestore.getInstance()
@@ -100,6 +104,17 @@ object LimitRepository {
         source: Source = Source.DEFAULT,
     ): UsageDoc? =
         usageRef(familyId, childUid).get(source).await().toObject(UsageDoc::class.java)
+
+    private fun usageDayRef(familyId: String, childUid: String, dayKey: String) =
+        child(familyId, childUid).collection("trails").document(USAGE_DAY_PREFIX + dayKey)
+
+    /** 지난 날의 사용 기록. 그 날 올라온 것이 없으면 null. */
+    suspend fun fetchUsageDay(familyId: String, childUid: String, dayKey: String): UsageDoc? =
+        usageDayRef(familyId, childUid, dayKey).get().await().toObject(UsageDoc::class.java)
+
+    suspend fun saveUsageDay(familyId: String, childUid: String, doc: UsageDoc) {
+        usageDayRef(familyId, childUid, doc.dayKey).set(doc).await()
+    }
 
     private fun iconsRef(familyId: String, childUid: String) =
         child(familyId, childUid).collection("trails").document(ICONS_DOC)

@@ -51,6 +51,11 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- 사용 시간 화면에 홈 화면 아이콘이 없는 앱(통화 화면 등)의 이름도 보이려면 필요하다.
+         ponytail: 스토어에 낼 때는 Play 가 따로 심사하는 권한이라 빼거나 사유를 내야 한다. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
     <!-- 안드로이드 11부터 다른 앱 목록을 보려면 무엇을 볼지 밝혀야 한다. 홈 화면에 아이콘이
          있는 앱(부모가 시간을 정할 수 있는 앱)만 본다. -->
     <queries>
@@ -101,6 +106,7 @@
         <activity android:name=".onboarding.PermissionActivity" android:exported="false" />
         <activity android:name=".guardian.GuardianMainActivity" android:exported="false" />
         <activity android:name=".child.ChildHomeActivity" android:exported="false" />
+        <activity android:name=".child.ChildUsageActivity" android:exported="false" />
         <!-- 알림의 전체화면 인텐트·중지 액션이 여는 화면. 시스템(우리 앱이 스스로
              건 PendingIntent)만 열 수 있으면 되므로 exported=false. 최근 앱
              목록에는 안 남긴다(excludeFromRecents) — 아이가 나중에 최근 앱에서

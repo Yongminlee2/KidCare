@@ -8,6 +8,16 @@ import java.time.ZoneId
 
 class DayPickerTest {
 
+    @Test
+    fun `올리지 않은 지난 날만 오래된 것부터 고른다`() {
+        assertEquals(
+            listOf("2026-02-27", "2026-02-28", "2026-03-01"),
+            DayPicker.daysAfter(null, "2026-03-02", 3),
+        )
+        assertEquals(listOf("2026-03-01"), DayPicker.daysAfter("2026-02-28", "2026-03-02", 3))
+        assertEquals(emptyList<String>(), DayPicker.daysAfter("2026-03-01", "2026-03-02", 3))
+    }
+
     private val seoul: ZoneId = ZoneId.of("Asia/Seoul")
 
     /** 2026-08-07 14:00 KST */

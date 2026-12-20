@@ -70,6 +70,11 @@ class LimitsActivity : AppCompatActivity() {
     private var saved: LimitsDoc? = null
     private var draft = LimitsDoc()
     private var usage: UsageDoc? = null
+    /** 지난 날을 보는 중이면 그 날(dayKey), 오늘이면 null. */
+    private var pastDay: String? = null
+    private var pastUsage: UsageDoc? = null
+    private var pastLoading = false
+    private var pastJob: Job? = null
     private var isIosChild = false
     private var childOutdated = false
     private var ribbonGrown = false
@@ -108,6 +113,8 @@ class LimitsActivity : AppCompatActivity() {
             }
         })
         binding.refreshButton.setOnClickListener { askUsage() }
+        binding.prevDayButton.setOnClickListener { changeDay(-1) }
+        binding.nextDayButton.setOnClickListener { changeDay(1) }
         binding.unlockButton.setOnClickListener { toggleUnlock() }
         binding.blockAllButton.setOnClickListener { blockAll() }
         binding.unblockAllButton.setOnClickListener {
@@ -208,7 +215,8 @@ class LimitsActivity : AppCompatActivity() {
             binding.usageNote.text = listOf(binding.usageNote.text, getString(R.string.limits_asking))
                 .filter { it.isNotEmpty() }.joinToString(" · ")
             val answer = refreshUsage()
-            render()
+            // 아이 폰이 방금 지난 날들을 올렸을 수 있다.
+            if (pastDay != null && pastUsage == null) loadPastDay() else render()
             if (answer == ChildApply.Answer.NONE) binding.usageNote.setText(R.string.limits_no_answer)
         }
     }
@@ -219,6 +227,34 @@ class LimitsActivity : AppCompatActivity() {
         result.usage?.let { usage = it }
         loadIcons()
         return result.answer
+    }
+
+    private fun today() = DayPicker.todayKey(ZoneId.systemDefault(), System.currentTimeMillis())
+
+    private fun changeDay(days: Long) {
+        val today = today()
+        pastDay = DayPicker.shift(pastDay ?: today, days).takeIf { it < today }
+        loadPastDay()
+    }
+
+    private fun loadPastDay() {
+        pastJob?.cancel()
+        pastUsage = null
+        val day = pastDay
+        pastLoading = day != null
+        render()
+        if (day == null) return
+        pastJob = lifecycleScope.launch {
+            try {
+                pastUsage = LimitRepository.fetchUsageDay(familyId, childUid, day)
+                pastLoading = false
+                render()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                showStatus(errorMessage(this@LimitsActivity, e))
+            }
+        }
     }
 
     /** 설정이 아이 폰에 실제로 걸렸는지 확인해 그 결과를 말한다. */
@@ -296,15 +332,27 @@ class LimitsActivity : AppCompatActivity() {
 
     private fun render() {
         val loaded = saved != null && !isIosChild
-        val report = usage?.takeIf { it.dayKey == DayPicker.todayKey(ZoneId.systemDefault(), System.currentTimeMillis()) }
+        val past = pastDay
+        val report = usage?.takeIf { it.dayKey == today() }
+        val shown = if (past == null) report else pastUsage
 
         // 사용 기록 접근이 꺼진 폰이 올린 0분은 "안 썼다"가 아니라 "모른다"이다.
-        val measured = report?.takeIf { it.usageAccess }
-        binding.todayText.text = if (measured == null) {
-            getString(R.string.limits_today_unknown)
-        } else {
-            getString(R.string.limits_today_format, duration(measured.totalMinutes))
+        val measured = shown?.takeIf { it.usageAccess }
+        binding.todayText.text = when {
+            past != null && measured != null ->
+                getString(R.string.timeline_summary_day, duration(measured.totalMinutes))
+            past != null && pastLoading -> "…"
+            past != null -> getString(R.string.timeline_empty)
+            measured == null -> getString(R.string.limits_today_unknown)
+            else -> getString(R.string.limits_today_format, duration(measured.totalMinutes))
         }
+        binding.dayHeader.text = TimelineText.dayHeader(
+            this, DayPicker.header(past ?: today(), ZoneId.systemDefault(), System.currentTimeMillis()),
+        )
+        binding.prevDayButton.isEnabled = !isIosChild
+        binding.nextDayButton.isEnabled = past != null
+        binding.prevDayButton.alpha = if (binding.prevDayButton.isEnabled) 1f else 0.35f
+        binding.nextDayButton.alpha = if (binding.nextDayButton.isEnabled) 1f else 0.35f
         binding.usageNote.text = listOfNotNull(
             getString(R.string.lock_title_on).takeIf { draft.locked && !isUnlocked() },
             report?.let { getString(R.string.limits_checked_format, clock(it.updatedAt)) },
@@ -345,7 +393,8 @@ class LimitsActivity : AppCompatActivity() {
         binding.nightEndButton.text =
             "${getString(R.string.limits_night_end)} ${timeText(draft.nightEndMinute)}"
 
-        renderRibbon(report)
+        if (past != null) binding.usageNote.text = ""
+        renderRibbon(shown, allApps = past != null)
         // 흰 바탕 버튼의 꺼진 회색은 색 카드 위에서 얼룩처럼 보여, 바탕은 두고 흐리게만 한다.
         binding.unlockButton.backgroundTintList = ColorStateList.valueOf(color(R.color.on_hero))
         binding.unlockButton.alpha = if (binding.unlockButton.isEnabled) 1f else 0.45f
@@ -356,9 +405,9 @@ class LimitsActivity : AppCompatActivity() {
         binding.saveButton.isEnabled = loaded && dirty
     }
 
-    /** 오늘 시간이 어느 앱에 갔는지. 처음 값이 들어올 때 한 번만 왼쪽에서 자란다. */
-    private fun renderRibbon(report: UsageDoc?) {
-        val used = report?.takeIf { it.usageAccess }?.apps.orEmpty()
+    /** 그 날 시간이 어느 앱에 갔는지. 지난 날은 아래 목록이 오늘 것이라 범례에 모두 적는다. 처음 값이 들어올 때 한 번만 왼쪽에서 자란다. */
+    private fun renderRibbon(report: UsageDoc?, allApps: Boolean) {
+        val used = report?.takeIf { it.usageAccess }?.let { it.apps + it.others }.orEmpty()
             .filter { it.minutes > 0 }
             .sortedByDescending { it.minutes }
         val visible = if (used.isEmpty()) View.GONE else View.VISIBLE
@@ -379,7 +428,7 @@ class LimitsActivity : AppCompatActivity() {
         if (rest > 0) segment(rest, color(R.color.on_hero_soft))
 
         val legend = SpannableStringBuilder()
-        used.take(LEGEND_APPS).forEach {
+        used.take(if (allApps) used.size else LEGEND_APPS).forEach {
             if (legend.isNotEmpty()) legend.append('\n')
             val dot = legend.length
             legend.append("● ")
@@ -408,7 +457,9 @@ class LimitsActivity : AppCompatActivity() {
         binding.appsSheet.visibility = View.GONE
         if (!loaded) return
         val limits = draft.apps.associateBy { it.packageName }
-        val used = usage?.apps.orEmpty().associateBy { it.packageName }
+        // 전화 앱처럼 막을 수 없는 앱은 시간만 보여준다.
+        val fixed = usage?.others.orEmpty().mapTo(HashSet()) { it.packageName }
+        val used = (usage?.apps.orEmpty() + usage?.others.orEmpty()).associateBy { it.packageName }
         val today = usage?.dayKey == DayPicker.todayKey(ZoneId.systemDefault(), System.currentTimeMillis())
         val measured = today && usage?.usageAccess == true
         // 정해 둔 앱은 아이 폰 목록에서 사라져도(삭제) 보여야 지울 수 있다. 순서는 **저장된**
@@ -426,10 +477,11 @@ class LimitsActivity : AppCompatActivity() {
         val longest = rows.maxOfOrNull { it.third } ?: 0
         for ((pkg, label, minutes) in rows) {
             val row = ItemAppLimitBinding.inflate(layoutInflater, binding.appList, false)
-            val limit = limits[pkg]?.minutes
+            val locked = pkg in fixed
+            val limit = if (locked) null else limits[pkg]?.minutes
             val blocked = limit == 0
             val basic = used[pkg]?.basic == true
-            val exempt = isExempt(pkg, basic)
+            val exempt = locked || isExempt(pkg, basic)
             row.appName.text = label
             row.appInitial.text = label.take(1).uppercase()
             row.appInitial.backgroundTintList = ColorStateList.valueOf(appColor(pkg))
@@ -462,6 +514,10 @@ class LimitsActivity : AppCompatActivity() {
                 setAppLimit(pkg, label, if (row.appBlockSwitch.isChecked) 0 else null)
             }
             row.appRow.setOnClickListener { pickPolicy(pkg, label, basic) }
+            if (locked) {
+                row.appBlockSwitch.visibility = View.INVISIBLE
+                row.appRow.isClickable = false
+            }
             binding.appList.addView(row.root)
         }
     }
