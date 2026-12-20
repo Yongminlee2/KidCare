@@ -379,7 +379,9 @@ struct LimitsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(row.fixed)
+            // `.disabled` 는 줄 전체를 흐리게 한다. 안드로이드는 눌리지만 않게 한다.
+            .allowsHitTesting(!row.fixed)
+            .accessibilityRemoveTraits(row.fixed ? .isButton : [])
             VStack(spacing: 2) {
                 Text("limits_block_app")
                     .font(.caption2.weight(.medium))

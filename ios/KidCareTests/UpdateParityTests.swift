@@ -1,3 +1,4 @@
+import FirebaseAuth
 import FirebaseFirestore
 import Foundation
 import Testing
@@ -236,6 +237,27 @@ struct UpdateParityEmulatorTests {
         let 아이콘 = try await LimitRepository.fetchIcons(familyId: familyId, childUid: 아이, version: "1-x")
         #expect(아이콘 == AppIconsDoc(version: "1-x", icons: ["com.a": Data([1, 2, 3])]))
     }
+
+    @Test("아이 폰이 올린 지난 날 사용 기록을 보호자가 읽는다 — 없는 날은 nil")
+    func 지난_날_사용_읽기() async throws {
+        let (guardian, familyId, code) = try await 가족을_만든다()
+        let child = try await EmulatorHarness.freshChildSession()
+        try await EmulatorHarness.joinAsChild(child, familyId: familyId, joinCode: code)
+        #expect(Auth.auth().currentUser?.uid == guardian, "읽는 쪽은 보호자 세션이어야 한다")
+        try await child.db.collection("families").document(familyId)
+            .collection("children").document(child.uid).collection("trails").document("usage-2026-11-27")
+            .setData([
+                "dayKey": "2026-11-27", "totalMinutes": 75, "usageAccess": true,
+                "apps": [["packageName": "com.a", "label": "게임", "minutes": 75]],
+                "others": [["packageName": "com.phone", "label": "전화", "minutes": 5]],
+            ])
+        let 그날 = try await LimitRepository.fetchUsageDay(familyId: familyId, childUid: child.uid, dayKey: "2026-11-27")
+        #expect(그날?.totalMinutes == 75)
+        #expect(그날?.apps.map(\.packageName) == ["com.a"])
+        #expect(그날?.others.map(\.packageName) == ["com.phone"])
+        let 없는_날 = try await LimitRepository.fetchUsageDay(familyId: familyId, childUid: child.uid, dayKey: "2026-11-20")
+        #expect(없는_날 == nil)
+    }
 }
 
 // MARK: - 사용 시간 화면의 판단
@@ -255,6 +277,8 @@ private final class 가짜_제한_서버: Sendable {
         var 잠금: [Bool] = []
         var 아이콘: AppIconsDoc?
         var 아이콘_읽기: [String] = []
+        var 지난_사용: [String: UsageDoc] = [:]
+        var 지난_읽기: [String] = []
     }
     let 잠금: OSAllocatedUnfairLock<상태>
 
@@ -307,6 +331,9 @@ struct LimitsViewModelTests {
             iconsFetch: { _, _, version in
                 server.잠금.withLockUnchecked { $0.아이콘_읽기.append(version); return $0.아이콘 }
             },
+            usageDayFetch: { _, _, day in
+                server.잠금.withLockUnchecked { $0.지난_읽기.append(day); return $0.지난_사용[day] }
+            },
             limitsSave: { _, _, doc in server.잠금.withLockUnchecked { $0.저장.append(doc) } },
             unlockSave: { _, _, until in server.잠금.withLockUnchecked { $0.풀기.append(until) } },
             commandSend: { _, _, type, _ in
@@ -331,6 +358,72 @@ struct LimitsViewModelTests {
             },
             zone: 서울
         )
+    }
+
+    @Test("날짜를 넘기면 그 날의 문서를 읽고, 오늘까지 오면 다시 오늘을 본다")
+    func 지난_날_넘기기() async {
+        var 상태 = 가짜_제한_서버.상태()
+        상태.사용 = Self.오늘_사용()
+        var 어제 = Self.오늘_사용()
+        어제.dayKey = "2026-11-27"
+        어제.totalMinutes = 75
+        어제.apps = [AppUsageDoc(packageName: "y", label: "어제앱", minutes: 75)]
+        상태.지난_사용 = ["2026-11-27": 어제]
+        let server = 가짜_제한_서버(상태)
+        let model = 만든다(server)
+        await model.읽는다()
+        let 오늘_제목 = model.날짜_제목
+
+        await model.날짜를_넘긴다(-1)
+        #expect(model.pastDay == "2026-11-27")
+        #expect(model.날짜_제목 != 오늘_제목)
+        #expect(model.오늘_문구.contains("1"))
+        #expect(model.확인_문구 == nil)
+        #expect(model.띠_범례.map(\.id) == ["y"])
+        // 아래 목록은 지난 날을 봐도 오늘 것이다(막기 스위치가 거기 있다).
+        #expect(model.앱_줄.map(\.packageName) == ["b", "a"])
+
+        await model.날짜를_넘긴다(-1)
+        #expect(model.pastDay == "2026-11-26")
+        #expect(model.pastUsage == nil)
+        #expect(model.오늘_문구 == String(localized: "timeline_empty"))
+        #expect(model.띠_범례.isEmpty)
+
+        await model.날짜를_넘긴다(1)
+        await model.날짜를_넘긴다(1)
+        #expect(model.pastDay == nil)
+        #expect(model.날짜_제목 == 오늘_제목)
+        #expect(model.띠_범례.map(\.id) == ["b", "a"])
+        #expect(server.지금_상태.지난_읽기 == ["2026-11-27", "2026-11-26", "2026-11-27"])
+
+        // 내일로는 못 간다.
+        await model.날짜를_넘긴다(1)
+        #expect(model.pastDay == nil)
+    }
+
+    @Test("막을 수 없는 앱은 시간만 보이고, 막기 대상에는 안 들어간다")
+    func 막을_수_없는_앱() async {
+        var 상태 = 가짜_제한_서버.상태()
+        var 오늘 = Self.오늘_사용()
+        오늘.others = [AppUsageDoc(packageName: "phone", label: "전화", minutes: 90)]
+        상태.사용 = 오늘
+        // 예전에 걸어 둔 제한이 남아 있어도 막은 것처럼 보이지 않는다.
+        상태.한도.apps = [AppLimitDoc(packageName: "phone", label: "전화", minutes: 0)]
+        let server = 가짜_제한_서버(상태)
+        let model = 만든다(server)
+        await model.읽는다()
+
+        let 전화 = model.앱_줄.first { $0.packageName == "phone" }
+        #expect(전화?.fixed == true)
+        #expect(전화?.limitMinutes == nil)
+        #expect(전화?.blocked == false)
+        #expect(전화?.usedMinutes == 90)
+        #expect(model.앱_줄.filter(\.fixed).count == 1)
+        #expect(model.띠_범례.first?.id == "phone")
+
+        await model.모두_막는다()
+        let 막힌_앱 = Set((server.지금_상태.저장.last?.apps ?? []).filter { $0.minutes == 0 && $0.packageName != "phone" }.map(\.packageName))
+        #expect(막힌_앱 == ["a", "b"])
     }
 
     @Test("아이폰 아이(멤버 문서)는 읽지도 명령을 만들지도 않고 못 건다고 말한다")

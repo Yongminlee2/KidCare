@@ -32,6 +32,9 @@ enum CommandRepository {
         type: String,
         payload: [String: String] = [:]
     ) async throws -> String {
+        // 실기기 확인(`-readOnlyCheck`)은 진짜 아이 폰에 아무것도 보내지 않는다. 관리 탭을 여는 것만으로
+        // `query_ringer` 가 나가므로 화면마다 막지 않고 보내는 자리 한 곳에서 막는다. 출시 빌드에서는 늘 false 다.
+        if ReadOnlyCheck.isOn { throw CancellationError() }
         let ref = commands(familyId: familyId, childUid: childUid).document()
         try await ref.setData([
             "type": type,
