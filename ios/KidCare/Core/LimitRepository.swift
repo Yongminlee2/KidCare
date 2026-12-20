@@ -102,6 +102,13 @@ enum LimitRepository {
         return UsageDoc(data)
     }
 
+    /// 지난 날의 사용 기록(`trails/usage-2026-12-19`, 하루에 문서 하나). 그 날 올라온 것이 없으면 `nil`.
+    static func fetchUsageDay(familyId: String, childUid: String, dayKey: String) async throws -> UsageDoc? {
+        let ref = child(familyId: familyId, childUid: childUid).collection("trails").document("usage-\(dayKey)")
+        guard let data = try await ref.getDocument().data() else { return nil }
+        return UsageDoc(data)
+    }
+
     static func cachedUsage(familyId: String, childUid: String) async throws -> UsageDoc? {
         let snapshot = try await usageRef(familyId: familyId, childUid: childUid).getDocument(source: .cache)
         guard let data = snapshot.data() else { return nil }

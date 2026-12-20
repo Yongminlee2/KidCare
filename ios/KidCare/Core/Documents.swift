@@ -742,6 +742,8 @@ struct UsageDoc: Equatable, Sendable {
     var updatedAt: Int64 = 0
     var totalMinutes: Int = 0
     var apps: [AppUsageDoc] = []
+    /// 막을 수 없는 앱(전화 앱 등)의 사용 시간. 보여주기만 한다. 옛 아이 폰은 안 올린다.
+    var others: [AppUsageDoc] = []
     /// '사용 기록 접근'이 켜져 있는가. 꺼져 있으면 시간이 전부 0 이고 시간 제한이 안 걸린다.
     var usageAccess: Bool = false
     /// 접근성(앱 가리기)이 켜져 있는가. 꺼져 있으면 아무것도 안 가려진다.
@@ -760,6 +762,7 @@ struct UsageDoc: Equatable, Sendable {
         updatedAt = (data["updatedAt"] as? NSNumber)?.int64Value ?? 0
         totalMinutes = (data["totalMinutes"] as? NSNumber)?.intValue ?? 0
         apps = (data["apps"] as? [[String: Any]] ?? []).map(AppUsageDoc.init)
+        others = (data["others"] as? [[String: Any]] ?? []).map(AppUsageDoc.init)
         usageAccess = data["usageAccess"] as? Bool ?? false
         blocker = data["blocker"] as? Bool ?? false
         uninstallGuard = data["uninstallGuard"] as? Bool ?? false

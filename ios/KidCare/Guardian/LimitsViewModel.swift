@@ -54,6 +54,8 @@ final class LimitsViewModel: Identifiable {
         let detail: String
         /// 가장 많이 쓴 앱을 1 로 한 막대 길이. 안 쟀거나 0분이면 `nil`(막대 없음).
         let barFraction: Double?
+        /// 막을 수 없는 앱(전화 앱 등). 시간만 보여준다.
+        var fixed: Bool = false
         var id: String { packageName }
         var blocked: Bool { limitMinutes == 0 }
     }
@@ -88,6 +90,10 @@ final class LimitsViewModel: Identifiable {
     private(set) var saved: LimitsDoc?
     var draft = LimitsDoc()
     private(set) var usage: UsageDoc?
+    /// 지난 날을 보는 중이면 그 날(dayKey), 오늘이면 `nil`.
+    private(set) var pastDay: String?
+    private(set) var pastUsage: UsageDoc?
+    private(set) var 지난_날_읽는_중 = false
     /// 아이 폰의 앱 아이콘(패키지 → 그림). 아직 못 받은 앱은 첫 글자로 보인다.
     private(set) var 아이콘: [String: Data] = [:]
     private(set) var 아이폰_아이 = false
@@ -115,6 +121,7 @@ final class LimitsViewModel: Identifiable {
     private let limitsSave: @Sendable (String, String, LimitsDoc) async throws -> Void
     private let unlockSave: @Sendable (String, String, Int64) async throws -> Void
     private let iconsFetch: IconsFetch
+    private let usageDayFetch: @Sendable (String, String, String) async throws -> UsageDoc?
     private let commandSend: ChildApply.CommandSend
     private let commandObserve: ChildApply.CommandObserve
     private let serverNow: @Sendable (String) async throws -> Int64
@@ -139,6 +146,7 @@ final class LimitsViewModel: Identifiable {
         usageFetch: @escaping ChildApply.UsageFetch = LimitRepository.fetchUsage,
         usageCached: @escaping ChildApply.UsageFetch = LimitRepository.cachedUsage,
         iconsFetch: @escaping IconsFetch = LimitRepository.fetchIcons,
+        usageDayFetch: @escaping @Sendable (String, String, String) async throws -> UsageDoc? = LimitRepository.fetchUsageDay,
         limitsSave: @escaping @Sendable (String, String, LimitsDoc) async throws -> Void = LimitRepository.saveLimits,
         unlockSave: @escaping @Sendable (String, String, Int64) async throws -> Void = LimitRepository.setUnlockUntil,
         commandSend: @escaping ChildApply.CommandSend = CommandRepository.send,
@@ -162,6 +170,7 @@ final class LimitsViewModel: Identifiable {
         self.usageFetch = usageFetch
         self.usageCached = usageCached
         self.iconsFetch = iconsFetch
+        self.usageDayFetch = usageDayFetch
         self.limitsSave = limitsSave
         self.unlockSave = unlockSave
         self.commandSend = commandSend
@@ -207,11 +216,18 @@ final class LimitsViewModel: Identifiable {
     }
 
     var 오늘_문구: String {
+        if pastDay != nil {
+            if let past = pastUsage, past.usageAccess {
+                return String(format: String(localized: "timeline_summary_day"), Self.시간(past.totalMinutes))
+            }
+            return 지난_날_읽는_중 ? "…" : String(localized: "timeline_empty")
+        }
         guard let report = 잰_기록 else { return String(localized: "limits_today_unknown") }
         return String(format: String(localized: "limits_today_format"), Self.시간(report.totalMinutes))
     }
 
     var 확인_문구: String? {
+        if pastDay != nil { return nil }
         if 대답_없음 { return String(localized: "limits_no_answer") }
         var parts: [String] = []
         if 풀려_있다 {
@@ -234,9 +250,10 @@ final class LimitsViewModel: Identifiable {
         return nil
     }
 
-    /// 오늘 시간을 많이 쓴 순서의 앱.
+    /// 보고 있는 날에 많이 쓴 순서의 앱.
     private var 쓴_앱: [AppUsageDoc] {
-        (잰_기록?.apps ?? []).enumerated()
+        let report = pastDay == nil ? 잰_기록 : pastUsage
+        return ((report?.apps ?? []) + (report?.others ?? [])).enumerated()
             .filter { $0.element.minutes > 0 }
             .sorted { a, b in
                 a.element.minutes != b.element.minutes ? a.element.minutes > b.element.minutes : a.offset < b.offset
@@ -254,8 +271,9 @@ final class LimitsViewModel: Identifiable {
         return segments
     }
 
+    /// 지난 날은 아래 목록이 오늘 것이라 여기에 모두 적는다.
     var 띠_범례: [Legend] {
-        쓴_앱.prefix(Self.legendApps).map {
+        쓴_앱.prefix(pastDay == nil ? Self.legendApps : Int.max).map {
             Legend(id: $0.packageName, text: "\($0.label)  \(Self.시간($0.minutes))",
                    colorIndex: Self.앱_색_번호($0.packageName))
         }
@@ -268,7 +286,8 @@ final class LimitsViewModel: Identifiable {
         var limits: [String: AppLimitDoc] = [:]
         for app in draft.apps { limits[app.packageName] = app }
         var used: [String: AppUsageDoc] = [:]
-        for app in usage?.apps ?? [] { used[app.packageName] = app }
+        for app in (usage?.apps ?? []) + (usage?.others ?? []) { used[app.packageName] = app }
+        let fixed = Set((usage?.others ?? []).map(\.packageName))
         let today = 오늘_기록 != nil
         let measured = 잰_기록 != nil
         let pinned = Set((saved?.apps ?? []).map(\.packageName))
@@ -288,9 +307,10 @@ final class LimitsViewModel: Identifiable {
         }
         let longest = raws.map(\.minutes).max() ?? 0
         return raws.map { raw in
-            let limit = limits[raw.package]?.minutes
+            let locked = fixed.contains(raw.package)
+            let limit = locked ? nil : limits[raw.package]?.minutes
             let basic = used[raw.package]?.basic == true
-            let exempt = 빠지는_앱인가(raw.package, basic: basic)
+            let exempt = locked || 빠지는_앱인가(raw.package, basic: basic)
             return AppRow(
                 packageName: raw.package,
                 label: raw.label,
@@ -300,7 +320,8 @@ final class LimitsViewModel: Identifiable {
                 exempt: exempt,
                 detail: Self.앱_설명(limit: limit, exempt: exempt, used: raw.minutes, measured: measured),
                 barFraction: measured && raw.minutes > 0 && longest > 0
-                    ? Double(max(raw.minutes * 100 / longest, 3)) / 100 : nil
+                    ? Double(max(raw.minutes * 100 / longest, 3)) / 100 : nil,
+                fixed: locked
             )
         }
     }
@@ -369,6 +390,39 @@ final class LimitsViewModel: Identifiable {
     /// 앱마다 늘 같은 색. 정본 `LimitsActivity.appColor` — 코틀린 `String.hashCode` 그대로라 두 폰의 색이 같다.
     static func 앱_색_번호(_ packageName: String) -> Int {
         Int(KotlinMath.javaHashCode(packageName) & 0x7fff_ffff) % appColorCount
+    }
+
+    // MARK: - 지난 날
+
+    private var 오늘_키: String { DayPicker.todayKey(zone: zone, nowMillis: deviceNow()) }
+
+    var 날짜_제목: String {
+        dayHeaderText(DayPicker.header(dayKey: pastDay ?? 오늘_키, zone: zone, nowMillis: deviceNow()))
+    }
+
+    func 날짜를_넘긴다(_ days: Int) async {
+        guard !닫혔다, !아이폰_아이 else { return }
+        let today = 오늘_키
+        let next = DayPicker.shift(dayKey: pastDay ?? today, days: days)
+        pastDay = next < today ? next : nil
+        await 지난_날을_읽는다()
+    }
+
+    private func 지난_날을_읽는다() async {
+        pastUsage = nil
+        지난_날_읽는_중 = pastDay != nil
+        guard let day = pastDay else { return }
+        do {
+            let report = try await usageDayFetch(familyId, childUid, day)
+            // 읽는 사이에 다른 날로 넘겼으면 버린다.
+            guard !닫혔다, pastDay == day else { return }
+            pastUsage = report
+            지난_날_읽는_중 = false
+        } catch is CancellationError {
+        } catch {
+            guard !닫혔다, pastDay == day else { return }
+            상태_문구 = errorMessage(error)
+        }
     }
 
     // MARK: - 편집
@@ -574,6 +628,8 @@ final class LimitsViewModel: Identifiable {
         guard !닫혔다 else { return }
         확인_중 = false
         대답_없음 = answer == .none
+        // 아이 폰이 방금 지난 날들을 올렸을 수 있다.
+        if pastDay != nil && pastUsage == nil { await 지난_날을_읽는다() }
     }
 
     func 저장한다() async {

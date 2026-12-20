@@ -98,6 +98,15 @@ struct LimitsView: View {
 
     private var 지금_카드: some View {
         VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                날짜_버튼("chevron.left", 이름: "day_prev", 켜짐: !viewModel.아이폰_아이, 방향: -1)
+                Text(verbatim: viewModel.날짜_제목)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(KidCarePalette.onHero)
+                    .frame(maxWidth: .infinity)
+                날짜_버튼("chevron.right", 이름: "day_next", 켜짐: viewModel.pastDay != nil, 방향: 1)
+            }
+            .padding(.bottom, 4)
             Text(verbatim: viewModel.오늘_문구)
                 .font(.system(size: 27, weight: .medium))
                 .foregroundStyle(KidCarePalette.onHero)
@@ -151,6 +160,22 @@ struct LimitsView: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .shadow(color: KidCarePalette.plum.opacity(0.25), radius: 8, y: 4)
+    }
+
+    private func 날짜_버튼(_ 그림: String, 이름: LocalizedStringKey, 켜짐: Bool, 방향: Int) -> some View {
+        Button {
+            Task { await viewModel.날짜를_넘긴다(방향) }
+        } label: {
+            Image(systemName: 그림)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(KidCarePalette.onHero)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!켜짐)
+        .opacity(켜짐 ? 1 : 0.35)
+        .accessibilityLabel(Text(이름))
     }
 
     /// 색 카드 위의 버튼. 꺼진 회색은 얼룩처럼 보여, 바탕은 두고 흐리게만 한다.
@@ -354,6 +379,7 @@ struct LimitsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .disabled(row.fixed)
             VStack(spacing: 2) {
                 Text("limits_block_app")
                     .font(.caption2.weight(.medium))
@@ -367,6 +393,10 @@ struct LimitsView: View {
                 .labelsHidden()
                 .tint(KidCarePalette.rose)
             }
+            // 막을 수 없는 앱은 스위치 자리만 비워 둔다.
+            .opacity(row.fixed ? 0 : 1)
+            .disabled(row.fixed)
+            .accessibilityHidden(row.fixed)
         }
         .frame(minHeight: 52)
         .padding(.horizontal, 16)
